@@ -200,6 +200,15 @@ public class LocalPlayer : IPlayer
 
     public void UnitMoved(Unit unit, Tile tileTo, Tile tileFrom)
     {
+        // Other players' units are only shown moving where we can see them right now (the game also reports
+        // moves onto tiles we've only explored); unseen moves get no animation at all
+        if (unit.Owner != Civilization &&
+            !tileFrom.Map.IsCurrentlyVisible(tileFrom, Civilization.Id) &&
+            !tileTo.Map.IsCurrentlyVisible(tileTo, Civilization.Id))
+        {
+            return;
+        }
+
         OnUnitEvent?.Invoke(this, new MovementEventArgs(unit, tileFrom, tileTo));
     }
 

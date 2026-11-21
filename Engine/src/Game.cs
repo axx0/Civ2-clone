@@ -67,6 +67,8 @@ namespace Civ2engine
         public IList<Map> Maps => _maps;
         public IScriptEngine Script { get; }
 
+        public TurnScheduler Scheduler { get; } = new();
+
         public int NoMaps => _maps.Length;
 
         public int TotalMapArea => _maps.Select(m => m.Tile.GetLength(0) * m.Tile.GetLength(1)).Sum();

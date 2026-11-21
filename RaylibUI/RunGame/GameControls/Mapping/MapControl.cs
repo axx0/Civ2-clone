@@ -338,7 +338,13 @@ public class MapControl : BaseControl
     {
         var now = Time.GetTime();
         var elapsedMs = (now - _viewStartTime) * 1000;
-        if (elapsedMs >= _currentView.Duration)
+        if (_currentView.IsDefault && _animationQueue.Count > 0)
+        {
+            // An idle view (static map, blinking unit) doesn't hold up a waiting move or attack
+            NextView();
+            elapsedMs = 0;
+        }
+        else if (elapsedMs >= _currentView.Duration)
         {
             var lateMs = elapsedMs - _currentView.Duration;
             NextView();

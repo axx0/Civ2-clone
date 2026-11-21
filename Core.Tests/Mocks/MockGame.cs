@@ -21,6 +21,7 @@ internal class MockGame : IGame
     public Scenario ScenarioData => throw new NotImplementedException();
     public IPlayer ActivePlayer => Players[0];
     public IScriptEngine Script => throw new NotImplementedException();
+    public TurnScheduler Scheduler { get; } = new();
     public IList<Map> Maps { get; init; }
 
     public IHistory History => throw new NotImplementedException();

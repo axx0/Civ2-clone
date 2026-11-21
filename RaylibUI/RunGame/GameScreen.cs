@@ -90,6 +90,9 @@ public class GameScreen : BaseScreen
             Zoom = zoom;
         }
         
+        // Other players' turns run step by step from the frame loop (see RunTurnSteps), not all at once
+        game.Scheduler.RunImmediately = false;
+
         Moving = new MovingPieces(this);
         ViewPiece = new ViewPiece(this);
         Processing = new ProcessingMode(this);
@@ -435,6 +438,43 @@ public class GameScreen : BaseScreen
     private readonly List<(IControlLayout Dialog, bool Stack)> _waitingDialogs = new();
 
     /// <summary>
+    /// Longest time per frame spent on other players' turn steps, so the window stays responsive
+    /// </summary>
+    private const double TurnStepBudgetMs = 8;
+
+    /// <summary>
+    /// Run waiting turn steps (other players' unit actions, switching civs). Steps stop for the frame when one
+    /// starts an animation (e.g. an enemy unit you can see moving) or a dialog, and carry on once it's over,
+    /// so what's shown always matches the game. Steps you can't see run quickly, several per frame.
+    /// </summary>
+    private void RunTurnSteps()
+    {
+        var scheduler = Game.Scheduler;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (!IsAnimating && !HasDialogs && _waitingDialogs.Count == 0 &&
+               System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds < TurnStepBudgetMs)
+        {
+            UpdateProcessingMode();
+            if (!scheduler.RunNext()) break;
+        }
+
+        UpdateProcessingMode();
+    }
+
+    /// <summary>
+    /// Other players' turns run in Processing mode (map, menu bar and panels don't respond).
+    /// Our own turn leaves it when its first unit is activated (Moving) or it waits at the end (View piece).
+    /// </summary>
+    private void UpdateProcessingMode()
+    {
+        if (Game.GetActiveCiv != Game.GetPlayerCiv && ActiveMode != Processing)
+        {
+            ClearQueuedMoves();
+            ActiveMode = Processing;
+        }
+    }
+
+    /// <summary>
     /// Movement keys pressed while a unit was sliding; played one by one, each after the previous slide
     /// </summary>
     private readonly Queue<Shortcut> _queuedMoves = new();
@@ -546,6 +586,7 @@ public class GameScreen : BaseScreen
             }
         }
 
+        RunTurnSteps();
         PlayQueuedMove();
 
         base.Draw(pulse);

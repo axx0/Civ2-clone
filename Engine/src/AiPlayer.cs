@@ -108,9 +108,9 @@ namespace Civ2engine
         {
             //Call out to AI script to finalize turn
             Ai.Call(AiEvent.TurnEnd, new LuaTable());
-            
-            //End turn
-            game.ChoseNextCiv();
+
+            //End turn (as a step of its own, after the ones already waiting)
+            game.Scheduler.Schedule(game.ChoseNextCiv);
         }
 
         public void NotifyAdvanceResearched(int advance)
@@ -134,34 +134,61 @@ namespace Civ2engine
             Ai.Call(AiEvent.TurnStart, new LuaTable { { "Turn", turnNumber } });
         }
 
+        /// <summary>
+        /// Counts unit activations; a unit's scheduled actions stop once another unit has been activated
+        /// </summary>
+        private int _activation;
+
         public void SetUnitActive(Unit? unit, bool move)
         {
+            _activation++;
             ActiveUnit = unit;
             if (unit == null) return;
-            
+
             if (unit.CurrentLocation != null) ActiveTile = unit.CurrentLocation;
             if (!move) return;
-            
-            UnitAction? action = null;
-            while (unit.MovePoints > 0)
-            {
-                var result = Ai.Call(AiEvent.UnitOrdersNeeded, new LuaTable { { "Unit", new UnitApi(unit, game) } });
-                if (result is LuaResult { Count: > 0 } luaResult)
-                {
-                    action = luaResult[0] switch
-                    {
-                        UnitAction luaAction => luaAction,
-                        TileApi tile => TileToAction(tile.BaseTile, unit),
-                        "B" or "b" => new BuildCityAction(unit, game),
-                        "F" or "f" => new FortifyAction(unit, game),
-                        "W" or "w" => new WaitAction(unit, game, this),
-                        _ => action
-                    };
-                }
 
-                action ??= new NothingAction(unit, game);
-                action.Execute();
+            // One action per scheduler step, so a user interface can show each move before the next one
+            var activation = _activation;
+            game.Scheduler.Schedule(() => RunNextAction(unit, null, activation));
+        }
+
+        /// <summary>
+        /// Ask the AI script for the unit's next action and execute it, then schedule the following one.
+        /// When the unit is done, the next unit is chosen.
+        /// </summary>
+        /// <param name="previous">Last action; repeated when the script gives no new one</param>
+        /// <param name="activation">Activation this unit belongs to</param>
+        private void RunNextAction(Unit unit, UnitAction? previous, int activation)
+        {
+            // Another unit was activated meanwhile (e.g. this one was told to wait)
+            if (activation != _activation) return;
+
+            if (unit.Dead || unit.MovePoints <= 0)
+            {
+                game.ChooseNextUnit();
+                return;
             }
+
+            var action = previous;
+            var result = Ai.Call(AiEvent.UnitOrdersNeeded, new LuaTable { { "Unit", new UnitApi(unit, game) } });
+            if (result is LuaResult { Count: > 0 } luaResult)
+            {
+                action = luaResult[0] switch
+                {
+                    UnitAction luaAction => luaAction,
+                    TileApi tile => TileToAction(tile.BaseTile, unit),
+                    "B" or "b" => new BuildCityAction(unit, game),
+                    "F" or "f" => new FortifyAction(unit, game),
+                    "W" or "w" => new WaitAction(unit, game, this),
+                    _ => action
+                };
+            }
+
+            action ??= new NothingAction(unit, game);
+            action.Execute();
+
+            game.Scheduler.Schedule(() => RunNextAction(unit, action, activation));
         }
 
         private void CallUnitsLost(LuaTable units, Unit? by)

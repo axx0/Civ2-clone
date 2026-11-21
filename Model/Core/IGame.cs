@@ -20,6 +20,11 @@ public interface IGame
     
     IPlayer ActivePlayer { get; }
     IScriptEngine Script { get; }
+
+    /// <summary>
+    /// Runs turn processing (AI actions, next civ) step by step
+    /// </summary>
+    TurnScheduler Scheduler { get; }
     
     IList<Map> Maps { get; }
     IHistory History { get; }

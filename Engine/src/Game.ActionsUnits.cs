@@ -52,12 +52,9 @@ namespace Civ2engine
             {
                 //TODO: determine the true values of these extra props
                 OnUnitEvent?.Invoke(this, new ActivationEventArgs(unit: nextUnit, userInitiated: true, reactivation: false));
+                // An AI player moves the unit in scheduled steps and chooses the next unit itself when it's done
+                // (checking here would see a finished unit and choose again, processing the turn twice)
                 player.SetUnitActive(nextUnit, true);
-                // If the player immediately moved the unit it might be already dead or moved so choose again
-                if (nextUnit.Dead || nextUnit.MovePointsLost == nextUnit.MaxMovePoints)
-                {
-                    ChooseNextUnit();
-                }
             }
         }
 

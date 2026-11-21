@@ -24,7 +24,9 @@ public class ProcessingMode : IGameMode
         if (currentView is not StaticView existing)
         {
             _gameScreen.StatusPanel.Update();
-            return new StaticView(gameScreen, currentView, viewHeight, viewWidth, forceRedraw);
+            // The map stays where it is (e.g. where an enemy unit was just seen moving) instead of
+            // jumping back to our own active tile between other players' moves
+            return new StaticView(gameScreen, currentView, viewHeight, viewWidth, forceRedraw, currentView?.Location);
         }
 
         // Played again from the start (the map restarts its clock on every view switch)
