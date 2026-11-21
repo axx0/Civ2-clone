@@ -43,6 +43,9 @@ public class GameScreen : BaseScreen
             if (value.Activate())
             {
                 _activeMode = value;
+
+                // The map shows the new mode's view (e.g. the blinking unit) straight away
+                RefreshMapView();
             }
         }
     }
@@ -414,6 +417,16 @@ public class GameScreen : BaseScreen
             ShowDialog(popup, stack: true);
         }
     }
+
+    /// <summary>
+    /// Show the active mode's map view now (when the map isn't playing a move or attack)
+    /// </summary>
+    public void RefreshMapView() => _mapControl?.RefreshIdleView();
+
+    /// <summary>
+    /// A dialog (or the menu bar's dropdown) is open
+    /// </summary>
+    public bool IsDialogOpen => HasDialogs;
 
     /// <summary>
     /// A unit move or attack is playing on the map

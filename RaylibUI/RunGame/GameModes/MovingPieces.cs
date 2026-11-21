@@ -9,6 +9,7 @@ using Civ2engine.UnitActions;
 using Model.Core;
 using Model.Controls;
 using Model.Core.Mapping;
+using Model.Core.Units;
 using Raylib_CSharp.Interact;
 using Raylib_CSharp.Transformations;
 using RaylibUI.BasicTypes.Controls;
@@ -63,13 +64,21 @@ public class MovingPieces : IGameMode
     /// </summary>
     public bool IsMovementKey(Shortcut key) => Actions.ContainsKey(key);
 
+    /// <summary>
+    /// Active unit not shown on the map, e.g. a settler that founded a city (until the next unit is chosen)
+    /// </summary>
+    public Unit? HiddenUnit { get; set; }
+
     public IGameView GetDefaultView(GameScreen gameScreen, IGameView? currentView, int viewHeight, int viewWidth,
         bool forceRedraw)
     {
+        var activeUnit = gameScreen.Player.ActiveUnit!;
+        var hide = HiddenUnit != null && HiddenUnit == activeUnit;
+
         if (!forceRedraw && currentView is UnitReadyView animation)
         {
-            if (animation.ViewWidth == viewWidth && animation.ViewHeight == viewHeight && animation.Unit == gameScreen.Player.ActiveUnit)
-
+            if (animation.ViewWidth == viewWidth && animation.ViewHeight == viewHeight && animation.Unit == activeUnit &&
+                animation.HideUnit == hide)
             {
                 // Played again from the start (the map restarts its clock on every view switch)
                 return animation;
@@ -77,7 +86,7 @@ public class MovingPieces : IGameMode
         }
 
         _gameScreen.StatusPanel.Update();
-        return new UnitReadyView(gameScreen, currentView, viewHeight, viewWidth, gameScreen.Player.ActiveUnit!, forceRedraw);
+        return new UnitReadyView(gameScreen, currentView, viewHeight, viewWidth, activeUnit, forceRedraw, hide);
     }
 
     public bool MapClicked(Tile tile, MouseButton mouseButton)

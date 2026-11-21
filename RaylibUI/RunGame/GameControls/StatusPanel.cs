@@ -143,6 +143,8 @@ public class StatusPanel : BaseControl
         base.Draw(pulse);
 
         // Active civ indicator
-        Graphics.DrawRectangleRec(new Rectangle(_unitPanelRect.X + _unitPanelRect.Width - 8, _unitPanelRect.Y + _unitPanelRect.Height - 6, 8, 6), _active.PlayerColours[_game.GetActiveCiv.Id].LightColour);
+        Graphics.DrawRectangleRec(new Rectangle(Location.X + _unitPanelRect.X + _unitPanelRect.Width - 8,
+                Location.Y + _unitPanelRect.Y + _unitPanelRect.Height - 6, 8, 6),
+            _active.PlayerColours[_game.GetActiveCiv.Id].LightColour);
     }
 }

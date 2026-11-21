@@ -10,6 +10,7 @@ using Model.Controls;
 using Model.Core;
 using Model.Core.Mapping;
 using Model.Input;
+using RaylibUI.RunGame.GameModes;
 using RaylibUtils;
 
 namespace RaylibUI.RunGame.Commands.Orders;
@@ -137,26 +138,37 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
 
     private void Build(string button, int selectedIndex, IList<bool>? check, IDictionary<string, string>? textBoxes)
     {
-        if (textBoxes != null && button == Labels.Ok && textBoxes.TryGetValue(CityName, out var name) &&
-            _player.ActiveUnit != null)
+        if (textBoxes == null || button != Labels.Ok || !textBoxes.TryGetValue(CityName, out var name) ||
+            _player.ActiveUnit == null)
         {
-            var city = CityActions.BuildCity(_player.ActiveUnit, GameScreen.Game, name);
-
-            GameScreen.ShowPopup("FOUNDED", handleButtonClick: (dialogButton, _, _, _) =>
-                {
-                    if (dialogButton == Labels.Ok)
-                    {
-                        GameScreen.ShowCityWindow(city); // TODO: chose next unit after handling button click
-                        GameScreen.Game.ChooseNextUnit();
-                    }
-                },
-                dialogImage: new([
-                    _player.Civilization.Epoch < 2
-                        ? _active.PicSources["cityBuiltAncient"][0]
-                        : _active.PicSources["cityBuiltModern"][0]
-                ]),
-                replaceStrings: new List<string>
-                    { name, GameScreen.Game.Date.GameYearString(GameScreen.Game.TurnNumber) });
+            return;
         }
+
+        var settler = _player.ActiveUnit;
+        var city = CityActions.BuildCity(settler, GameScreen.Game, name);
+
+        // The settler disappears and the new city is shown before the next dialog appears
+        // (the settler stays the active unit until the next one is chosen)
+        if (GameScreen.Moving is MovingPieces moving)
+        {
+            moving.HiddenUnit = settler;
+        }
+        GameScreen.RefreshMapView();
+
+        GameScreen.ShowPopup("FOUNDED", handleButtonClick: (dialogButton, _, _, _) =>
+            {
+                if (dialogButton == Labels.Ok)
+                {
+                    GameScreen.ShowCityWindow(city); // TODO: chose next unit after handling button click
+                    GameScreen.Game.ChooseNextUnit();
+                }
+            },
+            dialogImage: new([
+                _player.Civilization.Epoch < 2
+                    ? _active.PicSources["cityBuiltAncient"][0]
+                    : _active.PicSources["cityBuiltModern"][0]
+            ]),
+            replaceStrings: new List<string>
+                { name, GameScreen.Game.Date.GameYearString(GameScreen.Game.TurnNumber) });
     }
 }

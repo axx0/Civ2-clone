@@ -337,6 +337,14 @@ public class MapControl : BaseControl
     public override void Draw(bool pulse)
     {
         var now = Time.GetTime();
+
+        // While a dialog is open idle views stand still on their first frame (e.g. the active unit shown, not
+        // blinking); they start again when it's closed
+        if (_currentView.IsDefault && _animationQueue.Count == 0 && _gameScreen.IsDialogOpen)
+        {
+            _viewStartTime = now;
+        }
+
         var elapsedMs = (now - _viewStartTime) * 1000;
         if (_currentView.IsDefault && _animationQueue.Count > 0)
         {
@@ -503,6 +511,21 @@ public class MapControl : BaseControl
         }
 
         Graphics.EndScissorMode();
+    }
+
+    /// <summary>
+    /// Replace an idle view (static map, blinking unit) with the active mode's view now, instead of when its
+    /// timer runs out. A playing move or attack isn't interrupted; the mode's view follows it as usual.
+    /// </summary>
+    public void RefreshIdleView()
+    {
+        if (!_currentView.IsDefault || _animationQueue.Count > 0) return;
+
+        var view = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw);
+        if (ReferenceEquals(view, _currentView)) return;   // Same view (e.g. same unit blinking): keep its rhythm
+
+        _currentView = view;
+        _viewStartTime = Time.GetTime();
     }
 
     private void NextView()
