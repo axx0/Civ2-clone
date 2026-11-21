@@ -277,17 +277,42 @@ namespace Civ2engine.UnitActions
 
         internal static bool AttackAtTile(Unit unit, IGame game, Tile tileTo)
         {
-            if (unit.AttackBase == 0)
+            if (!CanAttack(unit, tileTo, out var blockedReason))
             {
-                game.Players[unit.Owner.Id].MoveBlocked(unit, BlockedReason.ZeroAttackStrength);
+                if (blockedReason != null)
+                {
+                    game.Players[unit.Owner.Id].MoveBlocked(unit, blockedReason.Value);
+                }
+#if DEBUG
+                else if (tileTo.UnitsHere.Count == 0 && tileTo.CityHere == null)
+                {
+                    Console.WriteLine("No units on tile for attack");
+                }
+#endif
                 return false;
             }
 
+            Attack(game, unit, tileTo);
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the unit is able to attack the tile (used for attacks and for the AI's choice of moves)
+        /// </summary>
+        /// <param name="blockedReason">Reason to tell the player, if the attack isn't possible and there is one</param>
+        public static bool CanAttack(Unit unit, Tile tileTo, out BlockedReason? blockedReason)
+        {
+            blockedReason = null;
+
+            if (unit.AttackBase == 0)
+            {
+                blockedReason = BlockedReason.ZeroAttackStrength;
+                return false;
+            }
 
             if (tileTo.CityHere != null)
             {
                 //Anything can attack or defend a city
-                Attack(game, unit, tileTo);
                 return true;
             }
 
@@ -310,19 +335,15 @@ namespace Civ2engine.UnitActions
 
             if (tileTo.UnitsHere.Count == 0)
             {
-#if DEBUG
-                Console.WriteLine("No units on tile for attack");
-#endif
                 return false;
             }
 
             if (!unit.CanAttackAirUnits && tileTo.UnitsHere.Any(u => u.Domain == UnitGas.Air))
             {
-                game.Players[unit.Owner.Id].MoveBlocked(unit, BlockedReason.CannotAttackAirUnits);
+                blockedReason = BlockedReason.CannotAttackAirUnits;
                 return false;
             }
 
-            Attack(game, unit, tileTo);
             return true;
         }
 

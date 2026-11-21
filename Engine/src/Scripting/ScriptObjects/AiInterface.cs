@@ -365,8 +365,9 @@ public class AiInterface(Game game, Civilization civilization, int playerDifficu
                     }
                     // Invalid move so don't add
                 }
-                else
+                else if (MovementFunctions.CanAttack(unit, possibleMove, out _))
                 {
+                    // Only attacks the unit can make (e.g. not with 0 attack); a refused attack uses no moves
                     result.Add(new AttackAction(unit, possibleMove, game));
                 }
             }

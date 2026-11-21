@@ -186,7 +186,19 @@ namespace Civ2engine
             }
 
             action ??= new NothingAction(unit, game);
+            var location = unit.CurrentLocation;
+            var movePoints = unit.MovePoints;
             action.Execute();
+
+            // Another unit was activated by the action (e.g. this one was told to wait)
+            if (activation != _activation) return;
+
+            // The action changed nothing (e.g. the game refused it): asking again would give the same answer
+            // forever, so the unit's turn ends instead
+            if (!unit.Dead && unit.CurrentLocation == location && unit.MovePoints == movePoints)
+            {
+                unit.MovePointsLost = unit.MaxMovePoints;
+            }
 
             game.Scheduler.Schedule(() => RunNextAction(unit, action, activation));
         }
@@ -292,7 +304,9 @@ namespace Civ2engine
             
             if (tile.UnitsHere.Count > 0 && tile.UnitsHere[0].Owner.Id != unit.Owner.Id)
             {
-                return new AttackAction(unit, tile, game);
+                return MovementFunctions.CanAttack(unit, tile, out _)
+                    ? new AttackAction(unit, tile, game)
+                    : new NothingAction(unit, game);
             }
             return new MoveAction(unit, tile, game);
         }
