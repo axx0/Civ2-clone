@@ -424,6 +424,12 @@ public class GameScreen : BaseScreen
     public override bool IsInputBlocked => IsAnimating || ActiveMode == Processing;
 
     /// <summary>
+    /// The menu bar can't be used while input is blocked or a dialog is open.
+    /// An open menu dropdown doesn't count: the menu bar is in use then.
+    /// </summary>
+    public bool IsMenuBarBlocked => IsInputBlocked || Dialogs.Any(d => d is not DropdownMenu);
+
+    /// <summary>
     /// Dialogs that came up during an animation; they are shown once it has finished
     /// </summary>
     private readonly List<(IControlLayout Dialog, bool Stack)> _waitingDialogs = new();
@@ -520,6 +526,14 @@ public class GameScreen : BaseScreen
         {
             // A menu left open would still take clicks
             _menu.Close();
+        }
+
+        // The menu bar is disabled while input is blocked or a dialog is open.
+        // Only set on a change: disabling also moves the focus out of the menu bar.
+        var menuEnabled = !IsMenuBarBlocked;
+        if (_menu.Enabled != menuEnabled)
+        {
+            _menu.Enabled = menuEnabled;
         }
 
         if (!IsAnimating && _waitingDialogs.Count > 0)

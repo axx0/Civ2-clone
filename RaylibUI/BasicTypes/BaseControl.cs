@@ -82,6 +82,11 @@ public abstract class BaseControl : IControl
         set => _visible = value;
     }
 
+    /// <summary>
+    /// Text colour of disabled controls (and of unavailable menu commands).
+    /// </summary>
+    public static readonly Color DisabledTextColor = new(128, 128, 128, 255);
+
     private bool _enabled = true;
 
     /// <summary>

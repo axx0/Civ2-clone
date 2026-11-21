@@ -114,27 +114,16 @@ public class GameMenu : ControlGroup
         return false;
     }
 
-    /// <summary>
-    /// Menu titles while the menu bar is blocked (animations, other players' turns)
-    /// </summary>
-    private static readonly Color BlockedTextColour = new(128, 128, 128, 255);
-
     public override void Draw(bool pulse)
     {
         Graphics.DrawRectangleRec(Bounds, Color.White);
 
-        var blocked = _gameScreen.IsInputBlocked;
-        foreach (var label in _labels)
-        {
-            label.ColorFront = blocked ? BlockedTextColour : Color.Black;
-            label.ColorShadow = label.ColorFront;
-        }
-
+        // When disabled (by the game screen), the titles draw gray through their own Enabled
         foreach (var control in Controls)
         {
-            if (blocked)
+            if (!Enabled)
             {
-                // No focus/hover highlight on a blocked menu bar
+                // No focus/hover highlight on a disabled menu bar
             }
             else if (control == Controller.Focused)
             {

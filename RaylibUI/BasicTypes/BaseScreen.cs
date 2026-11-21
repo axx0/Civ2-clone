@@ -85,6 +85,11 @@ public abstract class BaseScreen : BaseLayoutController, IScreen
     /// </summary>
     protected bool HasDialogs => _dialogs.Count > 0;
 
+    /// <summary>
+    /// Open dialogs (and menu dropdowns), bottom to top
+    /// </summary>
+    protected IReadOnlyList<IControlLayout> Dialogs => _dialogs;
+
     private void ControlEvents(IControlLayout layoutController)
     {
         if (layoutController == this && IsInputBlocked)

@@ -148,11 +148,16 @@ public class LabelControl : BaseControl
             textPosition.Y += Height - Padding.Top - Padding.Bottom - _textSize.Y;
         }
 
-        Color colorFront, colorShadow;
-        colorFront = ColorFront;
-        colorShadow = ColorShadow;
-        Graphics.DrawTextEx(_font, _text, textPosition + ShadowOffset, _fontSize, _spacing, colorShadow);
-        Graphics.DrawTextEx(_font, _text, textPosition, _fontSize, _spacing, colorFront);
+        if (Enabled)
+        {
+            Graphics.DrawTextEx(_font, _text, textPosition + ShadowOffset, _fontSize, _spacing, ColorShadow);
+            Graphics.DrawTextEx(_font, _text, textPosition, _fontSize, _spacing, ColorFront);
+        }
+        else
+        {
+            // Disabled: gray, without the shadow
+            Graphics.DrawTextEx(_font, _text, textPosition, _fontSize, _spacing, DisabledTextColor);
+        }
 
         // Draw control's bounds
         //Graphics.DrawRectangleLinesEx(Bounds, 1f, Color.Blue);

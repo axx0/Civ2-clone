@@ -100,7 +100,7 @@ public class Button : BaseControl
                 new Vector2(Bounds.X, Bounds.Y), 0.0f, Scale, Color.White);
         }
 
-        Graphics.DrawTextEx(_font, Text, new Vector2(Bounds.X + Width / 2 - (int)_textSize.X / 2, Bounds.Y + Height / 2 - (int)_textSize.Y / 2), _fontSize, 0f, Enabled ? _textColour : Color.Gray);
+        Graphics.DrawTextEx(_font, Text, new Vector2(Bounds.X + Width / 2 - (int)_textSize.X / 2, Bounds.Y + Height / 2 - (int)_textSize.Y / 2), _fontSize, 0f, Enabled ? _textColour : DisabledTextColor);
 
         base.Draw(pulse);
     }

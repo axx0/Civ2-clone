@@ -29,8 +29,13 @@ internal class DropDownItem : ControlGroup
         _index = index;
         var texts = command.MenuText.Split("|");
         var textHeight = (int)TextManager.MeasureTextEx(look.MenuFont, texts[0], look.MenuFontSize, 0f).Y;
-        Controls.Add(new LabelControl(dropdownMenu, texts[0].Replace("&", ""), true, font: look.MenuFont, fontSize: look.MenuFontSize, padding: new Padding(0, _paddingLeft, 0, 0)));
-        Controls.Add(new LabelControl(dropdownMenu, texts.Length > 1 ? texts[1] : string.Empty, true, font: look.MenuFont, fontSize: look.MenuFontSize, horizontalAlignment: HorizontalAlignment.Right, padding: new Padding(0, 0, 0, _paddingRight)));
+        // An unavailable command is drawn gray, but the item itself stays enabled: as in Civ2 it is still
+        // highlighted by the mouse and by Up/Down, it just doesn't run (see Activate)
+        Color? textColor = command.Enabled ? null : DisabledTextColor;
+        Controls.Add(new LabelControl(dropdownMenu, texts[0].Replace("&", ""), true, font: look.MenuFont, fontSize: look.MenuFontSize, padding: new Padding(0, _paddingLeft, 0, 0),
+            colorFront: textColor, colorShadow: textColor));
+        Controls.Add(new LabelControl(dropdownMenu, texts.Length > 1 ? texts[1] : string.Empty, true, font: look.MenuFont, fontSize: look.MenuFontSize, horizontalAlignment: HorizontalAlignment.Right, padding: new Padding(0, 0, 0, _paddingRight),
+            colorFront: textColor, colorShadow: textColor));
     }
 
     // No capture: the item under the mouse at release is the one that runs
