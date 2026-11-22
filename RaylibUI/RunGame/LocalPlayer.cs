@@ -93,10 +93,11 @@ public class LocalPlayer : IPlayer
                 VerticalScrollbar = false,
                 Type = ListboxType.Default,
                 Rows = 16,
-                Groups = researchPossibilities.Select(a => new ListboxGroup
+                // Icons zigzag left/right in a two-icon-wide column (as in the production list); the names line up after it
+                Groups = researchPossibilities.Select((a, i) => new ListboxGroup
                 {
-                    Elements = [new() { Icon = activeInterface.GetAdvanceImage(a), Width = 2 * 36 + 2 },
-                                new() { Text = a.Name } ],
+                    Elements = [new() { Icon = activeInterface.GetAdvanceImage(a), Width = 2 * 36 + 2, Xoffset = 36 * (i % 2) },
+                                new() { Text = a.Name, Xoffset = 2 * 36 + 2 } ],
                     Height = 23
                 }).ToList()
             });

@@ -122,15 +122,16 @@ public class CivDialog : DynamicSizingDialog
             _listbox.Rows = dialog.ListboxDef.Rows ?? _listbox.Rows;
             _listbox.Columns = dialog.ListboxDef.Columns ?? _listbox.Columns;
             _listbox.HorizontalStacking = dialog.ListboxDef.HorizontalStacking ?? _listbox.HorizontalStacking;
-            _listbox.SelectedId = dialog.ListboxDef.SelectedId ?? _listbox.SelectedId;
             _listbox.Selectable = dialog.ListboxDef.Selectable ?? _listbox.Selectable;
             _listbox.Type = dialog.ListboxDef.Type ?? _listbox.Type;
             _listbox.Looks = dialog.ListboxDef.Looks ?? _listbox.Looks;
             _listbox.Groups = dialog.ListboxDef.Groups ?? _listbox.Groups;
+            // After the rows (setting them resets the selection); selects the row and scrolls it into view
+            _listbox.SelectedId = dialog.ListboxDef.SelectedId ?? _listbox.SelectedId;
 
             innerLayout.Add(_listbox, layoutRow++, 1, new Padding(2, 2, 2, 2), stretch: true);
             _listbox.ItemSelected += ListboxOnItemSelected;
-            _selectedIndex = 0;
+            _selectedIndex = _listbox.SelectedId;
         }
 
         if (dialog.TextBoxes is { Count: > 0 })

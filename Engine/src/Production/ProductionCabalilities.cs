@@ -13,8 +13,15 @@ namespace Civ2engine.Production
     {
         private static List<IProductionOrder>[] _availableProducts;
 
+        /// <summary>
+        /// Position of each item in the rules (units, then improvements and wonders, as in rules.txt)
+        /// </summary>
+        private static Dictionary<IProductionOrder, int> _rulesOrder = new();
+
         public static void InitializeProductionLists(IEnumerable<Civilization> civs, IProductionOrder[] possibleOrders)
         {
+            _rulesOrder = possibleOrders.Select((o, index) => (o, index)).ToDictionary(p => p.o, p => p.index);
+
             var orders = possibleOrders
                 .Where(o => o.RequiredTech != AdvancesConstants.No && o.ExpiresTech != AdvancesConstants.No).ToList();
 
@@ -27,7 +34,11 @@ namespace Civ2engine.Production
 
         public static void AddItems(int targetCiv, IEnumerable<IProductionOrder> items)
         {
-            _availableProducts[targetCiv].AddRange(items);
+            // New items go to their place in the rules order, not to the end of the list
+            var list = _availableProducts[targetCiv];
+            list.AddRange(items.Where(i => !list.Contains(i)));
+            list.Sort((a, b) => _rulesOrder.GetValueOrDefault(a, int.MaxValue)
+                .CompareTo(_rulesOrder.GetValueOrDefault(b, int.MaxValue)));
         }
         
         public static void RemoveItems(int targetCiv, IEnumerable<IProductionOrder> items)

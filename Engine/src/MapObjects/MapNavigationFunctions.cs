@@ -204,7 +204,7 @@ public static class MapNavigationFunctions
                    || tile.UnitsHere.Count > 0 && tile.UnitsHere[0].Owner.Id == toWho
                    || map.Neighbours(tile).Any(l =>
                        l.CityHere != null && l.CityHere.Owner.Id == toWho
-                       || tile.UnitsHere.Count > 0 && tile.UnitsHere[0].Owner.Id == toWho)
+                       || l.UnitsHere.Count > 0 && l.UnitsHere[0].Owner.Id == toWho)
                    || map.SecondRing(tile)
                        .Any(t => t.CityHere != null && t.CityHere.Owner.Id == toWho ||
                                  t.UnitsHere.Any(u => u.Owner.Id == toWho && u.TwoSpaceVisibility)));
