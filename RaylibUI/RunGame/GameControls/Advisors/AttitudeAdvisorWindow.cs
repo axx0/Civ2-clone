@@ -14,19 +14,15 @@ public class AttitudeAdvisorWindow : AdvisorWindow
     public AttitudeAdvisorWindow(GameScreen gameScreen)
         : base(gameScreen, "attitudeAdvisor", Labels.For(LabelIndex.ATTITUDEADVISOR))
     {
-        var cityStyleIndex = Active.GetCityStyleIndexFromEpoch(Civ.CityStyle, Civ.Epoch);
-
         List<ListboxGroup> groups = [];
         for (var i = 0; i < Civ.Cities.Count; i++)
         {
             var city = Civ.Cities[i];
-            var sizeIncrement = Active.GetCityIndexForStyle(cityStyleIndex, city, city.Size);
-            var cityImage = Active.CityImages.Sets[cityStyleIndex][sizeIncrement];
-            var cityImgWidth = Images.GetImageWidth(cityImage.Image, Active);
+            var cityImgWidth = Images.GetImageWidth(ImageUtils.GetCityImage(Active, Civ, city, city.Size).Image, Active);
 
             List<ListboxGroupElement> lists =
             [
-                new ListboxGroupElement { Icon = cityImage.Image, Xoffset = (i % 2 == 0) ? cityImgWidth : 0 },
+                new ListboxGroupElement { Image = new DialogCity(city), Xoffset = (i % 2 == 0) ? cityImgWidth : 0 },
                 new ListboxGroupElement { Text = city.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center },
             ];
             for (var j = 0; j < city.Size; j++)

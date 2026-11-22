@@ -408,7 +408,7 @@ public class Listbox : BaseControl
 
     // ---- Items ----
 
-    private enum ElementKind { Text, Icon, Unit }
+    private enum ElementKind { Text, Icon, Unit, Image }
 
     /// <summary>
     /// One element of an item, worked out once in Update: where it goes and what it draws.
@@ -430,6 +430,8 @@ public class Listbox : BaseControl
         public int IconY;
 
         public List<IViewElement> UnitPieces = [];
+
+        public DialogImageLayout? ImageLayout;
     }
 
     private sealed class ItemLayout
@@ -481,6 +483,21 @@ public class Listbox : BaseControl
                     IconY = height / 2 - imageHeight / 2    // centred in the row
                 };
             }
+            else if (element.Image is not null)
+            {
+                // Pictures, units and cities drawn by the same code as in dialogs and on the map
+                var imageLayout = new DialogImageLayout([element.Image], _active, Controller.MainWindow.LocalCivId,
+                    Controller.MainWindow.ActiveGame);
+                var height = group.Height ?? imageLayout.Height;
+                layout = new ElementLayout
+                {
+                    Kind = ElementKind.Image,
+                    ImageLayout = imageLayout,
+                    Width = element.Width ?? imageLayout.Width,
+                    Height = height,
+                    IconY = height / 2 - imageLayout.Height / 2    // centred in the row
+                };
+            }
             else if (element.Unit is not null && element.Game is not null)
             {
                 var pieces = new List<IViewElement>();
@@ -528,6 +545,9 @@ public class Listbox : BaseControl
             {
                 case ElementKind.Icon:
                     Graphics.DrawTextureEx(TextureCache.GetImage(e.Icon!), new Vector2(origin.X + e.X, origin.Y + e.IconY), 0f, e.Scale, Color.White);
+                    break;
+                case ElementKind.Image:
+                    e.ImageLayout!.Draw(new Vector2((int)origin.X + e.X, (int)origin.Y + e.IconY));
                     break;
                 case ElementKind.Unit:
                     foreach (var piece in e.UnitPieces)

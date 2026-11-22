@@ -19,6 +19,11 @@ public class ListboxGroupElement
     public HorizontalAlignment HorizontalAlignment { get; set; } = HorizontalAlignment.Left;
     public VerticalAlignment VerticalAlignment { get; set; } = VerticalAlignment.Top;
     public IImageSource? Icon { get; set; }
+
+    /// <summary>
+    /// A picture, unit or city drawn like in dialogs (with shield, flag, size box, ...). Its own scale is used, not <see cref="ScaleIcon"/>.
+    /// </summary>
+    public DialogImage? Image { get; set; }
     public float ScaleIcon { get; set; } = 1.0f;
 
     /// <summary>

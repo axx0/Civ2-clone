@@ -15,15 +15,11 @@ public class CityStatusWindow : AdvisorWindow
     public CityStatusWindow(GameScreen gameScreen)
         : base(gameScreen, "cityReport", Labels.For(LabelIndex.CITYSTATUS))
     {
-        var cityStyleIndex = Active.GetCityStyleIndexFromEpoch(Civ.CityStyle, Civ.Epoch);
-
         List<ListboxGroup> groups = [];
         for (var i = 0; i < Civ.Cities.Count; i++)
         {
             var city = Civ.Cities[i];
-            var sizeIncrement = Active.GetCityIndexForStyle(cityStyleIndex, city, city.Size);
-            var cityImage = Active.CityImages.Sets[cityStyleIndex][sizeIncrement];
-            var cityImgWidth = Images.GetImageWidth(cityImage.Image, Active);
+            var cityImgWidth = Images.GetImageWidth(ImageUtils.GetCityImage(Active, Civ, city, city.Size).Image, Active);
             Color? frontColor = null;
             Color? shadowColor = null;
             if (city.ItemInProduction.Type == ItemType.Unit)
@@ -35,7 +31,7 @@ public class CityStatusWindow : AdvisorWindow
 
             var group = new ListboxGroup()
             {
-                Elements = [new ListboxGroupElement { Icon = cityImage.Image, Xoffset = (i % 2 == 0) ? cityImgWidth : 0 },
+                Elements = [new ListboxGroupElement { Image = new DialogCity(city), Xoffset = (i % 2 == 0) ? cityImgWidth : 0 },
                             new ListboxGroupElement { Text = city.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center },
                             new ListboxGroupElement { Text = city.Food.ToString(), Xoffset = 243, VerticalAlignment = VerticalAlignment.Center },
                             new ListboxGroupElement { Icon = Active.ResourceImages.First(i => i.Name == "Food").LargeImage, Xoffset = 259 },

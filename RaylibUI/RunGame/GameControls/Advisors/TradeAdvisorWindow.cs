@@ -42,7 +42,6 @@ public class TradeAdvisorWindow : AdvisorWindow
             Height = 24
         });
 
-        var cityStyleIndex = Active.GetCityStyleIndexFromEpoch(Civ.CityStyle, Civ.Epoch);
         for (var i = 0; i < Math.Max(upkeepList.Count + 2, Civ.Cities.Count); i++)
         {
             List<ListboxGroupElement> elements = [];
@@ -50,11 +49,9 @@ public class TradeAdvisorWindow : AdvisorWindow
             if (i < Civ.Cities.Count)
             {
                 var city = Civ.Cities[i];
-                var sizeIncrement = Active.GetCityIndexForStyle(cityStyleIndex, city, city.Size);
-                var cityImage = Active.CityImages.Sets[cityStyleIndex][sizeIncrement];
-                var cityImgWidth = Images.GetImageWidth(cityImage.Image, Active);
+                var cityImgWidth = Images.GetImageWidth(ImageUtils.GetCityImage(Active, Civ, city, city.Size).Image, Active);
 
-                elements.Add(new() { Icon = cityImage.Image, Xoffset = (i % 2 == 0) ? cityImgWidth : 0 });
+                elements.Add(new() { Image = new DialogCity(city), Xoffset = (i % 2 == 0) ? cityImgWidth : 0 });
                 elements.Add(new() { Text = city.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center });
                 elements.Add(new() { Text = city.GetTax().ToString(), Xoffset = 243, VerticalAlignment = VerticalAlignment.Center });
                 elements.Add(new() { Icon = Active.PicSources["gold,large"][0] });

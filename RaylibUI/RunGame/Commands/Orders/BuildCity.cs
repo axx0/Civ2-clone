@@ -37,7 +37,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
         if (activeUnit.AiRole != AiRoleType.Settle)
         {
             return SetCommandState(errorPopupKeyword: "ONLYSETTLERS",
-                errorPopupImage: [new DialogUnitType(GameScreen.Game.Rules.UnitTypes[0]) { Scale = 2 }]);   // Settlers
+                errorPopupImage: [new DialogUnitType(GameScreen.Game.Rules.UnitTypes[0]) { Scale = 2, ShowShield = false }]);   // Settlers
         }
 
         if (activeTile.Terrain.Impassable)

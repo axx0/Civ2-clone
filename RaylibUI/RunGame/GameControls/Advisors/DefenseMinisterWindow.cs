@@ -38,7 +38,7 @@ public class DefenseMinisterWindow : AdvisorWindow
                 var group = new ListboxGroup()
                 {
                     Elements = [
-                        new ListboxGroupElement { Icon = image, Xoffset = (count % 2 == 0) ? imgWidth : 0 },
+                        new ListboxGroupElement { Image = new DialogUnitType(typeDef) { ShowHealthBar = true, ShowOrder = true }, Xoffset = (count % 2 == 0) ? imgWidth : 0 },
                         new ListboxGroupElement { Text = typeDef.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center },
                         new ListboxGroupElement { Text = $"{typeDef.Attack}/{typeDef.Defense}/{typeDef.Move / 3}", Xoffset = 234,
                             VerticalAlignment = VerticalAlignment.Center },
