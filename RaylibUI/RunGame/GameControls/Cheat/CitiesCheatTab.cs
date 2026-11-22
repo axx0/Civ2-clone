@@ -27,7 +27,7 @@ public class CitiesCheatTab : BaseControl
         _active = gameScreen.MainWindow.ActiveInterface;
         _cheatEntries = dialog.CheatEntries;
 
-        _cityImage = new ImageBox(dialog, null, 2.0f, true);
+        _cityImage = new ImageBox(dialog, new List<DialogImage>(), true);
         Controls.Add(_cityImage);
 
         _cityName = new(dialog, string.Empty, true, fontSize: 32, font: Fonts.Tnr,
@@ -98,7 +98,7 @@ public class CitiesCheatTab : BaseControl
         if (_citiesList.Count == 0)
         {
             _selectedCity = null;
-            _cityImage.Image = [null];
+            _cityImage.Images = [];
             _cityName.Text = string.Empty;
         }
 
@@ -111,18 +111,11 @@ public class CitiesCheatTab : BaseControl
         {
             _selectedCity = _citiesList[_cityBox.SelectedId];
             var civ = _selectedCity.Owner;
-            var cityStyleIndex = _active.GetCityStyleIndexFromEpoch(civ.CityStyle, civ.Epoch);
-            var sizeIncrement = _active.GetCityIndexForStyle(cityStyleIndex, _selectedCity, _selectedCity.Size);
-            var cityImage = _active.CityImages.Sets[cityStyleIndex][sizeIncrement];
-            var cityImgWidth = Images.GetImageWidth(cityImage.Image, _active);
 
             _cityName.Text = _selectedCity.Name;
             _cityName.ColorFront = _active.PlayerColours[civ.Id].TextColour;
 
-            _cityImage.Image = [cityImage.Image, _active.PlayerColours[civ.Id].Image];
-            var flagH = Images.GetImageHeight(_active.PlayerColours[civ.Id].Image, _active, 1.0f);
-            _cityImage.Coords = new int[,] { { 0, 0 }, 
-                { 2 * (int)cityImage.FlagLoc.X, 2 * (int)cityImage.FlagLoc.Y - flagH } };
+            _cityImage.Images = [new DialogCity(_selectedCity) { Scale = 2, ShowSize = false }];
 
             var index = _gameScreen.Game.AllCities.ToList().IndexOf(_selectedCity);
             _ownersPanel.SelectedId = _cheatEntries.Cities[index].OwnerId;

@@ -51,7 +51,7 @@ public sealed class CivilopediaInfo : BaseControl
                 var endsWonder = rules.Improvements.Where(i => i.ExpiresAt == advanceId).ToArray();
 
                 var icon =
-                    new ImageBox(window, new(active.PicSources["advanceCategories"][5 * advance.Epoch + advance.KnowledgeCategory]), true)
+                    new ImageBox(window, [new DialogSourceImage(active.PicSources["advanceCategories"][5 * advance.Epoch + advance.KnowledgeCategory])], true)
                     {
                         Location = new(4, 7)
                     };
@@ -146,7 +146,7 @@ public sealed class CivilopediaInfo : BaseControl
 
                     var nextXoffset = (i % 2) * 225;
                     var imprImg = new ImageBox(window,
-                        new(active.GetImprovementImage(impr, rules.FirstWonderIndex)), true)
+                        [new DialogSourceImage(active.GetImprovementImage(impr, rules.FirstWonderIndex))], true)
                     {
                         Location = new(offsetX + nextXoffset, offsetY + 1)
                     };
@@ -178,7 +178,7 @@ public sealed class CivilopediaInfo : BaseControl
                     var unt = unts[i];
 
                     var nextXoffset = (i % 2) * 225;
-                    var untImg = new ImageBox(window, new(active.PicSources["unit"][unt.Type]), true)
+                    var untImg = new ImageBox(window, [new DialogSourceImage(active.PicSources["unit"][unt.Type])], true)
                     {
                         Location = new(offsetX + nextXoffset, offsetY + 1)
                     };
@@ -227,7 +227,7 @@ public sealed class CivilopediaInfo : BaseControl
                 var improv = improvements[pedia.Id];
                 Advance? preq = improv.Prerequisite != -1 ? rules.Advances[improv.Prerequisite] : null;
 
-                icon = new ImageBox(window, new(active.GetImprovementImage(improv, rules.FirstWonderIndex), 2f), true)
+                icon = new ImageBox(window, [new DialogSourceImage(active.GetImprovementImage(improv, rules.FirstWonderIndex)) { Scale = 2 }], true)
                 {
                     Location = new(12, 10)
                 };
@@ -261,7 +261,7 @@ public sealed class CivilopediaInfo : BaseControl
                     (int)prereqLabel.Location.X + prereqLabel.Width, (int)offsetY);
                 Controls.Add(costLabel);
 
-                var shieldImg = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Shields").LargeImage), true);
+                var shieldImg = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Shields").LargeImage)], true);
                 shieldImg.Location = new((int)costLabel.Location.X + costLabel.Width, (int)offsetY + (costLabel.Height - shieldImg.Height) / 2f);
                 Controls.Add(shieldImg);
 
@@ -272,7 +272,7 @@ public sealed class CivilopediaInfo : BaseControl
                     (int)prereqLabel.Location.X + prereqLabel.Width, (int)offsetY);
                 Controls.Add(maintLabel);
 
-                var goldImg = new ImageBox(window, new(active.PicSources["gold,large"][0]), true);
+                var goldImg = new ImageBox(window, [new DialogSourceImage(active.PicSources["gold,large"][0])], true);
                 goldImg.Location = new((int)maintLabel.Location.X + maintLabel.Width, (int)offsetY + (maintLabel.Height - goldImg.Height) / 2f);
                 Controls.Add(goldImg);
 
@@ -294,7 +294,7 @@ public sealed class CivilopediaInfo : BaseControl
                 preq = wonder.Prerequisite != -1 ? rules.Advances[wonder.Prerequisite] : null;
                 Advance? expires = wonder.ExpiresAt != -1 ? rules.Advances[wonder.ExpiresAt] : null;
 
-                icon = new ImageBox(window, new(active.GetImprovementImage(wonder, rules.FirstWonderIndex), 2f), true)
+                icon = new ImageBox(window, [new DialogSourceImage(active.GetImprovementImage(wonder, rules.FirstWonderIndex)) { Scale = 2 }], true)
                 {
                     Location = new(12, 10)
                 };
@@ -328,7 +328,7 @@ public sealed class CivilopediaInfo : BaseControl
                     (int)prereqLabel.Location.X + prereqLabel.Width, (int)offsetY);
                 Controls.Add(costLabel);
 
-                shieldImg = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Shields").LargeImage), true);
+                shieldImg = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Shields").LargeImage)], true);
                 shieldImg.Location = new((int)costLabel.Location.X + costLabel.Width, (int)offsetY + (costLabel.Height - shieldImg.Height) / 2f);
                 Controls.Add(shieldImg);
 
@@ -372,7 +372,7 @@ public sealed class CivilopediaInfo : BaseControl
                 var unit = units[pedia.Id];
                 preq = unit.Prereq != -1 ? rules.Advances[unit.Prereq] : null;
 
-                icon = new ImageBox(window, new(active.PicSources["unit"][unit.Type], 2f), true)
+                icon = new ImageBox(window, [new DialogSourceImage(active.PicSources["unit"][unit.Type]) { Scale = 2 }], true)
                 {
                     Location = new(12, 7)
                 };
@@ -409,7 +409,7 @@ public sealed class CivilopediaInfo : BaseControl
                 var costvLabel = new PediaLabel(window, $"{10 * unit.Cost} ",
                     (int)icon.Location.X + 210, (int)offsetY);
                 Controls.Add(costvLabel);
-                shieldImg = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Shields").LargeImage), true);
+                shieldImg = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Shields").LargeImage)], true);
                 shieldImg.Location = new((int)costvLabel.Location.X + costvLabel.Width, (int)offsetY + (costvLabel.Height - shieldImg.Height) / 2f);
                 Controls.Add(shieldImg);
                 offsetY += costLabel.Height + 1;
@@ -473,7 +473,7 @@ public sealed class CivilopediaInfo : BaseControl
 
                 if (terrain is Terrain t)
                 {
-                    icon = new ImageBox(window, new(active.PicSources["base1"][(int)t.Type], 2f), true)
+                    icon = new ImageBox(window, [new DialogSourceImage(active.PicSources["base1"][(int)t.Type]) { Scale = 2 }], true)
                     {
                         Location = new(12, 7)
                     };
@@ -505,7 +505,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(foodLabel);
                     var food = new PediaLabel(window, $"{t.Food} ", 200, (int)offsetY);
                     Controls.Add(food);
-                    var foodIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Food").LargeImage), true);
+                    var foodIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Food").LargeImage)], true);
                     foodIcon.Location = new((int)food.Location.X + food.Width,
                         (int)offsetY + (food.Height - foodIcon.Height) / 2f);
                     Controls.Add(foodIcon);
@@ -515,7 +515,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(shieldsLabel);
                     var shields = new PediaLabel(window, $"{t.Shields} ", 200, (int)offsetY);
                     Controls.Add(shields);
-                    var shldIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Shields").LargeImage), true);
+                    var shldIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Shields").LargeImage)], true);
                     shldIcon.Location = new((int)shields.Location.X + shields.Width,
                         (int)offsetY + (shields.Height - shldIcon.Height) / 2f);
                     Controls.Add(shldIcon);
@@ -525,7 +525,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(tradeLabel);
                     var trade = new PediaLabel(window, $"{t.Trade} ", 200, (int)offsetY);
                     Controls.Add(trade);
-                    var trdIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Trade").LargeImage), true);
+                    var trdIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Trade").LargeImage)], true);
                     trdIcon.Location = new((int)trade.Location.X + trade.Width,
                         (int)offsetY + (trade.Height - trdIcon.Height) / 2f);
                     Controls.Add(trdIcon);
@@ -645,7 +645,7 @@ public sealed class CivilopediaInfo : BaseControl
                         icons[1] = active.PicSources["shield"][0];
                     }
 
-                    icon = new ImageBox(window, new(icons, 2f), true)
+                    icon = new ImageBox(window, icons.Select(i => (DialogImage)new DialogSourceImage(i) { Scale = 2 }).ToList(), true)
                     {
                         Location = new(12, 7)
                     };
@@ -666,7 +666,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(foodLabel);
                     var food = new PediaLabel(window, $"{s.Food} ", 200, (int)offsetY);
                     Controls.Add(food);
-                    var foodIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Food").LargeImage), true);
+                    var foodIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Food").LargeImage)], true);
                     foodIcon.Location = new((int)food.Location.X + food.Width,
                         (int)offsetY + (food.Height - foodIcon.Height) / 2f);
                     Controls.Add(foodIcon);
@@ -676,7 +676,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(shieldsLabel);
                     var shields = new PediaLabel(window, $"{s.Shields} ", 200, (int)offsetY);
                     Controls.Add(shields);
-                    var shldIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Shields").LargeImage), true);
+                    var shldIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Shields").LargeImage)], true);
                     shldIcon.Location = new((int)shields.Location.X + shields.Width,
                         (int)offsetY + (shields.Height - shldIcon.Height) / 2f);
                     Controls.Add(shldIcon);
@@ -686,7 +686,7 @@ public sealed class CivilopediaInfo : BaseControl
                     Controls.Add(tradeLabel);
                     var trade = new PediaLabel(window, $"{s.Trade} ", 200, (int)offsetY);
                     Controls.Add(trade);
-                    var trdIcon = new ImageBox(window, new(active.ResourceImages.First(i => i.Name == "Trade").LargeImage), true);
+                    var trdIcon = new ImageBox(window, [new DialogSourceImage(active.ResourceImages.First(i => i.Name == "Trade").LargeImage)], true);
                     trdIcon.Location = new((int)trade.Location.X + trade.Width,
                         (int)offsetY + (trade.Height - trdIcon.Height) / 2f);
                     Controls.Add(trdIcon);

@@ -89,7 +89,7 @@ public class CivilopediaTree : BaseControl
             _pedia.Id = _advances.IndexOf(advance);
             _window.UpdateControls();
         };
-        var icon = new ImageBox(_window, new(img), true);
+        var icon = new ImageBox(_window, [new DialogSourceImage(img)], true);
 
         var center = GetCenter(level, seq);
         label.Location = new(center.X + _imgW / 2 + 1, center.Y - _mainLabelH / 2);

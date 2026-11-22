@@ -11,29 +11,23 @@ public class ImageBox : BaseControl
 {
     private readonly IUserInterface _active;
 
-    public ImageBox(IControlLayout controller, DialogImageElements image, bool eventTransparent = true) : base(controller, eventTransparent)
+    /// <summary>
+    /// An image box showing pictures, units and cities, each with its own scale and offset.
+    /// </summary>
+    public ImageBox(IControlLayout controller, IList<DialogImage> images, bool eventTransparent = true) : base(controller, eventTransparent)
     {
-        Image = image.Image;
-        Scale = image.Scale;
-        Coords = image.Coords;
         _active = controller.MainWindow.ActiveInterface;
+        Images = images;
     }
 
+    /// <summary>
+    /// An image box showing a single picture that can be swapped (<see cref="Image"/>) and rescaled (<see cref="Scale"/>).
+    /// </summary>
     public ImageBox(IControlLayout controller, IImageSource? image, float scale = 1.0f, bool eventTransparent = true) : base(controller, eventTransparent)
     {
         _active = controller.MainWindow.ActiveInterface;
         Image = [image];
         Scale = scale;
-    }
-
-    /// <summary>
-    /// An image box showing pictures, units and cities, each with its own scale and offset.
-    /// (A factory for now: a constructor would make the existing `new ImageBox(window, new(...))` calls ambiguous
-    /// while DialogImageElements still exists.)
-    /// </summary>
-    public static ImageBox FromImages(IControlLayout controller, IList<DialogImage> images, bool eventTransparent = true)
-    {
-        return new ImageBox(controller, (IImageSource?)null, eventTransparent: eventTransparent) { Images = images };
     }
 
     private DialogImageLayout? _layout;
@@ -62,8 +56,6 @@ public class ImageBox : BaseControl
             Height = GetPreferredHeight();
         }
     }
-
-    public int[,] Coords { get; set; } = new int[,] { { 0, 0 } };
 
     private float _scale = 1.0f;
     public float Scale 
@@ -132,14 +124,12 @@ public class ImageBox : BaseControl
         }
         else if (_image != null)
         {
-            for (int i = 0; i < _image.Length; i++)
+            foreach (var image in _image)
             {
-                if (_image[i] != null)
+                if (image != null)
                 {
-                    Graphics.DrawTextureEx(TextureCache.GetImage(_image[i]),
-                        //new System.Numerics.Vector2((int)Bounds.X + Coords[i, 0] * Scale, (int)Bounds.Y + Coords[i, 1] * Scale),
-                        new System.Numerics.Vector2((int)Bounds.X + Coords[i, 0], (int)Bounds.Y + Coords[i, 1]),
-                        0f, _scale, Color.White);
+                    Graphics.DrawTextureEx(TextureCache.GetImage(image),
+                        new System.Numerics.Vector2((int)Bounds.X, (int)Bounds.Y), 0f, _scale, Color.White);
                 }
             }
         }

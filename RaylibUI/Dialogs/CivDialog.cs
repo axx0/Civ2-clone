@@ -40,7 +40,7 @@ public class CivDialog : DynamicSizingDialog
 
         if (dialog.Image is { Count: > 0 })
         {
-            _imageBox = ImageBox.FromImages(this, dialog.Image);
+            _imageBox = new ImageBox(this, dialog.Image);
             SetImage(_imageBox);
         }
 
