@@ -57,6 +57,6 @@ public class GameOptions(GameScreen gameScreen) : IGameCommand
     public bool Checked => false;
     public MenuCommand? Command { get; set; }
     public string ErrorDialog => string.Empty;
-    public DialogImageElements? ErrorImage => null;
+    public IList<DialogImage>? ErrorImage => null;
     public string? Name => "Game Options";
 }

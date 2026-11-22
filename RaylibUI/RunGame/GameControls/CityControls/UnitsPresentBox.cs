@@ -91,7 +91,7 @@ public class UnitsPresentBox : Listbox
 
         screen.ShowPopup("UNITOPTIONS", 
             replaceStrings: [$"{unit.Owner.Adjective} {unit.Name}", "", $"{unit.HomeCity?.Name ?? "NONE"}"],
-            dialogImage: new(unit, screen.MainWindow.ActiveInterface));
+            dialogImage: [new DialogUnit(unit)]);
     }
 
 

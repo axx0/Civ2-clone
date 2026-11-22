@@ -84,6 +84,6 @@ public class UnitSupportBox : Listbox
 
         screen.ShowPopup("CHILDCLICK", 
             replaceStrings: [$"{unit.Owner.Adjective} {unit.Name}", $"({unit.CurrentLocation.X},{unit.CurrentLocation.Y})"],
-            dialogImage: new(unit, screen.MainWindow.ActiveInterface));
+            dialogImage: [new DialogUnit(unit)]);
     }
 }

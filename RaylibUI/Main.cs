@@ -150,6 +150,16 @@ namespace RaylibUI
 
         public IList<IUserInterface> Interfaces { get; set; }
 
+        /// <summary>
+        /// Civ of the local player while a game runs (-1 otherwise)
+        /// </summary>
+        public int LocalCivId => (_activeScreen as RunGame.GameScreen)?.Player.Civilization.Id ?? -1;
+
+        /// <summary>
+        /// The game being played (null outside a game)
+        /// </summary>
+        public Model.Core.IGame? ActiveGame => (_activeScreen as RunGame.GameScreen)?.Game;
+
         void ShutdownApp()
         {
             Shaders.Unload();

@@ -11,6 +11,8 @@ using Raylib_CSharp.Rendering;
 using Model;
 using Model.Core;
 using Model.Core.Units;
+using Model.Core.Mapping;
+using Model.Core.Cities;
 using Model.ImageSets;
 using Model.Interface;
 using RaylibUI.RunGame.GameControls.Mapping;
@@ -301,70 +303,152 @@ public static class ImageUtils
         return [left, image, right];
     }
 
-    public static Vector2 GetUnitTextures(IUnit unit, IUserInterface active, IGame game,
-        List<IViewElement> viewElements, Vector2 loc, bool noStacking = false)
+    /// <summary>
+    /// Pieces of a unit on the map (unit, shields, health bar, order letter, fortification).
+    /// The options switch parts off or override them; without options it's drawn as on the map.
+    /// Returns the size of the unit picture.
+    /// </summary>
+    /// <param name="game">Needed for the unit's order letter (without it the letter is "-").</param>
+    /// <param name="noStacking">Never draw the stacked shield (unless <see cref="UnitDrawOptions.Stacked"/> says so).</param>
+    public static Vector2 GetUnitTextures(IUnit unit, IUserInterface active, IGame? game,
+        List<IViewElement> viewElements, Vector2 loc, bool noStacking = false, UnitDrawOptions? options = null)
     {
-        var unitTexture = TextureCache.GetImage(active.UnitImages.Units[(int)unit.Type].Image);
-        var shieldTexture = TextureCache.GetImage(active.UnitImages.Shields, active, unit.Owner.Id);
+        options ??= UnitDrawOptions.Map;
+        var orderText = options.OrderText
+                        ?? (game != null && unit.Order <= 11 ? game.Rules.Orders[unit.Order - 1].Key : "-");
 
-        var shield = active.UnitShield((int)unit.Type);
+        return AddUnitElements(active, viewElements, loc, unit.CurrentLocation, options,
+            type: unit.Type,
+            shieldCivId: options.ShieldCivId ?? unit.Owner.Id,
+            hitPoints: options.HitPoints ?? unit.RemainingHitpoints,
+            hitPointsBase: unit.HitpointsBase,
+            orderText: orderText,
+            inStack: options.Stacked ?? (unit.IsInStack && !noStacking),
+            sleeping: options.Sleeping ?? unit.Order == (int)OrderType.Sleep,
+            fortified: options.Fortified ?? unit.Order == (int)OrderType.Fortified);
+    }
 
-        var tile = unit.CurrentLocation;
+    /// <summary>
+    /// Pieces of a unit type from Rules.txt. It has no state, so the stacked shield, fortification and
+    /// sleeping shade are off unless the options turn them on; the order letter is "-" unless given.
+    /// The shield has the given civ's colours. Returns the size of the unit picture.
+    /// </summary>
+    public static Vector2 GetUnitTypeTextures(UnitDefinition definition, int shieldCivId, IUserInterface active,
+        List<IViewElement> viewElements, Vector2 loc, UnitDrawOptions? options = null)
+    {
+        options ??= UnitDrawOptions.Map;
 
-        if (shield.ShieldInFrontOfUnit)
+        return AddUnitElements(active, viewElements, loc, null!, options,
+            type: definition.Type,
+            shieldCivId: options.ShieldCivId ?? shieldCivId,
+            hitPoints: options.HitPoints ?? definition.Hitp,
+            hitPointsBase: definition.Hitp,
+            orderText: options.OrderText ?? "-",
+            inStack: options.Stacked ?? false,
+            sleeping: options.Sleeping ?? false,
+            fortified: options.Fortified ?? false);
+    }
+
+    /// <summary>
+    /// City picture for the owner's style and epoch and the city's size.
+    /// </summary>
+    /// <param name="city">The city (may be null for a city the player only remembers).</param>
+    public static CityImage GetCityImage(IUserInterface active, Civilization owner, City? city, int size)
+    {
+        var styleIndex = active.GetCityStyleIndexFromEpoch(owner.CityStyle, owner.Epoch);
+        return active.CityImages.Sets[styleIndex][active.GetCityIndexForStyle(styleIndex, city!, size)];
+    }
+
+    /// <summary>
+    /// Pieces of a city: the picture (a <see cref="CityData"/>, with the name and colour for the map's label),
+    /// the size box and the flag. Returns the size of the city picture.
+    /// </summary>
+    public static Vector2 GetCityElements(IUserInterface active, CityImage cityImage, int ownerId, string name, int size,
+        Tile tile, Vector2 loc, List<IViewElement> viewElements, bool showFlag = true, bool showSize = true)
+    {
+        var colours = active.PlayerColours[ownerId];
+        var cityTexture = TextureCache.GetImage(cityImage.Image);
+
+        viewElements.Add(new CityData(color: colours, name: name, texture: cityTexture, location: loc, tile: tile));
+
+        if (showSize)
         {
-            // Unit
-            viewElements.Add(new TextureElement(location: loc, texture: unitTexture,
-                tile: tile, isShaded: unit.Order == (int)OrderType.Sleep));
+            viewElements.Add(new CitySizeBox(size, colours.TextColour, loc, tile, cityImage.SizeLoc));
         }
 
-        // Stacked shield
-        if (unit.IsInStack && !noStacking)
+        if (showFlag)
         {
+            var flagTexture = TextureCache.GetImage(colours.Image);
+            viewElements.Add(new TextureElement(texture: flagTexture, location: loc, tile: tile,
+                offset: cityImage.FlagLoc - new Vector2(0, flagTexture.Height - 5)));
+        }
+
+        return new Vector2(cityTexture.Width, cityTexture.Height);
+    }
+
+    private static Vector2 AddUnitElements(IUserInterface active, List<IViewElement> viewElements, Vector2 loc,
+        Tile tile, UnitDrawOptions options, int type, int shieldCivId, int hitPoints, int hitPointsBase,
+        string orderText, bool inStack, bool sleeping, bool fortified)
+    {
+        var unitTexture = TextureCache.GetImage(active.UnitImages.Units[type].Image);
+        var shield = active.UnitShield(type);
+        var shaded = sleeping;
+
+        // Without a shield the unit goes in front of where it would be
+        if (shield.ShieldInFrontOfUnit || !options.ShowShield)
+        {
+            viewElements.Add(new TextureElement(location: loc, texture: unitTexture, tile: tile, isShaded: shaded));
+        }
+
+        if (options.ShowShield)
+        {
+            // Stacked shield
+            if (inStack)
+            {
+                if (shield.DrawShadow)
+                {
+                    viewElements.Add(new TextureElement(location: loc,
+                        texture: TextureCache.GetImage(active.UnitImages.ShieldShadow, active, shieldCivId),
+                        tile: tile, offset: shield.Offset + shield.StackingOffset + shield.ShadowOffset));
+                }
+                viewElements.Add(new TextureElement(location: loc,
+                    texture: TextureCache.GetImage(active.UnitImages.ShieldBack, active, shieldCivId),
+                    tile: tile, offset: shield.Offset + shield.StackingOffset));
+            }
+
+            // Shield shadow
             if (shield.DrawShadow)
             {
-                var stackShadowOffset = shield.StackingOffset + shield.ShadowOffset;
-                viewElements.Add(new TextureElement(
-                    location: loc,
-                    texture: TextureCache.GetImage(active.UnitImages.ShieldShadow, active, unit.Owner.Id),
-                    tile: tile, offset: shield.Offset + stackShadowOffset));
+                viewElements.Add(new TextureElement(location: loc,
+                    texture: TextureCache.GetImage(active.UnitImages.ShieldShadow, active, shieldCivId),
+                    tile: tile, offset: shield.Offset + shield.ShadowOffset));
             }
-            viewElements.Add(new TextureElement(
-                location: loc,
-                texture: TextureCache.GetImage(active.UnitImages.ShieldBack, active, unit.Owner.Id),
-                tile: tile, offset: shield.Offset + shield.StackingOffset));
-        }
 
-        // Shield shadow
-        if (shield.DrawShadow)
-        {
+            // Front shield
             viewElements.Add(new TextureElement(location: loc,
-                texture: TextureCache.GetImage(active.UnitImages.ShieldShadow, active, unit.Owner.Id),
-                tile: tile, offset: shield.Offset + shield.ShadowOffset));
+                texture: TextureCache.GetImage(active.UnitImages.Shields, active, shieldCivId),
+                tile: tile, offset: shield.Offset));
+
+            if (options.ShowHealthBar && hitPointsBase > 0)
+            {
+                viewElements.Add(new HealthBar(location: loc, tile: tile,
+                    Math.Clamp(hitPoints, 0, hitPointsBase), hitPointsBase,
+                    offset: shield.Offset + shield.HPbarOffset, shield));
+            }
+
+            if (options.ShowOrder)
+            {
+                viewElements.Add(new TextElement(orderText, loc, shield.OrderTextHeight,
+                    tile, shield.Offset + shield.OrderOffset));
+            }
+
+            if (!shield.ShieldInFrontOfUnit)
+            {
+                viewElements.Add(new TextureElement(location: loc, texture: unitTexture, tile: tile, isShaded: shaded));
+            }
         }
 
-        // Front shield
-        viewElements.Add(new TextureElement(location: loc,
-            texture: shieldTexture, tile: tile, offset: shield.Offset));
-
-        // Health bar
-        viewElements.Add(new HealthBar(location: loc,
-            tile: tile, unit.RemainingHitpoints, unit.HitpointsBase,
-            offset: shield.Offset + shield.HPbarOffset, shield));
-
-        // Orders text
-        var shieldText = (int)unit.Order <= 11 ? game.Rules.Orders[(int)unit.Order - 1].Key : "-";
-        viewElements.Add(new TextElement(shieldText, loc, shield.OrderTextHeight,
-            tile, shield.Offset + shield.OrderOffset));
-
-        if (!shield.ShieldInFrontOfUnit)
-        {
-            // Unit
-            viewElements.Add(new TextureElement(location: loc, texture: unitTexture,
-                tile: tile, isShaded: unit.Order == (int)OrderType.Sleep));
-        }
-
-        if (unit.Order == (int)OrderType.Fortified)
+        if (fortified)
         {
             viewElements.Add(new TextureElement(location: loc, texture: TextureCache.GetImage(active.UnitImages.Fortify), tile: tile));
         }

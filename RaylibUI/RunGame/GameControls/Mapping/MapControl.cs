@@ -378,18 +378,9 @@ public class MapControl : BaseControl
             if (element is CityData data)
             {
                 element.Draw(element.Location + paddedLoc, scale: ImageUtils.ZoomScale(zoom));
-                cityDetails.Add(data);
-
-                var size = data.Size.ToString();
-                var fontSize = 14.ZoomScale(zoom);
-                var textSize = TextManager.MeasureTextEx(Fonts.TnRbold, size, fontSize, 0);
-                var citySizeRectLoc = paddedLoc + data.Location + data.SizeRectLoc.ZoomScale(zoom);
-                var textPosition = citySizeRectLoc;
-                Graphics.DrawRectangle((int)citySizeRectLoc.X, (int)citySizeRectLoc.Y, (int)textSize.X, (int)textSize.Y, data.Color.TextColour);
-                Graphics.DrawRectangleLines((int)citySizeRectLoc.X - 1, (int)citySizeRectLoc.Y, (int)textSize.X + 2, (int)textSize.Y, Color.Black);
-                Graphics.DrawTextEx(Fonts.TnRbold, size, textPosition, fontSize, 0, Color.Black);
+                cityDetails.Add(data);  // its name is drawn after all elements
             }
-            else if (element.IsTerrain || !_currentView.ActionTiles.Contains(element.Tile) || element.Tile.IsCityPresent)
+            else if (element is CitySizeBox || element.IsTerrain || !_currentView.ActionTiles.Contains(element.Tile) || element.Tile.IsCityPresent)
             {
                 element.Draw(element.Location + paddedLoc, isShaded: element.IsShaded, scale: ImageUtils.ZoomScale(zoom));
             }

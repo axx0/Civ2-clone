@@ -191,29 +191,15 @@ public abstract class BaseGameView : IGameView
         var playerKnowledge = tile.PlayerKnowledge[civilizationId];
         if (playerKnowledge.CityHere != null)
         {
-            var apparentOwner = _gameScreen.Game.Players[playerKnowledge.CityHere.OwnerId].Civilization;
-            var cityStyleIndex = _gameScreen.Main.ActiveInterface.GetCityStyleIndexFromEpoch(apparentOwner.CityStyle, apparentOwner.Epoch);
-            var sizeIncrement =
-                _gameScreen.Main.ActiveInterface.GetCityIndexForStyle(cityStyleIndex,
-                    tile.CityHere, playerKnowledge.CityHere.Size);
-            
-            var cityImage = cities.Sets[cityStyleIndex][sizeIncrement];
+            // The city as the player knows it (owner and size may be out of date)
+            var knownCity = playerKnowledge.CityHere;
+            var apparentOwner = _gameScreen.Game.Players[knownCity.OwnerId].Civilization;
+            var cityImage = ImageUtils.GetCityImage(activeInterface, apparentOwner, tile.CityHere, knownCity.Size);
             var cityPos = posVector with{ Y = posVector.Y + Dimensions.TileHeight - TextureCache.GetImage(cityImage.Image).Height.ZoomScale(gameScreen.Zoom) };
-            elements.Add(new CityData(
-                color: activeInterface.PlayerColours[playerKnowledge.CityHere.OwnerId],
-                name: playerKnowledge.CityHere.Name,
-                size: playerKnowledge.CityHere.Size,
-                sizeRectLoc: cityImage.SizeLoc,
-                texture: TextureCache.GetImage(cityImage.Image),
-                location: cityPos, tile: tile));
-            if (tile.UnitsHere.Count > 0)
-            {
-                var flagTexture = TextureCache.GetImage(activeInterface.PlayerColours[playerKnowledge.CityHere.OwnerId].Image);
-                var flagOffset = cityImage.FlagLoc - new Vector2(0, flagTexture.Height - 5);
-                elements.Add(new TextureElement(texture: flagTexture,
-                    tile: tile, location: cityPos, offset: flagOffset)
-                );
-            }
+
+            // The flag shows only while units are in the city
+            ImageUtils.GetCityElements(activeInterface, cityImage, knownCity.OwnerId, knownCity.Name, knownCity.Size,
+                tile, cityPos, elements, showFlag: tile.UnitsHere.Count > 0);
         }
         else if ((tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)) && tile.UnitsHere.Count > 0)
         {

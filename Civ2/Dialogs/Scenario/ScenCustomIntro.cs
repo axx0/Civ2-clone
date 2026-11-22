@@ -55,7 +55,7 @@ public class ScenCustomIntro : ICivDialogHandler
 
         if (config.ObjectivesProtagonist == config.ScenPlayerCivId)
         {
-            Dialog.Image = new(activeInterface.PicSources["unit"][config.ActiveUnitType]);
+            Dialog.Image = [new DialogPicture("unit", config.ActiveUnitType)];
         }
 
         return new MenuAction(Dialog);

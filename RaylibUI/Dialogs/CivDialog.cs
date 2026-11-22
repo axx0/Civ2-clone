@@ -38,9 +38,9 @@ public class CivDialog : DynamicSizingDialog
         var innerLayout = new TableLayout();
         var layoutRow = 0;
 
-        if (dialog.Image != null && dialog.Image.Image.All(n => n != null))
+        if (dialog.Image is { Count: > 0 })
         {
-            _imageBox = new ImageBox(this, dialog.Image);
+            _imageBox = ImageBox.FromImages(this, dialog.Image);
             SetImage(_imageBox);
         }
 

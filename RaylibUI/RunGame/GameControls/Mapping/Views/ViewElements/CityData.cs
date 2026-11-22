@@ -7,18 +7,18 @@ using RaylibUI.RunGame.GameControls.Mapping.Views.ViewElements;
 
 namespace RaylibUI.RunGame.GameControls.Mapping;
 
+/// <summary>
+/// The city picture. It also carries the name and colour for the map's city label;
+/// the size box and flag are separate elements (see <see cref="ImageUtils.GetCityElements"/>).
+/// </summary>
 public class CityData : TextureElement
 {
-    public CityData(PlayerColour color, string name, int size, Vector2 sizeRectLoc, Texture2D texture, Vector2 location, Tile tile) : base(texture, location,tile)
+    public CityData(PlayerColour color, string name, Texture2D texture, Vector2 location, Tile tile) : base(texture, location,tile)
     {
         Color = color;
         Name = name;
-        Size = size;
-        SizeRectLoc= sizeRectLoc;
     }
 
     public string Name { get; }
     public PlayerColour Color { get; }
-    public int Size { get; }
-    public Vector2 SizeRectLoc { get; }
 }

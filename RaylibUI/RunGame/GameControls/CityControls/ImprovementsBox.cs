@@ -87,8 +87,8 @@ public class ImprovementsBox : Listbox
         }
         else if (city.Improvements[args.Index].Type == 1)   // Can't sell palace
         {
-            screen.ShowPopup("CANTHOCKTHIS", dialogImage: new([improvement.Icon ??
-                    active.GetImprovementImage(improvement, screen.Game.Rules.FirstWonderIndex)]));
+            screen.ShowPopup("CANTHOCKTHIS", dialogImage: [new DialogSourceImage(improvement.Icon ??
+                    active.GetImprovementImage(improvement, screen.Game.Rules.FirstWonderIndex))]);
         }
         else
         {
@@ -102,8 +102,8 @@ public class ImprovementsBox : Listbox
                         OnResize();
                     }
                 },
-                dialogImage: new([improvement.Icon ??
-                    active.GetImprovementImage(improvement, screen.Game.Rules.FirstWonderIndex)]),
+                dialogImage: [new DialogSourceImage(improvement.Icon ??
+                    active.GetImprovementImage(improvement, screen.Game.Rules.FirstWonderIndex))],
                 replaceStrings: [improvement.Name],
                 replaceNumbers: [improvement.Cost * 10]);
         }

@@ -24,6 +24,6 @@ public class OpenLuaConsole(GameScreen gameScreen) : IGameCommand
     public bool Checked => false;
     public MenuCommand? Command { get; set; }
     public string ErrorDialog => "";
-    public DialogImageElements? ErrorImage => null;
+    public IList<DialogImage>? ErrorImage => null;
     public string? Name => "Open Lua Console";
 }

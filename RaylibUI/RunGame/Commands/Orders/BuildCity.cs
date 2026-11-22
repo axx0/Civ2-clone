@@ -37,7 +37,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
         if (activeUnit.AiRole != AiRoleType.Settle)
         {
             return SetCommandState(errorPopupKeyword: "ONLYSETTLERS",
-                errorPopupImage: new(_active.PicSources["unit"][0], 2));
+                errorPopupImage: [new DialogUnitType(GameScreen.Game.Rules.UnitTypes[0]) { Scale = 2 }]);   // Settlers
         }
 
         if (activeTile.Terrain.Impassable)
@@ -53,21 +53,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
         var city = activeTile.CityHere ?? activeTile.Neighbours().FirstOrDefault(t => t.IsCityPresent)?.CityHere;
         if (city != null)
         {
-
-            var cityStyleIndex = _screen.Game.Players[city.OwnerId].Civilization.CityStyle;
-            if (city.Owner.Epoch == (int)EpochType.Industrial)
-            {
-                cityStyleIndex = 4;
-            }
-            else if (city.Owner.Epoch == (int)EpochType.Modern)
-            {
-                cityStyleIndex = 5;
-            }
-
-            var sizeIncrement =
-                _screen.Main.ActiveInterface.GetCityIndexForStyle(cityStyleIndex, city, city.Size);
-            var cityImage = _active.CityImages.Sets[cityStyleIndex][sizeIncrement];
-            var flagImage = _screen.Main.ActiveInterface.PlayerColours[city.OwnerId];
+            var cityImage = new DialogCity(city) { Scale = 2 };
 
             if (activeTile.CityHere != null)
             {
@@ -75,27 +61,10 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
                     activeTile.CityHere.Size < GameScreen.Game.Rules.Cosmic.ToExceedCitySizeAqueductNeeded
                         ? CommandStatus.Normal
                         : CommandStatus.Disabled, Labels.For(LabelIndex.JoinCity), errorPopupKeyword: "ONLY10",
-                    errorPopupImage: new([cityImage.Image, flagImage.Image], 2,
-                        coords: new[,]
-                        {
-                            { 0, 0 },
-                            {
-                                (int)cityImage.FlagLoc.X,
-                                (int)cityImage.FlagLoc.Y - Images.GetImageHeight(flagImage.Image, _active) - 5
-                            }
-                        }));
+                    errorPopupImage: [cityImage]);
             }
 
-            return SetCommandState(errorPopupKeyword: "ADJACENTCITY",
-                errorPopupImage: new([cityImage.Image, flagImage.Image], 2,
-                    coords: new[,]
-                    {
-                        { 0, 0 },
-                        {
-                            (int)cityImage.FlagLoc.X,
-                            (int)cityImage.FlagLoc.Y - Images.GetImageHeight(flagImage.Image, _active) - 5
-                        }
-                    }));
+            return SetCommandState(errorPopupKeyword: "ADJACENTCITY", errorPopupImage: [cityImage]);
         }
 
         return SetCommandState(CommandStatus.Normal);
@@ -163,11 +132,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
                     GameScreen.Game.ChooseNextUnit();
                 }
             },
-            dialogImage: new([
-                _player.Civilization.Epoch < 2
-                    ? _active.PicSources["cityBuiltAncient"][0]
-                    : _active.PicSources["cityBuiltModern"][0]
-            ]),
+            dialogImage: [new DialogPicture(_player.Civilization.Epoch < 2 ? "cityBuiltAncient" : "cityBuiltModern")],
             replaceStrings: new List<string>
                 { name, GameScreen.Game.Date.GameYearString(GameScreen.Game.TurnNumber) });
     }

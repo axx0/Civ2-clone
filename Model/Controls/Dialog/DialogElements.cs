@@ -59,7 +59,10 @@ public class DialogElements
     public OptionsDefinition? OptionsDef { get; set; }
     public IList<int>? ReplaceNumbers { get; set; }
     public IList<string>? ReplaceStrings { get; set; }
-    public DialogImageElements? Image { get; set; }
+    /// <summary>
+    /// Pictures shown in the dialog.
+    /// </summary>
+    public IList<DialogImage>? Image { get; set; }
 
     public DialogElements(PopupBox? popupBox = null)
     {

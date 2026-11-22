@@ -16,7 +16,7 @@ public interface IGameCommand
     MenuCommand? Command { get; set; } 
     
     string ErrorDialog { get; }
-    DialogImageElements? ErrorImage { get; }
+    IList<DialogImage>? ErrorImage { get; }
     string? Name { get; }
 }
 

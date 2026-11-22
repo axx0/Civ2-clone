@@ -31,6 +31,6 @@ public class MapLayout : IGameCommand
     public bool Checked => false;
     public MenuCommand? Command { get; set; }
     public string ErrorDialog { get; } = string.Empty;
-    public DialogImageElements? ErrorImage { get; } = null;
+    public IList<DialogImage>? ErrorImage { get; } = null;
     public string? Name { get; }
 }

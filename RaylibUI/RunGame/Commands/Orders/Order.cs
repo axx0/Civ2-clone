@@ -11,7 +11,7 @@ public abstract class Order(GameScreen gameScreen, Shortcut keyCombo, string id,
 
     public string ErrorDialog { get; set; } = "CANTDO";
     public string? Name { get; } = name;
-    public DialogImageElements? ErrorImage { get; private set; }
+    public IList<DialogImage>? ErrorImage { get; private set; }
 
     public MenuCommand? Command { get; set; }
     
@@ -27,7 +27,7 @@ public abstract class Order(GameScreen gameScreen, Shortcut keyCombo, string id,
 
 
     protected bool SetCommandState(CommandStatus status = CommandStatus.Disabled, string? menuText = null,
-        string? errorPopupKeyword = null, DialogImageElements? errorPopupImage = null)
+        string? errorPopupKeyword = null, IList<DialogImage>? errorPopupImage = null)
     {
         if (GameScreen.ActiveMode != GameScreen.Moving)
         {

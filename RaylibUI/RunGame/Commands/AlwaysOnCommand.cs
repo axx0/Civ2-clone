@@ -14,7 +14,7 @@ public abstract class AlwaysOnCommand(GameScreen gameScreen, string commandId, S
     public CommandStatus Status => CommandStatus.Normal;
     public MenuCommand? Command { get; set; }
     public string ErrorDialog { get; } = string.Empty;
-    public DialogImageElements? ErrorImage { get; } = null;
+    public IList<DialogImage>? ErrorImage { get; } = null;
     public string? Name { get; }
     public bool Checked => false;
 

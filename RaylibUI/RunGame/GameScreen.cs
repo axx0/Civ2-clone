@@ -362,7 +362,7 @@ public class GameScreen : BaseScreen
         IList<bool>? checkboxStates = null,
         List<string>? options = null,
         List<TextBoxDefinition>? textBoxes = null,
-        DialogImageElements? dialogImage = null,
+        IList<DialogImage>? dialogImage = null,
         ListboxDefinition? listBox = null,
         IList<string>? extraOptions = null)
     {
