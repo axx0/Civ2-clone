@@ -41,8 +41,14 @@ internal class AttackAnimation : BaseGameView
             }
 
             explosion += 5;
+            Cycles++;
         } while (explosion < args.CombatRoundsAttackerWins.Count);
     }
+
+    /// <summary>
+    /// Number of explosion cycles shown (a repeated attack sound plays once per cycle)
+    /// </summary>
+    public int Cycles { get; }
 
     private List<IViewElement> AddJustAnimations(List<IViewElement> unitAnimations, UnitShield shield, params int[] hitpoints)
     {

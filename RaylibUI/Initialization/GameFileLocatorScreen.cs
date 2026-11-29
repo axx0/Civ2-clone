@@ -26,7 +26,7 @@ public class GameFileLocatorScreen : BaseScreen
         }));
     }
 
-    public override void InterfaceChanged(Sound sound)
+    public override void InterfaceChanged(SoundManager sound)
     {
         MainWindow.ReloadMain();
     }

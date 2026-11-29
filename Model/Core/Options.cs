@@ -12,6 +12,9 @@
             Bloodlust = config.Bloodlust;
             DontRestartIfEliminated = config.DontRestartEliminatedPlayers;
             FlatEarth = config.FlatWorld;
+
+            // A new game starts with sound effects on (saved games keep their own setting)
+            SoundEffects = true;
         }
 
         // START GAME RULES

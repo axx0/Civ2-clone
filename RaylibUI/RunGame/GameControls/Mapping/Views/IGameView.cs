@@ -40,6 +40,11 @@ public interface IGameView
     /// </summary>
     double Duration { get; }
 
+    /// <summary>
+    /// Run when the view becomes current (e.g. to start its sound together with the animation)
+    /// </summary>
+    Action? OnStart { get; }
+
     int ViewHeight { get; }
     int ViewWidth { get; set; }
     Vector2 Offsets { get; }

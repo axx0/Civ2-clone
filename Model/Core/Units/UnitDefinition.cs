@@ -24,7 +24,10 @@ namespace Model.Core.Units
         public int Prereq { get; set; }
         public bool[] Flags { get; set; }
         public int Type { get; set; }
-        public string AttackSound { get; set; }
+        /// <summary>
+        /// Attack sound file name from ToT's @SOUNDS (null: the built-in sound)
+        /// </summary>
+        public string? AttackSound { get; set; }
         
         public bool IsSettler { get; set; }
         
