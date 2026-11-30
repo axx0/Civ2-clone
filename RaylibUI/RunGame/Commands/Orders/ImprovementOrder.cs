@@ -1,4 +1,5 @@
 using Civ2engine;
+using Civ2engine.Enums;
 using Civ2engine.Terrains;
 using Model;
 using Model.Constants;
@@ -27,7 +28,21 @@ public class ImprovementOrder(TerrainImprovement improvement, GameScreen gameScr
 
         var canBeBuilt = TerrainImprovementFunctions.CanImprovementBeBuiltHere(_player.ActiveTile, improvement, _player.ActiveUnit.Owner);
 
-        return SetCommandState(canBeBuilt.Enabled ? CommandStatus.Normal : CommandStatus.Disabled, canBeBuilt.CommandTitle, canBeBuilt.ErrorPopup);
+        IList<DialogImage>? errorImage = canBeBuilt.ErrorPopup switch
+        {
+            "RAILROADS" => AdvanceIcon(AdvanceType.Railroad),
+            "FARMLAND" => AdvanceIcon(AdvanceType.Refrigerat),
+            "ALREADYFARMLAND" or "ALREADYROAD" => [new DialogUnit(_player.ActiveUnit!) { Scale = 1.5f, Stacked = false }],
+            _ => null
+        };
+
+        return SetCommandState(canBeBuilt.Enabled ? CommandStatus.Normal : CommandStatus.Disabled, canBeBuilt.CommandTitle, canBeBuilt.ErrorPopup, errorImage);
+    }
+
+    private IList<DialogImage> AdvanceIcon(AdvanceType advance)
+    {
+        var advanceIcon = GameScreen.Main.ActiveInterface.GetAdvanceImage(game.Rules.Advances[(int)advance])!;
+        return [new DialogSourceImage(advanceIcon) { Scale = 2 }];
     }
 
     public override void Action()

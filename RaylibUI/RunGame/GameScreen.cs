@@ -546,6 +546,12 @@ public class GameScreen : BaseScreen
         {
             ClearQueuedMoves();
         }
+
+        // Unit tried to move off the edge of a map
+        if (e is MovementBlockedEventArgs { Reason: BlockedReason.EdgeOfMap })
+        {
+            ShowPopup("NOTONMAP", dialogImage: [new DialogPicture("backgroundImageSmall1")]);
+        }
     }
 
     public override void ShowDialog(IControlLayout dialog, bool stack = false)

@@ -53,7 +53,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
         var city = activeTile.CityHere ?? activeTile.Neighbours().FirstOrDefault(t => t.IsCityPresent)?.CityHere;
         if (city != null)
         {
-            var cityImage = new DialogCity(city) { Scale = 2 };
+            var cityImage = new DialogCity(city) { Scale = 2, ShowFlag = city.AnyUnitsPresent() };
 
             if (activeTile.CityHere != null)
             {

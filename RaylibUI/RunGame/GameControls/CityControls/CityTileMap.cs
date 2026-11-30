@@ -22,6 +22,7 @@ public class CityTileMap : BaseControl
     private readonly CityWindow _cityWindow;
     private IList<CityMapSprite> _sprites = new List<CityMapSprite>();
     private Vector2 _mapSize;
+    private List<CityMapSprite> _resourceSprites = [];
     private float _scaleFactor;
     private Vector2 _offset;
     private readonly string _text;
@@ -232,6 +233,15 @@ public class CityTileMap : BaseControl
             new Rectangle(adjustedLocation.X, adjustedLocation.Y, targetWidth * _scaleFactor, targetHeight * _scaleFactor),
             Vector2.Zero, 0f, Color.White);
 
+        // Resource icons are drawn on top of the scaled map, at the same scale as the map
+        foreach (var icon in _resourceSprites)
+        {
+            var dest = new Rectangle(icon.Dest.X * _scaleFactor + adjustedLocation.X,
+                icon.Dest.Y * _scaleFactor + adjustedLocation.Y,
+                icon.Dest.Width * _scaleFactor, icon.Dest.Height * _scaleFactor);
+            Graphics.DrawTexturePro(icon.Texture, icon.Source, dest, Vector2.Zero, 0f, icon.Tint);
+        }
+
         foreach (var element in _viewElements)
         {
             element.Draw(element.Location * _scaleFactor + adjustedLocation, _scaleFactor);
@@ -264,8 +274,8 @@ public class CityTileMap : BaseControl
         var tileCache = gameScreen.TileCache;
 
         Map map = city.Location.Map;
-        // Composed at 1:1 (zoom 0) and then scaled to fit the control, so the main map's zoom doesn't matter
-        var dim = tileCache.GetDimensions(map, 0);
+        // Composed at zoom -2 (as the original game draws the map), then scaled to fit the control
+        var dim = tileCache.GetDimensions(map, -2);
         var width = dim.TileWidth * 4;
         var height = dim.TileHeight * 4;
         var xcentre = width / 2 - dim.HalfWidth;
@@ -334,12 +344,23 @@ public class CityTileMap : BaseControl
                 v => TextureCache.GetImage(v.SmallImage, _active));
 
         var lowOrganisation = _organizationLevel == 0;
-        var totalDrawWidth = dim.TileWidth - 20;
+        var resourceSprites = new List<CityMapSprite>();
         var resourceXOffset = 10;
         var resourceWidth = resources.First().Value.Width;
         var resourceHeight = resources.First().Value.Height;
         var resourceYOffset = dim.HalfHeight - resourceHeight / 2;
         var resourceRect = new Rectangle(0, 0, resourceWidth, resourceHeight);
+        // Gap between resource icons, in pixels at 1:1. Two icons use icon width + 1, then the gap drops for each
+        // extra icon, down to 1 from nine icons on.
+        static int IconSpacing(int icons, int iconWidth)
+        {
+            int[] drops = [0, 1, 4, 6, 7, 8, 9];
+            var index = icons - 2;
+            if (index < 0) return iconWidth + 1;
+            if (index >= drops.Length) return 1;
+            return Math.Max(1, iconWidth + 1 - drops[index]);
+        }
+
         foreach (var workedTile in city.WorkedTiles)
         {
             var food = workedTile.GetFood(lowOrganisation);
@@ -351,21 +372,21 @@ public class CityTileMap : BaseControl
             {
                 var locationX = xcentre + (workedTile.X - city.Location.X) * dim.HalfWidth + resourceXOffset;
                 var locationY = ycentre + (workedTile.Y - city.Location.Y) * dim.HalfHeight + resourceYOffset;
-                var spacing = Math.Min(resourceWidth + 1, Math.Max(totalDrawWidth / totalResources, 1));
+                var spacing = IconSpacing(totalResources, resourceWidth);
                 var destRect = resourceRect with { X = locationX, Y = locationY };
                 for (var i = 0; i < food; i++)
                 {
-                    sprites.Add(new CityMapSprite(resources["Food"], resourceRect, destRect, Color.White));
+                    resourceSprites.Add(new CityMapSprite(resources["Food"], resourceRect, destRect, Color.White));
                     destRect.X += spacing;
                 }
                 for (var i = 0; i < shields; i++)
                 {
-                    sprites.Add(new CityMapSprite(resources["Shields"], resourceRect, destRect, Color.White));
+                    resourceSprites.Add(new CityMapSprite(resources["Shields"], resourceRect, destRect, Color.White));
                     destRect.X += spacing;
                 }
                 for (var i = 0; i < trade; i++)
                 {
-                    sprites.Add(new CityMapSprite(resources["Trade"], resourceRect, destRect, Color.White));
+                    resourceSprites.Add(new CityMapSprite(resources["Trade"], resourceRect, destRect, Color.White));
                     destRect.X += spacing;
                 }
             }
@@ -373,6 +394,7 @@ public class CityTileMap : BaseControl
 
         _sprites = sprites;
         _viewElements = elements;
+        _resourceSprites = resourceSprites;
 
         _mapSize = new Vector2(width, height);
         _scaleFactor = Width / (float)width;

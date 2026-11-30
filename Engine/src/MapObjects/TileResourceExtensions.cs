@@ -16,11 +16,16 @@ public static class TileResourceExtensions
 
             food += foodEffects.Where(e => e.Action == ImprovementActions.Add).Sum(e => e.Value);
 
-            var cityImprovements = tile.WorkedBy?.Improvements.SelectMany(ci =>
+            // City centre counts as irrigated (automatically, or with irrigation built) unless a mine is on it
+            var cityIrrigable = tile.CityHere != null && tile.Terrain.CanIrrigate == -1 &&
+                !tile.Improvements.Any(i => i.Improvement == ImprovementTypes.Mining);
+
+            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.SelectMany(ci =>
                 ci.TerrainEffects?.Where(ef =>ef.Resource == ImprovementConstants.Food &&
                     (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type ) && 
                     (!ef.Improvement.HasValue 
-                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level))
+                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level)
+                     || (cityIrrigable && ef.Improvement == ImprovementTypes.Irrigation && ef.Level <= 1))
                     ) ?? Array.Empty<CityTerrainEffect>())?? Array.Empty<CityTerrainEffect>();
             foreach (var cityTerrainEffect in cityImprovements.OrderBy(i=>i.Action))
             {
@@ -41,7 +46,14 @@ public static class TileResourceExtensions
                 }
             }
             
-            if (tile.CityHere != null && food < 2)
+            // Automatic irrigation bonus on the city centre, unless irrigation is already built there (its bonus is already counted)
+            if (cityIrrigable && !tile.Improvements.Any(i => i.Improvement == ImprovementTypes.Irrigation))
+            {
+                food += tile.Terrain.IrrigationBonus;
+            }
+
+            // A mountain city centre produces one food
+            if (tile.CityHere != null && tile.Type == TerrainType.Mountains && food < 1)
             {
                 food += 1;
             }
@@ -68,6 +80,12 @@ public static class TileResourceExtensions
             decimal trade = tile.EffectiveTerrain.Trade;
 
             if (tile.River)
+            {
+                trade += tile.Terrain.RoadBonus;
+            }
+            // City centre on desert, plains or grassland gets the road trade automatically, unless a road is already there
+            else if (tile.CityHere != null && (tile.Type is TerrainType.Desert or TerrainType.Plains or TerrainType.Grassland) &&
+                     !tile.Improvements.Any(i => i.Improvement == ImprovementTypes.Road))
             {
                 trade += tile.Terrain.RoadBonus;
             }
@@ -116,6 +134,12 @@ public static class TileResourceExtensions
                         shields += shields * (multiplier / 100m);
                     }
                 }
+            }
+
+            // A city centre always produces at least one shield
+            if (tile.CityHere != null && shields < 1)
+            {
+                shields = 1;
             }
 
             if (lowOrganization && shields >= 3)
