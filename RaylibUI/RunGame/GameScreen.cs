@@ -364,7 +364,8 @@ public class GameScreen : BaseScreen
         List<TextBoxDefinition>? textBoxes = null,
         IList<DialogImage>? dialogImage = null,
         ListboxDefinition? listBox = null,
-        IList<string>? extraOptions = null)
+        IList<string>? extraOptions = null,
+        int? selectedOption = null)
     {
         var popupBox = MainWindow.ActiveInterface.GetDialog(dialogName);
         if (popupBox != null)
@@ -381,6 +382,11 @@ public class GameScreen : BaseScreen
             {
                 // Options of our own added after the ones from the game's text files
                 dialog.OptionsDef.Texts = dialog.OptionsDef.Texts.Concat(extraOptions).ToList();
+            }
+            if (selectedOption != null)
+            {
+                dialog.OptionsDef ??= new();
+                dialog.OptionsDef.SelectedId = selectedOption;
             }
             if (checkboxStates != null)
             {

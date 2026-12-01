@@ -43,13 +43,10 @@ public class CityWindow : BaseDialog
         _scale = Math.Clamp(scale, _scaleMin, _scaleMax);
         _startLocation = location;
         _active = gameScreen.MainWindow.ActiveInterface;
-        var game = CurrentGameScreen.Game;
 
         _cityWindowProps = _active.GetCityWindowDefinition();
 
-        _headerLabel = new HeaderLabel(this, _active.Look, $"{Labels.For(LabelIndex.City)} {Labels.For(LabelIndex.of)} {City.Name}, " +
-            $"{game.Date.GameYearString(game.TurnNumber)}, {Labels.For(LabelIndex.Population)} {city.GetPopulation()} " +
-            $"({Labels.For(LabelIndex.Treasury)} {city.Owner.Money} {Labels.For(LabelIndex.Gold)})",
+        _headerLabel = new HeaderLabel(this, _active.Look, HeaderText(),
             fontSize: _active.Look.CityHeaderLabelFontSizeNormal);
 
         Controls.Add(_headerLabel);
@@ -70,7 +67,7 @@ public class CityWindow : BaseDialog
         Controls.Add(mapButton);
 
         var renameButton = new CityButton(this, "Rename");
-        renameButton.Click += (_, _) => { };
+        renameButton.Click += (_, _) => RenameCity();
         Controls.Add(renameButton);
 
         var happyButton = new CityButton(this, "Happy");
@@ -130,6 +127,55 @@ public class CityWindow : BaseDialog
         Controls.Add(_exitIcon);
 
         Focused = exitButton;
+    }
+
+    private string HeaderText()
+    {
+        var game = CurrentGameScreen.Game;
+        return $"{Labels.For(LabelIndex.City)} {Labels.For(LabelIndex.of)} {City.Name}, " +
+            $"{game.Date.GameYearString(game.TurnNumber)}, {Labels.For(LabelIndex.Population)} {City.GetPopulation()} " +
+            $"({Labels.For(LabelIndex.Treasury)} {City.Owner.Money} {Labels.For(LabelIndex.Gold)})";
+    }
+
+    /// <summary>Redraws the title (population and treasury) after gold or city size changed.</summary>
+    public void RefreshHeader()
+    {
+        _headerLabel.Text = HeaderText();
+    }
+
+    private const string NewCityName = "NewCityName";
+
+    private void RenameCity()
+    {
+        CurrentGameScreen.ShowPopup("RENAMECITY", handleButtonClick: RenameDialogClosed,
+            textBoxes:
+            [
+                new()
+                {
+                    Index = 0,
+                    InitialValue = City.Name,
+                    Name = NewCityName,
+                    Width = 225
+                }
+            ]);
+    }
+
+    private void RenameDialogClosed(string button, int selectedIndex, IList<bool>? check, IDictionary<string, string>? textBoxes)
+    {
+        if (button != Labels.Ok || textBoxes == null || !textBoxes.TryGetValue(NewCityName, out var name))
+        {
+            return;
+        }
+
+        name = name.Trim();
+        if (name.Length == 0)
+        {
+            return;
+        }
+
+        City.Name = name;
+        RefreshHeader();
+        CurrentGameScreen.RefreshMapView();
     }
 
     private void CloseButtonOnClick(object? sender, MouseEventArgs e)

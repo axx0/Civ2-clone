@@ -46,6 +46,7 @@ public class ProductionBox : BaseControl
         _label = new CityLabel(_cityWindow, _cityWindow.CityWindowProps.Labels["ItemInProduction"]);
 
         _buyButton = new CityButton(cityWindow, "Buy");
+        _buyButton.Click += (_, _) => BuyClicked();
         _changeButton = new CityButton(cityWindow, "Change");
         _changeButton.Click += (_, _) =>
         {
@@ -92,6 +93,106 @@ public class ProductionBox : BaseControl
         {
             child.OnResize();
         }
+    }
+
+    private void BuyClicked()
+    {
+        var item = _city.ItemInProduction;
+        var rows = _cityWindow.CurrentGameScreen.Game.Rules.Cosmic.RowsShieldBox;
+        var totalShields = item.Cost * rows;
+        var remaining = Math.Max(0, totalShields - _city.ShieldsProgress);
+
+        var screen = _cityWindow.CurrentGameScreen;
+        var treasury = _city.Owner.Money;
+        var cost = GetBuyCost(item, remaining, _city.ShieldsProgress);
+        var title = item.Title;
+        var image = BuyDialogImage(item);
+
+        if (_city.CivilDisorder)
+        {
+            screen.ShowPopup("COMPLETE2", replaceStrings: [title], replaceNumbers: [cost, treasury], dialogImage: image);
+            return;
+        }
+
+        if (remaining == 0 || cost > treasury)
+        {
+            screen.ShowPopup("COMPLETE0", replaceStrings: [title], replaceNumbers: [cost, treasury], dialogImage: image);
+            return;
+        }
+
+        screen.ShowPopup("COMPLETE1", replaceStrings: [title], replaceNumbers: [cost, treasury], dialogImage: image,
+            selectedOption: 1,
+            handleButtonClick: (button, index, _, _) =>
+            {
+                if (button == Labels.Ok && index == 0)
+                {
+                    Purchase(totalShields, cost);
+                }
+            });
+    }
+
+    private IList<DialogImage> BuyDialogImage(IProductionOrder item)
+    {
+        if (item is UnitProductionOrder unit)
+        {
+            return [new DialogUnitType(unit.UnitDefinition) { Scale = 2, ShowShield = false }];
+        }
+
+        var icon = item.GetIcon(_active);
+        return icon == null ? [] : [new DialogSourceImage(icon) { Scale = 2 }];
+    }
+
+    private void Purchase(int totalShields, int cost)
+    {
+        // The city or treasury may have changed while the popup was open
+        if (_city.ShieldsProgress >= totalShields || _city.Owner.Money < cost)
+        {
+            return;
+        }
+
+        _city.Owner.Money -= cost;
+        // Completion itself happens in the next turn change (GameTurn), like normal production
+        _city.ShieldsProgress = totalShields;
+        _cityWindow.RefreshHeader();
+        _cityWindow.CurrentGameScreen.StatusPanel.Update();
+    }
+
+    // Space parts (SS Structural, SS Component, SS Module): their Improvement.Type in RULES.TXT @IMPROVE
+    private static readonly int[] SpaceParts = [35, 36, 37];
+
+    /// <summary>
+    /// Gold needed to finish an item with <paramref name="remainingShields"/> shields still missing.
+    /// Units: 2r + r²/20. Improvements: 2r. Wonders and space parts: 4r.
+    /// The price doubles when nothing is in stock yet.
+    /// </summary>
+    public static int GetBuyCost(IProductionOrder item, int remainingShields, int shieldsInStock)
+    {
+        var r = remainingShields;
+        int cost;
+        if (item.Type == ItemType.Unit)
+        {
+            cost = 2 * r + r * r / 20;
+        }
+        else if (IsWonderOrSpacePart(item))
+        {
+            cost = 4 * r;
+        }
+        else
+        {
+            cost = 2 * r;
+        }
+
+        if (shieldsInStock == 0)
+        {
+            cost *= 2;
+        }
+        return cost;
+    }
+
+    private static bool IsWonderOrSpacePart(IProductionOrder item)
+    {
+        return item is BuildingProductionOrder { Improvement: var improvement } &&
+               (improvement.IsWonder || SpaceParts.Contains(improvement.Type));
     }
 
     private void ChangeProductionDisplay()

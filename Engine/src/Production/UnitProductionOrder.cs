@@ -17,6 +17,8 @@ namespace Civ2engine.Production
     {
         public override string Title => unitDefinition.Name;
 
+        public UnitDefinition UnitDefinition => unitDefinition;
+
         public override bool CompleteProduction(City city, Rules rules)
         {
             if (unitDefinition.AIrole == AiRoleType.Settle && city.Size == 1)
