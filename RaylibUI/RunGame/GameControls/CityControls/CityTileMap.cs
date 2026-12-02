@@ -30,6 +30,8 @@ public class CityTileMap : BaseControl
     private readonly int _organizationLevel;
     private readonly CityLabel _label;
     private readonly CityWindowLayout _props;
+    // Tile sizes the map was drawn with (set in Redraw); clicks must use the same ones
+    private MapDimensions? _dim;
 
     private IList<IViewElement> _viewElements;
 
@@ -53,10 +55,10 @@ public class CityTileMap : BaseControl
         var city = _cityWindow.City;
         var gameScreen = _cityWindow.CurrentGameScreen;
 
-        var tileCache = gameScreen.TileCache;
-
-        Map map = city.Location.Map;
-        var dim = tileCache.GetDimensions(map, 0);
+        if (_dim is not { } dim)
+        {
+            return;
+        }
 
         var zeroY = city.Location.Y - 3;
         var (ydim, yrem )= Math.DivRem((int)restoreScale.Y, dim.HalfHeight);
@@ -236,9 +238,10 @@ public class CityTileMap : BaseControl
         // Resource icons are drawn on top of the scaled map, at the same scale as the map
         foreach (var icon in _resourceSprites)
         {
-            var dest = new Rectangle(icon.Dest.X * _scaleFactor + adjustedLocation.X,
-                icon.Dest.Y * _scaleFactor + adjustedLocation.Y,
-                icon.Dest.Width * _scaleFactor, icon.Dest.Height * _scaleFactor);
+            // Snap to whole pixels so icons stay on the pixel grid (no sub-pixel sampling)
+            var dest = new Rectangle(MathF.Round(icon.Dest.X * _scaleFactor + adjustedLocation.X),
+                MathF.Round(icon.Dest.Y * _scaleFactor + adjustedLocation.Y),
+                MathF.Round(icon.Dest.Width * _scaleFactor), MathF.Round(icon.Dest.Height * _scaleFactor));
             Graphics.DrawTexturePro(icon.Texture, icon.Source, dest, Vector2.Zero, 0f, icon.Tint);
         }
 
@@ -276,6 +279,7 @@ public class CityTileMap : BaseControl
         Map map = city.Location.Map;
         // Composed at zoom -2 (as the original game draws the map), then scaled to fit the control
         var dim = tileCache.GetDimensions(map, -2);
+        _dim = dim;
         var width = dim.TileWidth * 4;
         var height = dim.TileHeight * 4;
         var xcentre = width / 2 - dim.HalfWidth;

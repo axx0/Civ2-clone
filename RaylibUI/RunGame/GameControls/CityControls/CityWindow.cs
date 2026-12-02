@@ -75,7 +75,7 @@ public class CityWindow : BaseDialog
         Controls.Add(happyButton);
 
         var viewButton = new CityButton(this, "View");
-        viewButton.Click += (_, _) => gameScreen.ShowDialog(new CityView(gameScreen, city)); ;
+        viewButton.Click += (_, _) => gameScreen.ShowDialog(new CityView(gameScreen, city), stack: true);
         Controls.Add(viewButton);
 
         var exitButton = new CityButton(this, "Exit");

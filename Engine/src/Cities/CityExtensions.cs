@@ -34,6 +34,18 @@ namespace Civ2engine
             });
 
 
+            // Factory and Manufacturing Plant each add a percentage of the city's shields (Mfg works without a Factory)
+            var shieldMultiplier = city.Improvements.Sum(i => i.Effects.GetValueOrDefault(Effects.ShieldMultiplier));
+            // Power plants (Power, Hydro, Nuclear, Solar; only one per city, so the largest bonus) only work
+            // when the city has a Factory or Manufacturing Plant, which is when the multiplier is above zero
+            if (shieldMultiplier > 0)
+            {
+                shieldMultiplier += city.Improvements.Select(i => i.Effects.GetValueOrDefault(Effects.PowerPlantMultiplier))
+                    .DefaultIfEmpty(0).Max();
+            }
+            // All bonuses are added together and the result is rounded down once
+            totalSheilds = totalSheilds * (100 + shieldMultiplier) / 100;
+
             city.Support = city.SupportedUnits.Count(u => u.NeedsSupport);
 
 

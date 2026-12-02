@@ -98,6 +98,8 @@ namespace Civ2engine.Scripting
         public Effects SeaDefence = Effects.SeaDefence;
         public Effects MissileDefence = Effects.MissileDefence;
         public Effects ReduceCorruption = Effects.ReduceCorruption;
+        public Effects ShieldMultiplier = Effects.ShieldMultiplier;
+        public Effects PowerPlantMultiplier = Effects.PowerPlantMultiplier;
 
         public Effects OceanRequired = Effects.OceanRequired;
         

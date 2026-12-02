@@ -17,7 +17,9 @@ namespace Model.Constants
         SeaDefence = 12,
         MissileDefence = 13,
         ReduceCorruption = 14,
+        ShieldMultiplier = 15,
         OceanRequired = 16,
+        PowerPlantMultiplier = 17,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

@@ -136,6 +136,32 @@ public static class TileResourceExtensions
                 }
             }
 
+            // City improvements can add shields to the tiles the city works (e.g. Offshore Platform on ocean)
+            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.SelectMany(ci =>
+                ci.TerrainEffects?.Where(ef => ef.Resource == ImprovementConstants.Shields &&
+                    (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type) &&
+                    (!ef.Improvement.HasValue
+                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level))
+                    ) ?? Array.Empty<CityTerrainEffect>()) ?? Array.Empty<CityTerrainEffect>();
+            foreach (var cityTerrainEffect in cityImprovements.OrderBy(i => i.Action))
+            {
+                switch (cityTerrainEffect.Action)
+                {
+                    case CityTerrainEffect.Add:
+                        shields += cityTerrainEffect.Value;
+                        break;
+                    case CityTerrainEffect.AddExtra:
+                        if (shields > 0)
+                        {
+                            shields += cityTerrainEffect.Value;
+                        }
+                        break;
+                    case CityTerrainEffect.Multiply:
+                        shields *= cityTerrainEffect.Value / 100m;
+                        break;
+                }
+            }
+
             // A city centre always produces at least one shield
             if (tile.CityHere != null && shields < 1)
             {
