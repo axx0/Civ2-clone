@@ -25,6 +25,15 @@ public class SoundManager : IDisposable
     }
 
     /// <summary>
+    /// Button click sound of the menus before a game (menuok.wav), when the folders have it
+    /// </summary>
+    public void PlayMenuButton(IEnumerable<string> folders)
+    {
+        if (FindSound("menuok", folders) is { } path)
+            Effects.Play(path);
+    }
+
+    /// <summary>
     /// Must be called once every frame
     /// </summary>
     public void Update()

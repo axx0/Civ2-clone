@@ -6,7 +6,7 @@ namespace RaylibUI;
 
 /// <summary>
 /// The sounds of a running game. Built when the game starts, from (lowest priority first)
-/// the built-in Sounds.json, the rules' @SOUNDS section (ToT) and Sounds.json files in the game's folders.
+/// the built-in sounds.lua, the rules' @SOUNDS section (ToT) and sounds.lua files in the game's folders.
 /// </summary>
 public class GameSounds
 {
@@ -14,6 +14,7 @@ public class GameSounds
     private readonly IGame _game;
     private readonly string[] _folders;
     private readonly SoundDefinitions _definitions = new();
+    private readonly Random _random = new();
 
     // File name as written -> full path (null when not found), so each file is looked for only once
     private readonly Dictionary<string, string?> _paths = new(StringComparer.OrdinalIgnoreCase);
@@ -26,8 +27,9 @@ public class GameSounds
         var gameFolders = rulesetPaths.ToArray();
         _folders = gameFolders.Concat(Settings.SearchPaths).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-        var builtIn = Path.Combine(Settings.BasePath, SoundDefinitions.FileName);
-        if (!File.Exists(builtIn) || !_definitions.Load(builtIn))
+        var tot = IsTotRules(game);
+        var builtIn = Path.Combine(Settings.BasePath, "Scripts", SoundDefinitions.FileName);
+        if (!File.Exists(builtIn) || !_definitions.Load(builtIn, tot))
         {
             Console.WriteLine($"Built-in sounds not found ({builtIn}), there will be no unit sounds");
         }
@@ -41,12 +43,19 @@ public class GameSounds
             if (File.Exists(file) && !string.Equals(Path.GetFullPath(file), Path.GetFullPath(builtIn),
                     StringComparison.OrdinalIgnoreCase))
             {
-                _definitions.Load(file);
+                _definitions.Load(file, tot);
             }
         }
     }
 
     private bool Enabled => _game.Options.SoundEffects;
+
+    /// <summary>
+    /// ToT's @IMPROVE list has Transporter at ID 35, where MGE has SS Structural
+    /// </summary>
+    private static bool IsTotRules(IGame game) =>
+        game.Rules.Improvements.Length > 35 &&
+        string.Equals(game.Rules.Improvements[35].Name, "Transporter", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Play a sound that doesn't depend on the unit (see <see cref="SoundEvents"/>)
@@ -55,6 +64,15 @@ public class GameSounds
     {
         if (!Enabled || !_definitions.Events.TryGetValue(eventName, out var cue)) return;
         PlayCue(cue, 1);
+    }
+
+    /// <summary>
+    /// Play the sound of a built improvement, by its ID in RULES.TXT. Picks one of the listed files at random when there are several.
+    /// </summary>
+    public void PlayImprovement(int improvementId)
+    {
+        if (!Enabled || !_definitions.Improvements.TryGetValue(improvementId, out var files) || files.Length == 0) return;
+        PlayCue(SoundCue.Single(files[_random.Next(files.Length)]), 1);
     }
 
     /// <summary>
@@ -130,13 +148,16 @@ public class GameSounds
 
     private void PlayCue(SoundCue cue, int cycles)
     {
-        var files = cue.Files(cycles).Select(FindFile).OfType<string>().ToList();
-        if (files.Count == 0) return;
+        var steps = cue.Steps(cycles)
+            .Select(s => FindFile(s.File) is { } path ? s with { File = path } : (SoundStep?)null)
+            .OfType<SoundStep>()
+            .ToList();
+        if (steps.Count == 0) return;
 
-        if (files.Count == 1)
-            _manager.Effects.Play(files[0]);
+        if (steps is [{ MaxSeconds: null } single])
+            _manager.Effects.Play(single.File);
         else
-            _manager.Effects.PlaySequence(files);
+            _manager.Effects.PlaySequence(steps);
     }
 
     private string? FindFile(string name)

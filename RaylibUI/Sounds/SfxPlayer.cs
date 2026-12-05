@@ -1,3 +1,4 @@
+using Raylib_CSharp;
 using Raylib_CSharp.Audio;
 using RlSound = Raylib_CSharp.Audio.Sound;
 
@@ -10,8 +11,10 @@ public class SfxPlayer : IDisposable
 {
     // A null value means the file was tried and could not be loaded, so it isn't retried every time
     private readonly Dictionary<string, RlSound?> _sounds = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Queue<RlSound> _sequence = new();
+    private readonly Queue<(RlSound Sound, double? MaxSeconds)> _sequence = new();
     private RlSound? _sequencePlaying;
+    private double _stepStarted;
+    private double? _stepMaxSeconds;
 
     /// <summary>
     /// Play one sound right away (on top of anything else playing)
@@ -22,17 +25,17 @@ public class SfxPlayer : IDisposable
     }
 
     /// <summary>
-    /// Play sounds one after another, e.g. a start sound, a repeated sound and an end sound.
-    /// Replaces a sequence that is still playing.
+    /// Play sounds one after another, e.g. a start sound, a repeated sound and an end sound. A step with a time
+    /// limit is stopped after that long and the next starts. Replaces a sequence that is still playing.
     /// </summary>
-    public void PlaySequence(IEnumerable<string> paths)
+    public void PlaySequence(IEnumerable<SoundStep> steps)
     {
         StopSequence();
-        foreach (var path in paths)
+        foreach (var step in steps)
         {
-            var sound = Get(path);
+            var sound = Get(step.File);
             if (sound != null)
-                _sequence.Enqueue(sound.Value);
+                _sequence.Enqueue((sound.Value, step.MaxSeconds));
         }
 
         Update();
@@ -50,14 +53,23 @@ public class SfxPlayer : IDisposable
     /// </summary>
     public void Update()
     {
-        if (_sequencePlaying is { } playing && playing.IsPlaying()) return;
+        var now = Time.GetTime();
+        if (_sequencePlaying is { } playing && playing.IsPlaying())
+        {
+            if (_stepMaxSeconds == null || now - _stepStarted < _stepMaxSeconds) return;
+            playing.Stop();
+        }
 
         _sequencePlaying = null;
         if (_sequence.Count == 0) return;
 
-        var next = _sequence.Dequeue();
+        // Stop first, so the same sound repeated starts again from its beginning
+        var (next, maxSeconds) = _sequence.Dequeue();
+        next.Stop();
         next.Play();
         _sequencePlaying = next;
+        _stepStarted = now;
+        _stepMaxSeconds = maxSeconds;
     }
 
     private RlSound? Get(string path)

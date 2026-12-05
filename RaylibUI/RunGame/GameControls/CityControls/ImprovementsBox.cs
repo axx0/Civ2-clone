@@ -83,10 +83,12 @@ public class ImprovementsBox : Listbox
 
         if (city.ImprovementSold)
         {
+            screen.Sounds.Play(SoundEvents.SellRefused);
             screen.ShowPopup("ALREADYSOLD");
         }
         else if (city.Improvements[args.Index].Type == 1)   // Can't sell palace
         {
+            screen.Sounds.Play(SoundEvents.SellRefused);
             screen.ShowPopup("CANTHOCKTHIS", dialogImage: [new DialogSourceImage(improvement.Icon ??
                     active.GetImprovementImage(improvement, screen.Game.Rules.FirstWonderIndex))]);
         }
@@ -98,6 +100,7 @@ public class ImprovementsBox : Listbox
                     if (i == 0 && button == Labels.Ok)
                     {
                         city.SellImprovement(improvement);
+                        screen.Sounds.Play(SoundEvents.SellImprovement);
                         Groups = MakeEntries(_cityWindow);
                         OnResize();
                     }

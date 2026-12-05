@@ -115,6 +115,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
 
         var settler = _player.ActiveUnit;
         var city = CityActions.BuildCity(settler, GameScreen.Game, name);
+        GameScreen.Sounds.Play(SoundEvents.CityBuilt);
 
         // The settler disappears and the new city is shown before the next dialog appears
         // (the settler stays the active unit until the next one is chosen)

@@ -53,7 +53,7 @@ public class MainMenu : BaseScreen
                 UpdateDecorations(menu);
 
 
-                    ShowDialog(new CivDialog(MainWindow, menu, HandleButtonClick));
+                    ShowDialog(new CivDialog(MainWindow, menu, HandleButtonClick, PlayButtonSound));
                     break;
             }
             case FileAction fileAction:
@@ -62,10 +62,13 @@ public class MainMenu : BaseScreen
                 ShowDialog(new FileDialog(MainWindow,fileAction.FileInfo.Title, Settings.Civ2Path, (fileName) =>
                 {
                     return fileAction.FileInfo.Filters.Any(filter => filter.IsMatch(fileName));
-                }, HandleFileSelection));
+                }, HandleFileSelection, playButtonSound: PlayButtonSound));
                 break;
         }
     }
+
+    private void PlayButtonSound() =>
+        _soundManager.PlayMenuButton((MainWindow.ActiveRuleSet?.Paths ?? []).Concat(Settings.SearchPaths));
 
     private bool HandleFileSelection(string? fileName)
     {

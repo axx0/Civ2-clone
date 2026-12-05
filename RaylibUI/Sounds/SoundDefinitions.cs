@@ -1,21 +1,15 @@
-using System.Text.Json;
 using Civ2engine.Enums;
+using Neo.IronLua;
 
 namespace RaylibUI;
 
 /// <summary>
-/// Which sound belongs to which event, read from Sounds.json files. Loading another file replaces
-/// the entries it has (per unit and per event) and keeps the rest.
+/// Which sound belongs to which event, read from sounds.lua files. Loading another file replaces
+/// the entries it has (per event, domain, unit and improvement) and keeps the rest.
 /// </summary>
 public class SoundDefinitions
 {
-    public const string FileName = "Sounds.json";
-
-    private static readonly JsonDocumentOptions JsonOptions = new()
-    {
-        CommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true
-    };
+    public const string FileName = "sounds.lua";
 
     /// <summary>
     /// Sounds that don't depend on a unit (Move, IllegalMove, ...)
@@ -33,51 +27,69 @@ public class SoundDefinitions
     public Dictionary<int, Dictionary<string, SoundCue>> Units { get; } = new();
 
     /// <summary>
-    /// Add the entries of a Sounds.json file (replacing existing ones)
+    /// Sound played when an improvement is built, by improvement ID (its position in @IMPROVE in RULES.TXT).
+    /// One file, or several to pick one at random. An empty list means no sound.
     /// </summary>
-    /// <returns>false if the file couldn't be read</returns>
-    public bool Load(string path)
+    public Dictionary<int, string[]> Improvements { get; } = new();
+
+    /// <summary>
+    /// Run a sounds.lua file and add the entries it returns (replacing existing ones).
+    /// The script can read the global "tot", which is true for ToT rules and selects the improvement IDs.
+    /// </summary>
+    /// <returns>false if the file couldn't be run</returns>
+    public bool Load(string path, bool tot)
     {
         try
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(path), JsonOptions);
-            var root = document.RootElement;
+            var environment = new Lua().CreateEnvironment();
+            dynamic globals = environment;
+            globals.tot = tot;
 
-            if (root.TryGetProperty("Events", out var events))
+            environment.DoChunk(File.ReadAllText(path), Path.GetFileName(path));
+
+            // The file stores its table in the global "soundConfig" (see sounds.lua)
+            object? config = globals.soundConfig;
+            if (config is not LuaTable root)
             {
-                ReadEvents(events, Events);
+                Console.WriteLine($"{path}: the file must return a table");
+                return false;
             }
 
-            if (root.TryGetProperty("Domains", out var domains) && domains.ValueKind == JsonValueKind.Object)
+            ReadEvents(Get(root, "events"), Events);
+
+            foreach (var domain in Pairs(Get(root, "domains")))
             {
-                foreach (var domain in domains.EnumerateObject())
+                if (domain.Key is not string domainName || ParseDomain(domainName) is not { } gas)
                 {
-                    var gas = ParseDomain(domain.Name);
-                    if (gas == null)
-                    {
-                        Console.WriteLine($"{path}: unknown domain '{domain.Name}' (use Land, Sea or Air)");
-                        continue;
-                    }
-                    ReadEvents(domain.Value, GetOrAdd(Domains, gas.Value));
+                    Console.WriteLine($"{path}: unknown domain '{domain.Key}' (use Land, Sea or Air)");
+                    continue;
                 }
+                ReadEvents(domain.Value, GetOrAdd(Domains, gas));
             }
 
-            if (root.TryGetProperty("Units", out var units) && units.ValueKind == JsonValueKind.Object)
+            foreach (var unit in Pairs(Get(root, "units")))
             {
-                foreach (var unit in units.EnumerateObject())
+                if (!TryInt(unit.Key, out var type) || type < 0)
                 {
-                    if (!int.TryParse(unit.Name, out var type) || type < 0)
-                    {
-                        Console.WriteLine($"{path}: '{unit.Name}' is not a unit type index");
-                        continue;
-                    }
-                    ReadEvents(unit.Value, GetOrAdd(Units, type));
+                    Console.WriteLine($"{path}: '{unit.Key}' is not a unit type index");
+                    continue;
                 }
+                ReadEvents(unit.Value, GetOrAdd(Units, type));
+            }
+
+            foreach (var improvement in Pairs(Get(root, "improvements")))
+            {
+                if (!TryInt(improvement.Key, out var id) || id < 0)
+                {
+                    Console.WriteLine($"{path}: '{improvement.Key}' is not an improvement ID");
+                    continue;
+                }
+                Improvements[id] = ReadFiles(improvement.Value);
             }
 
             return true;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception e)
         {
             Console.WriteLine($"Sound definitions could not be read from {path}: {e.Message}");
             return false;
@@ -96,55 +108,95 @@ public class SoundDefinitions
         return null;
     }
 
-    private static void ReadEvents(JsonElement element, Dictionary<string, SoundCue> target)
+    private static void ReadEvents(object? table, Dictionary<string, SoundCue> target)
     {
-        if (element.ValueKind != JsonValueKind.Object) return;
-
-        foreach (var property in element.EnumerateObject())
+        foreach (var property in Pairs(table))
         {
+            if (property.Key is not string name) continue;
+
             var cue = ReadCue(property.Value);
             if (cue != null)
             {
-                target[property.Name] = cue;
+                target[name] = cue;
             }
-            else if (property.Value.ValueKind is JsonValueKind.Null or JsonValueKind.String)
+            else if (property.Value is null or string)
             {
                 // null or "" means no sound (e.g. a scenario switching a built-in sound off)
-                target[property.Name] = SoundCue.Silent;
+                target[name] = SoundCue.Silent;
             }
         }
     }
 
-    private static SoundCue? ReadCue(JsonElement value)
+    private static string[] ReadFiles(object? value)
     {
-        switch (value.ValueKind)
+        if (value is string)
         {
-            case JsonValueKind.String:
-                var file = value.GetString();
+            return Text(value) is { } single ? new[] { single } : Array.Empty<string>();
+        }
+
+        return Pairs(value)
+            .OrderBy(v => TryInt(v.Key, out var index) ? index : int.MaxValue)
+            .Select(v => Text(v.Value))
+            .OfType<string>()
+            .ToArray();
+    }
+
+    private static SoundCue? ReadCue(object? value)
+    {
+        switch (value)
+        {
+            case string file:
                 return string.IsNullOrWhiteSpace(file) ? null : SoundCue.Single(file.Trim());
 
-            case JsonValueKind.Object:
-                var start = GetFile(value, "Start");
-                var end = GetFile(value, "End");
-                var repeat = GetFile(value, "Repeat");
-                var main = repeat ?? GetFile(value, "Sound");
-                if (start == null && main == null && end == null) return null;
-                return new SoundCue(start, main, repeat != null, end);
+            case LuaTable:
+                var start = Text(Get(value, "start"));
+                var loop = Text(Get(value, "loop"));
+                var stop = Text(Get(value, "stop"));
+                var sound = Text(Get(value, "sound"));
+                var main = loop ?? sound;
+                if (start == null && main == null && stop == null) return null;
+                return new SoundCue(start, main, loop != null, stop);
 
             default:
                 return null;
         }
     }
 
-    private static string? GetFile(JsonElement value, string name)
+    private static string? Text(object? value) =>
+        value is string text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
+
+    private static object? Get(object? table, string key) =>
+        table is LuaTable luaTable ? luaTable[key] : null;
+
+    /// <summary>
+    /// The key/value pairs of a Lua table (none when the value isn't a table)
+    /// </summary>
+    private static IEnumerable<KeyValuePair<object, object>> Pairs(object? table) =>
+        table is IEnumerable<KeyValuePair<object, object>> pairs ? pairs : [];
+
+    /// <summary>
+    /// Lua numbers can be stored as int or double; table keys like [2] are unit and improvement IDs
+    /// </summary>
+    private static bool TryInt(object? key, out int value)
     {
-        foreach (var property in value.EnumerateObject())
+        value = 0;
+        switch (key)
         {
-            if (!property.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
-            var file = property.Value.ValueKind == JsonValueKind.String ? property.Value.GetString() : null;
-            return string.IsNullOrWhiteSpace(file) ? null : file.Trim();
+            case int i:
+                value = i;
+                return true;
+            case long l:
+                value = (int)l;
+                return true;
+            case double d when d == Math.Floor(d):
+                value = (int)d;
+                return true;
+            case string s when int.TryParse(s, out var parsed):
+                value = parsed;
+                return true;
+            default:
+                return false;
         }
-        return null;
     }
 
     private static UnitGas? ParseDomain(string name) => name.ToLowerInvariant() switch

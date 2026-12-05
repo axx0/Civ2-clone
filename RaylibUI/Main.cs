@@ -23,6 +23,11 @@ namespace RaylibUI
 
 
         private readonly SoundManager Soundman;
+
+        /// <summary>
+        /// Sound manager of the game, also used by the menus before a game
+        /// </summary>
+        public SoundManager Sounds => Soundman;
         private IUserInterface _activeInterface;
 
         public Main()

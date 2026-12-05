@@ -32,13 +32,17 @@ public class FileDialog : DynamicSizingDialog
     private bool _isRoot;
     private readonly IUserInterface? _active;
     private Dictionary<string, GameVersionType?> _fileList;
+    private readonly Action? _playButtonSound;
 
+    /// <param name="playButtonSound">Played when OK, Cancel, Enter or Escape closes the dialog (null: no sound)</param>
     public FileDialog(Main host, string title, string baseDirectory, Func<string, bool> isValidSelectionCallback,
-        Func<string?, bool> onSelectionCallback, string? initialFileName = null, bool selectionMode = true) : base(host, title, requestedWidth: 950)
+        Func<string?, bool> onSelectionCallback, string? initialFileName = null, bool selectionMode = true,
+        Action? playButtonSound = null) : base(host, title, requestedWidth: 950)
     {
         _isValidSelectionCallback = isValidSelectionCallback;
         _onSelectionCallback = onSelectionCallback;
         _selectionMode = selectionMode;
+        _playButtonSound = playButtonSound;
         _active = host.ActiveInterface;
 
         var innerLayout = new TableLayout();
@@ -122,6 +126,7 @@ public class FileDialog : DynamicSizingDialog
 
     private void CancelButtonOnClick(object? sender, MouseEventArgs e)
     {
+        _playButtonSound?.Invoke();
         _onSelectionCallback(null);
     }
 
@@ -130,6 +135,7 @@ public class FileDialog : DynamicSizingDialog
         var path = Path.Combine(_currentDirectory, _textBox.Text);
         if (_isValidSelectionCallback(path))
         {
+            _playButtonSound?.Invoke();
             _onSelectionCallback(path);
         }
     }
@@ -143,10 +149,12 @@ public class FileDialog : DynamicSizingDialog
                 var path = Path.Combine(_currentDirectory, _textBox.Text);
                 if (_isValidSelectionCallback(path))
                 {
+                    _playButtonSound?.Invoke();
                     _onSelectionCallback(path);
                 }
                 return;
             case KeyboardKey.Escape:
+                _playButtonSound?.Invoke();
                 _onSelectionCallback(null);
                 return;
         }

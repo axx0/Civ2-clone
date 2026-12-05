@@ -23,7 +23,7 @@ public class GameFileLocatorScreen : BaseScreen
             if (!Settings.AddPath(fileName)) return false;
             onSelect();
             return true;
-        }));
+        }, playButtonSound: () => host.Sounds.PlayMenuButton(Settings.SearchPaths)));
     }
 
     public override void InterfaceChanged(SoundManager sound)

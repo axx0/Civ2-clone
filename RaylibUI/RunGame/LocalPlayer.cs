@@ -110,6 +110,10 @@ public class LocalPlayer : IPlayer
 
     public void CityProductionComplete(City city)
     {
+        if (city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder order)
+        {
+            _gameScreen.Sounds.PlayImprovement(Convert.ToInt32(order.Improvement.Type));
+        }
         _gameScreen.ShowCityDialog("BUILT", city);
     }
 
