@@ -73,32 +73,19 @@ namespace Civ2engine.IO
             return rules;
         }
 
-        private readonly Dictionary<string, string> _soundPaths = new();
-        
+        /// <summary>
+        /// ToT @SOUNDS: an attack sound file per unit type (&lt;none&gt; keeps the built-in sound).
+        /// Only the file name is kept; the UI looks for the file and decides how it's used.
+        /// </summary>
         private void ProcessAttackSounds(string[] values)
         {
             var limit = values.Length < Rules.UnitTypes.Length ? values.Length : Rules.UnitTypes.Length;
             for (var i = 0; i < limit; i++)
             {
                 var soundFile = values[i].Split(';', 2, StringSplitOptions.TrimEntries)[0];
-                if (string.IsNullOrWhiteSpace(soundFile) || soundFile == "<none>") continue;
+                if (string.IsNullOrWhiteSpace(soundFile) || soundFile.Equals("<none>", StringComparison.OrdinalIgnoreCase)) continue;
 
-                if (!_soundPaths.ContainsKey(soundFile))
-                {
-                    LocateSoundFile(soundFile);
-                }
-
-                Rules.UnitTypes[i].AttackSound = _soundPaths[soundFile];
-            }
-        }
-
-        private void LocateSoundFile(string soundFile)
-        {
-            var filePath = Utils.GetFilePath(soundFile,
-                _rulesetPaths.SelectMany(p => new[] {p + Path.DirectorySeparatorChar + "Sound", p}));
-            if (filePath != null)
-            {
-                _soundPaths.Add(soundFile, filePath);
+                Rules.UnitTypes[i].AttackSound = soundFile;
             }
         }
 
@@ -382,17 +369,6 @@ namespace Civ2engine.IO
 
         private void ProcessUnits(string[] values)
         {
-            LocateSoundFile("CATAPULT.WAV");
-            LocateSoundFile("ELEPHANT.WAV");
-
-            _soundPaths.TryGetValue("CATAPULT.WAV", out var catapultSound);
-            _soundPaths.TryGetValue("ELEPHANT.WAV", out var elephantSound);
-
-            var defaultAttackSounds = new[] {
-                Tuple.Create((int)UnitType.Catapult, catapultSound),
-                Tuple.Create((int)UnitType.Elephant, elephantSound)
-            };
-            
             Rules.UnitTypes = values.Select((line, type) =>
             {
                 var text = line.Split(',', StringSplitOptions.TrimEntries);
@@ -415,8 +391,7 @@ namespace Civ2engine.IO
                     Hold = int.TryParse(text[10], out value) ? value : 0,
                     AIrole = (AiRoleType)(int.TryParse(text[11], out value) ? value : 0),
                     Prereq = Rules.AdvanceMappings.ContainsKey(text[12]) ? Rules.AdvanceMappings[text[12]] : -1,    // temp
-                    Flags = ReadBitsReversed(text[13]),
-                    AttackSound = defaultAttackSounds.FirstOrDefault(s=>s.Item1 == type)?.Item2
+                    Flags = ReadBitsReversed(text[13])
                 };
                 unit.IsSettler = unit.AIrole == AiRoleType.Settle;
                 

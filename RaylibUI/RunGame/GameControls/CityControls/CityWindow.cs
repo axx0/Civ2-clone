@@ -59,11 +59,19 @@ public class CityWindow : BaseDialog
         Controls.Add(infoArea);
 
         var infoButton = new CityButton(this, "Info");
-        infoButton.Click += (_, _) => infoArea.SetActiveMode(CityDisplayMode.Info);
+        infoButton.Click += (_, _) =>
+        {
+            gameScreen.Sounds.Play(SoundEvents.CityButton);
+            infoArea.SetActiveMode(CityDisplayMode.Info);
+        };
         Controls.Add(infoButton);
 
         var mapButton = new CityButton(this, "Map");
-        mapButton.Click += (_, _) => infoArea.SetActiveMode(CityDisplayMode.SupportMap);
+        mapButton.Click += (_, _) =>
+        {
+            gameScreen.Sounds.Play(SoundEvents.CityButton);
+            infoArea.SetActiveMode(CityDisplayMode.SupportMap);
+        };
         Controls.Add(mapButton);
 
         var renameButton = new CityButton(this, "Rename");
@@ -71,7 +79,11 @@ public class CityWindow : BaseDialog
         Controls.Add(renameButton);
 
         var happyButton = new CityButton(this, "Happy");
-        happyButton.Click += (_, _) => infoArea.SetActiveMode(CityDisplayMode.Happiness);
+        happyButton.Click += (_, _) =>
+        {
+            gameScreen.Sounds.Play(SoundEvents.CityButton);
+            infoArea.SetActiveMode(CityDisplayMode.Happiness);
+        };
         Controls.Add(happyButton);
 
         var viewButton = new CityButton(this, "View");
@@ -79,7 +91,11 @@ public class CityWindow : BaseDialog
         Controls.Add(viewButton);
 
         var exitButton = new CityButton(this, "Exit");
-        exitButton.Click += CloseButtonOnClick;
+        exitButton.Click += (_, _) =>
+        {
+            gameScreen.Sounds.Play(SoundEvents.CityButton);
+            gameScreen.CloseDialog(this);
+        };
         Controls.Add(exitButton);
 
         var resourceTitle = Labels.For(LabelIndex.CityResources);
@@ -181,6 +197,7 @@ public class CityWindow : BaseDialog
 
     private void CloseButtonOnClick(object? sender, MouseEventArgs e)
     {
+        CurrentGameScreen.Sounds.Play(SoundEvents.CityButton);
         CurrentGameScreen.CloseDialog(this);
     }
 
@@ -268,6 +285,7 @@ public class CityWindow : BaseDialog
         switch (key)
         {
             case KeyboardKey.Escape:
+                CurrentGameScreen.Sounds.Play(SoundEvents.CityButton);
                 CurrentGameScreen.CloseDialog(this);
                 return;
             case KeyboardKey.Left:

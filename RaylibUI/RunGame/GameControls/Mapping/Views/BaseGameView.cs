@@ -392,6 +392,8 @@ public abstract class BaseGameView : IGameView
     /// </summary>
     public virtual double Duration => Interval * Math.Max(1, _animations.Count);
 
+    public Action? OnStart { get; init; }
+
     /// <summary>
     /// The frame for this time; frames are picked by time, so the speed doesn't depend on the frame rate
     /// </summary>

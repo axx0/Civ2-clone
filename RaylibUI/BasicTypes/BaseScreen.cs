@@ -49,7 +49,7 @@ public abstract class BaseScreen : BaseLayoutController, IScreen
         }
     }
 
-    public abstract void InterfaceChanged(Sound soundManager);
+    public abstract void InterfaceChanged(SoundManager soundManager);
 
     public override void Resize(int width, int height)
     {

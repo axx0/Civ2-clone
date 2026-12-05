@@ -21,13 +21,14 @@ public class MainMenu : BaseScreen
     private List<ImagePanel> _imagePanels = new();
     private ScreenBackground? _background;
     
-    private SoundData? _sndMenuLoop;
+    private readonly SoundManager _soundManager;
 
-    public MainMenu(Main main, Action shutdownApp, Action<IGame, IDictionary<string, string?>?> startGame, Sound soundManager) : base(main)
+    public MainMenu(Main main, Action shutdownApp, Action<IGame, IDictionary<string, string?>?> startGame, SoundManager soundManager) : base(main)
     {
         _shutdownApp = shutdownApp;
         _startGame = startGame;
-        
+        _soundManager = soundManager;
+
         InterfaceChanged(soundManager);
 
         _currentAction = main.ActiveInterface.GetInitialAction();
@@ -40,7 +41,7 @@ public class MainMenu : BaseScreen
         switch (action)
         {
             case StartGame start:
-                _sndMenuLoop?.Stop();
+                _soundManager.Music.Stop();
                 _startGame(start.Game, start.ViewData);
                 break;
             case ExitAction:
@@ -52,7 +53,7 @@ public class MainMenu : BaseScreen
                 UpdateDecorations(menu);
 
 
-                    ShowDialog(new CivDialog(MainWindow, menu, HandleButtonClick));
+                    ShowDialog(new CivDialog(MainWindow, menu, HandleButtonClick, PlayButtonSound));
                     break;
             }
             case FileAction fileAction:
@@ -61,10 +62,13 @@ public class MainMenu : BaseScreen
                 ShowDialog(new FileDialog(MainWindow,fileAction.FileInfo.Title, Settings.Civ2Path, (fileName) =>
                 {
                     return fileAction.FileInfo.Filters.Any(filter => filter.IsMatch(fileName));
-                }, HandleFileSelection));
+                }, HandleFileSelection, playButtonSound: PlayButtonSound));
                 break;
         }
     }
+
+    private void PlayButtonSound() =>
+        _soundManager.PlayMenuButton((MainWindow.ActiveRuleSet?.Paths ?? []).Concat(Settings.SearchPaths));
 
     private bool HandleFileSelection(string? fileName)
     {
@@ -118,8 +122,6 @@ public class MainMenu : BaseScreen
 
     public override void Draw(bool pulse)
     {
-        _sndMenuLoop?.MusicUpdateCall();
-        
         var screenWidth = Window.GetScreenWidth();
         var screenHeight = Window.GetScreenHeight();
 
@@ -148,10 +150,13 @@ public class MainMenu : BaseScreen
         base.Draw(pulse);
     }
 
-    public override void InterfaceChanged(Sound soundManager)
+    public override void InterfaceChanged(SoundManager soundManager)
     {
-        _sndMenuLoop?.Stop();
-        _sndMenuLoop = soundManager.PlayCiv2DefaultSound("MENULOOP",true);
+        var folders = (MainWindow.ActiveRuleSet?.Paths ?? []).Concat(Settings.SearchPaths);
+        var menuLoop = SoundManager.FindSound("MENULOOP", folders);        if (menuLoop != null)
+            soundManager.Music.Play(menuLoop);
+        else
+            soundManager.Music.Stop();
 
         _background = CreateBackgroundImage();
     }

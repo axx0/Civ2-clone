@@ -4,5 +4,5 @@ public interface IScreen
 {
     void Draw(bool pulse);
 
-    void InterfaceChanged(Sound soundManager);
+    void InterfaceChanged(SoundManager soundManager);
 }

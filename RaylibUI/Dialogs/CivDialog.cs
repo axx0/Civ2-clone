@@ -25,8 +25,11 @@ public class CivDialog : DynamicSizingDialog
     private readonly Listbox? _listbox;
     private int _selectedIndex = -1;
     private readonly ImageBox _imageBox;
+    private readonly Action? _playButtonSound;
 
-    public CivDialog(Main host, DialogElements dialog, Action<string, int, IList<bool>?, IDictionary<string, string>?> handleButtonClick) :
+    /// <param name="playButtonSound">Played when a button closes the dialog (null: no sound)</param>
+    public CivDialog(Main host, DialogElements dialog, Action<string, int, IList<bool>?, IDictionary<string, string>?> handleButtonClick,
+        Action? playButtonSound = null) :
         base(host, DialogUtils.ReplacePlaceholders(dialog.Title, dialog.ReplaceStrings, dialog.ReplaceNumbers),
             dialog.Width == null ? host.ActiveInterface.DefaultDialogWidth : (int)(1.5 * dialog.Width),
             dialog.X != null || dialog.Y != null ? new Point(dialog.X ?? 0 / Window.GetScreenWidth(),
@@ -34,6 +37,7 @@ public class CivDialog : DynamicSizingDialog
     {
         _active = host.ActiveInterface;
         _handleButtonClick = handleButtonClick;
+        _playButtonSound = playButtonSound;
 
         var innerLayout = new TableLayout();
         var layoutRow = 0;
@@ -217,9 +221,11 @@ public class CivDialog : DynamicSizingDialog
         switch (key)
         {
             case KeyboardKey.Enter when ButtonExists(Labels.Ok):
+                _playButtonSound?.Invoke();
                 CloseDialog(Labels.Ok);
                 return;
             case KeyboardKey.Escape when ButtonExists(Labels.Cancel):
+                _playButtonSound?.Invoke();
                 CloseDialog(Labels.Cancel);
                 return;
         }
@@ -231,6 +237,7 @@ public class CivDialog : DynamicSizingDialog
     {
         if (sender is not Button button) return;
 
+        _playButtonSound?.Invoke();
         CloseDialog(button.Text);
     }
 

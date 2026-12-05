@@ -133,7 +133,10 @@ public class MapControl : BaseControl
             {
                 if (e is MovementEventArgs mo)
                 {
-                    _animationQueue.Enqueue(new MoveAnimation(_gameScreen, mo, _animationQueue.LastOrDefault(_currentView), _viewHeight, _viewWidth, ForceRedraw));
+                    _animationQueue.Enqueue(new MoveAnimation(_gameScreen, mo, _animationQueue.LastOrDefault(_currentView), _viewHeight, _viewWidth, ForceRedraw)
+                    {
+                        OnStart = () => _gameScreen.Sounds.Play(SoundEvents.Move)
+                    });
                 }
 
                 break;
@@ -142,7 +145,22 @@ public class MapControl : BaseControl
             {
                 if (e is CombatEventArgs combatEventArgs)
                 {
-                    _animationQueue.Enqueue(new AttackAnimation(_gameScreen, combatEventArgs, _animationQueue.LastOrDefault(_currentView), _viewHeight, _viewWidth, ForceRedraw));
+                    AttackAnimation? attack = null;
+                    attack = new AttackAnimation(_gameScreen, combatEventArgs, _animationQueue.LastOrDefault(_currentView), _viewHeight, _viewWidth, ForceRedraw)
+                    {
+                        OnStart = () => _gameScreen.Sounds.PlayAttack(combatEventArgs.Attacker.Type,
+                            combatEventArgs.Defender.Type, attack!.Cycles)
+                    };
+                    _animationQueue.Enqueue(attack);
+                }
+                break;
+            }
+            case UnitEventType.MovementBlocked:
+            {
+                // Refused moves of our own units (no animation, so the sound plays right away)
+                if (e is MovementBlockedEventArgs { Reason: BlockedReason.Zoc or BlockedReason.ZeroAttackStrength or BlockedReason.CannotAttackAirUnits })
+                {
+                    _gameScreen.Sounds.Play(SoundEvents.IllegalMove);
                 }
                 break;
             }
@@ -525,6 +543,7 @@ public class MapControl : BaseControl
             ? _animationQueue.Dequeue()
             : _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw);
         _viewStartTime = Time.GetTime();
+        _currentView.OnStart?.Invoke();
     }
 
     private bool _forceRedraw;

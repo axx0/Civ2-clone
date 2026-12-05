@@ -137,7 +137,6 @@ namespace Model.Core.Units
 
         public Unit? InShip { get; set; }
 
-        public string AttackSound => TypeDefinition.AttackSound;
         public List<Unit> CarriedUnits { get; } = new();
 
         public Tile CurrentLocation

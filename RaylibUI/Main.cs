@@ -22,7 +22,12 @@ namespace RaylibUI
         private bool _shouldClose;
 
 
-        private Sound Soundman;
+        private readonly SoundManager Soundman;
+
+        /// <summary>
+        /// Sound manager of the game, also used by the menus before a game
+        /// </summary>
+        public SoundManager Sounds => Soundman;
         private IUserInterface _activeInterface;
 
         public Main()
@@ -35,6 +40,7 @@ namespace RaylibUI
             Window.Init(1280, 800, "raylib - civ2");
             //Raylib.SetTargetFPS(60);
             AudioDevice.Init();
+            Soundman = new SoundManager();
 
             Input.SetExitKey(KeyboardKey.F12);
 
@@ -53,11 +59,6 @@ namespace RaylibUI
                     _activeScreen = SetupMainScreen();
                 }, ShutdownApp);
             }
-
-            //============ LOAD SOUNDS
-
-            //prep this for a loop( should split that function out between loops and non loops)
-
         }
 
         private const float pulseTime = 30;
@@ -72,6 +73,7 @@ namespace RaylibUI
             while (!Window.ShouldClose() && !_shouldClose)
             {
                 var frameTime = Time.GetFrameTime();
+                Soundman.Update();
                 Graphics.BeginDrawing();
 
                 // Loop over a copy and remove an event before running it, so its action
@@ -142,8 +144,6 @@ namespace RaylibUI
                 TextureCache.Clear();
                 Labels.UpdateLabels(ActiveRuleSet);
                 ImageUtils.SetLook(_activeInterface);
-                Soundman?.Dispose();
-                Soundman = new Sound(_activeInterface.Title);
                 _activeScreen?.InterfaceChanged(Soundman);
             }
         }
@@ -163,7 +163,7 @@ namespace RaylibUI
         void ShutdownApp()
         {
             Shaders.Unload();
-            Soundman?.Dispose();
+            Soundman.Dispose();
             Window.Close();
             AudioDevice.Close();
         }

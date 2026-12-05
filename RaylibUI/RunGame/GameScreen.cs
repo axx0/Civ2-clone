@@ -26,7 +26,12 @@ public class GameScreen : BaseScreen
 {
     public Main Main { get; }
     public IGame Game { get; }
-    public Sound Soundman { get; }
+    public SoundManager Soundman { get; }
+
+    /// <summary>
+    /// Unit and game sounds of this game
+    /// </summary>
+    public GameSounds Sounds { get; }
 
     private readonly MinimapPanel _minimapPanel;
     private readonly MapControl _mapControl;
@@ -80,12 +85,13 @@ public class GameScreen : BaseScreen
 
     public event EventHandler<MapEventArgs>? OnMapEvent = null;
 
-    public GameScreen(Main main, IGame game, Sound soundman, IDictionary<string, string?>? viewData) : base(main)
+    public GameScreen(Main main, IGame game, SoundManager soundman,IDictionary<string, string?>? viewData) : base(main)
     {
         TileCache = new TileTextureCache(this);
         Main = main;
         Game = game;
         Soundman = soundman;
+        Sounds = new GameSounds(soundman, game, main.ActiveRuleSet?.Paths ?? []);
 
         if (viewData != null && viewData.TryGetValue("Zoom", out var value) && int.TryParse(value, out var zoom))
         {
@@ -225,7 +231,7 @@ public class GameScreen : BaseScreen
         
     }
 
-    public override void InterfaceChanged(Sound man)
+    public override void InterfaceChanged(SoundManager man)
     {
         //Some of the initialization logic should be here.... not sure exactly what currently this shouldn't ce called
     }

@@ -17,10 +17,8 @@ namespace Civ2engine.Events
             Attacker = new UnitInfo(attacker, attackerHitpoints);
             Defender = new UnitInfo(defender, defenderHitpoints);
             CombatRoundsAttackerWins = combatRoundsAttackerWins;
-            Sound = attacker.AttackSound;
         }
 
         public UnitInfo Attacker { get; set; }
-        public string Sound { get; }
     }
 }
