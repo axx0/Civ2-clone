@@ -52,7 +52,7 @@
         public bool AnnounceWeLoveKingDay { get; set; }
         public bool WarnWhenFoodDangerouslyLow { get; set; }
         public bool WarnWhenPollutionOccurs { get; set; }
-        public bool WarnChangProductWillCostShields { get; set; }
+        public bool WarnChangProductWillCostShields { get; set; } = true;
         public bool ZoomToCityNotDefaultAction { get; set; }
 
         public bool CheatPenaltyWarningDisabled { get; set; }

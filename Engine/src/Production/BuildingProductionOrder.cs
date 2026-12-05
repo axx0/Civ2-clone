@@ -63,13 +63,13 @@ namespace Civ2engine.Production
             return Improvement.Name;
         }
 
-        public override ListboxGroup GetBuildListEntry(IUserInterface active, City city, int index)
+        public override ListboxGroup GetBuildListEntry(IUserInterface active, City city, int index, int shieldRows, int shieldsProgress)
         {
             return new ListboxGroup
             {
                 Elements = [ new() { Icon = GetIcon(active), Width = 2 * 36 + 2, Xoffset = 36 * (index % 2) },
                              new() { Text = Improvement.Name, Width = 250, Xoffset = 2 * 36 + 2 },
-                             new() { Text = $"({(10 * Improvement.Cost - city.ShieldsProgress) / city.Production} Turns)", 
+                             new() { Text = $"({city.TurnsToComplete(Improvement.Cost, shieldRows, shieldsProgress)} Turns)", 
                                  HorizontalAlignment = HorizontalAlignment.Right } ],
                 Height = 24,
             };

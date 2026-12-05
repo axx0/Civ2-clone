@@ -53,7 +53,7 @@ namespace Civ2engine.Production
         public abstract bool IsValidBuild(City city);
 
         public abstract string GetDescription();
-        public abstract ListboxGroup GetBuildListEntry(IUserInterface active, City city, int index);
+        public abstract ListboxGroup GetBuildListEntry(IUserInterface active, City city, int index, int shieldRows, int shieldsProgress);
 
         public static IProductionOrder[] GetAll(Rules rules)
         {

@@ -281,18 +281,21 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
                 {
                     new ConsumableResourceArea(name: "Food",
                         bounds: new Rectangle(203, 75, 230, 13),
+                        getColor: type => type switch { OutputType.Consumption => new Color(87, 171, 39, 255), OutputType.Surplus => new Color(63, 139, 31, 255), OutputType.Loss => new Color(11, 11, 11, 255), _ => Color.White },
+                        getShadow: type => type == OutputType.Loss ? new Color(159, 159, 159, 255) : Color.Black,
                         getDisplayDetails: (val, type) =>
                         {
                             return type switch
                             {
                                 OutputType.Consumption => Labels.For(LabelIndex.Food),
-                                OutputType.Loss => Labels.For(LabelIndex.Hunger),
+                                OutputType.Loss => Labels.For(LabelIndex.Surplus),
                                 OutputType.Surplus => Labels.For(LabelIndex.Surplus),
                                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-                            } + ":" + val;
+                            } + ": " + val;
                         }),
                     new ConsumableResourceArea(name: "Trade",
                         bounds: new Rectangle(206, 116, 224, 16),
+                        getColor: type => type switch { OutputType.Consumption => new Color(239, 159, 7, 255), OutputType.Loss => new Color(227, 83, 15, 255), _ => Color.White },
                         getDisplayDetails: (val, type) =>
                         {
                             return type switch
@@ -300,10 +303,11 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
                                 OutputType.Consumption => Labels.For(LabelIndex.Trade),
                                 OutputType.Loss => Labels.For(LabelIndex.Corruption),
                                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-                            } + ":" + val;
+                            } + ": " + val;
                         }, noSurplus: true),
                     new ConsumableResourceArea(name: "Shields",
                         bounds: new Rectangle(199, 181, 238, 16),
+                        getColor: type => type switch { OutputType.Consumption => new Color(63, 79, 167, 255), OutputType.Surplus => new Color(7, 11, 103, 255), _ => Color.White },
                         getDisplayDetails: (val, type) =>
                         {
                             return type switch
@@ -314,7 +318,7 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
                                     : Labels.For(LabelIndex.Shortage),
                                 OutputType.Surplus => Labels.For(LabelIndex.Production),
                                 _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-                            } + ":" + Math.Abs(val);
+                            } + ": " + Math.Abs(val);
                         },
                         labelBelow: true
                     ),
@@ -326,24 +330,24 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
                             {
                                 Name = "Tax",
                                 GetResourceLabel = (val, city) =>
-                                    city.Owner.TaxRate + "% " + Labels.For(LabelIndex.Tax) + ":" + val,
-                                Icon = new BitmapStorage("ICONS", 16, 320, 14)
-                            },
-
-                            new()
-                            {
-                                Name = "Lux",
-                                GetResourceLabel = (val, city) =>
-                                    city.Owner.LuxRate + "% " + Labels.For(LabelIndex.Lux) + ":" + val,
-                                Icon = new BitmapStorage("ICONS", 1, 320, 14)
+                                    city.Owner.TaxRate + "% " + Labels.For(LabelIndex.Tax) + ": " + val,
+                                Tint = new Color(239, 159, 7, 255), Icon = new BitmapStorage("ICONS", 16, 320, 14)
                             },
 
                             new()
                             {
                                 Name = "Science",
                                 GetResourceLabel = (val, city) =>
-                                    city.Owner.LuxRate + "% " + Labels.For(LabelIndex.Sci) + ":" + val,
-                                Icon = new BitmapStorage("ICONS", 31, 320, 14)
+                                    city.Owner.ScienceRate + "% " + Labels.For(LabelIndex.Sci) + ": " + val,
+                                Tint = new Color(63, 187, 199, 255), Icon = new BitmapStorage("ICONS", 31, 320, 14)
+                            },
+
+                            new()
+                            {
+                                Name = "Lux",
+                                GetResourceLabel = (val, city) =>
+                                    city.Owner.LuxRate + "% " + Labels.For(LabelIndex.Lux) + ": " + val,
+                                Icon = new BitmapStorage("ICONS", 1, 320, 14)
                             }
                         ]
                     }
@@ -375,6 +379,7 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
         _cityWindowLayout.Labels.Add("Demands", new(Labels.For(LabelIndex.Demands), new(0, 143, 232, 12), new Color(227, 83, 15, 255), new Color(67, 67, 67, 255)));
         _cityWindowLayout.Labels.Add("ResourceMap", new(Labels.For(LabelIndex.ResourceMap), new(0, 125, 189, 12), new Color(223, 187, 63, 255), new Color(0, 51, 0, 255)));
         _cityWindowLayout.Labels.Add("Citizens", new(Labels.For(LabelIndex.Citizens), new(0, 46, 189, 12), new Color(223, 187, 63, 255), new Color(67, 67, 67, 255)));
+        _cityWindowLayout.Labels.Add("CityResources", new(Labels.For(LabelIndex.CityResources), new(199, 46, 238, 15), new Color(223, 187, 63, 255), new Color(67, 67, 67, 255)));
 
 
         return _cityWindowLayout;

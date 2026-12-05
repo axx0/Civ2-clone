@@ -29,6 +29,12 @@ public class ProductionBox : BaseControl
     private readonly IList<IProductionOrder> _canProduce;
     private readonly ImageBox _icon;
 
+    // Production as it was when the window opened. Switching back to its category restores this progress.
+    private IProductionOrder _windowOriginalItem;
+    private int _windowOriginalProgress;
+
+    private enum ShieldCategory { Unit, Improvement, Wonder, SpacePart }
+
     public ProductionBox(CityWindow cityWindow) : base(cityWindow, eventTransparent: false)
     {
         _pen1 = new Color(83, 103, 191, 255);
@@ -36,6 +42,8 @@ public class ProductionBox : BaseControl
         _shieldBoxRows = cityWindow.CurrentGameScreen.Game.Rules.Cosmic.RowsShieldBox;
         _cityWindow = cityWindow;
         _city = cityWindow.City;
+        _windowOriginalItem = _city.ItemInProduction;
+        _windowOriginalProgress = _city.ShieldsProgress;
         _canProduce = ProductionPossibilities.GetAllowedProductionOrders(_city);
         _active = cityWindow.MainWindow.ActiveInterface;
         _properties = _cityWindow.CityWindowProps.Production;
@@ -55,7 +63,7 @@ public class ProductionBox : BaseControl
                 {
                     Type = ListboxType.Default,
                     Rows = 13,
-                    Groups = _canProduce.Select((p, ind) => p.GetBuildListEntry(_active, _city, ind)).ToList(),
+                    Groups = _canProduce.Select((p, ind) => p.GetBuildListEntry(_active, _city, ind, _shieldBoxRows, ProgressAfterSwitch(p))).ToList(),
                     SelectedId = _canProduce.IndexOf(_city.ItemInProduction)
                 });
         };
@@ -153,6 +161,9 @@ public class ProductionBox : BaseControl
         _city.Owner.Money -= cost;
         // Completion itself happens in the next turn change (GameTurn), like normal production
         _city.ShieldsProgress = totalShields;
+        // A purchase is the new baseline: switching back later restores this, not the earlier progress
+        _windowOriginalItem = _city.ItemInProduction;
+        _windowOriginalProgress = totalShields;
         _cityWindow.RefreshHeader();
         _cityWindow.CurrentGameScreen.StatusPanel.Update();
     }
@@ -211,10 +222,109 @@ public class ProductionBox : BaseControl
     {
         if (button == Labels.Ok && selectedIndex != -1 && _city.ItemInProduction != _canProduce[selectedIndex])
         {
-            _city.ItemInProduction = _canProduce[selectedIndex];
+            var newItem = _canProduce[selectedIndex];
+            if (ProductionPenaltyWarningNeeded(newItem))
+            {
+                ShowProductionPenaltyWarning(newItem);
+                return;
+            }
 
+            ChangeProduction(newItem);
             ChangeProductionDisplay();
         }
+    }
+
+    /// <summary>
+    /// True when switching to <paramref name="newItem"/> costs a penalty that changes the stored shields,
+    /// and the player has the change-of-production warning turned on.
+    /// </summary>
+    private bool ProductionPenaltyWarningNeeded(IProductionOrder newItem)
+    {
+        if (!_cityWindow.CurrentGameScreen.Game.Options.WarnChangProductWillCostShields)
+        {
+            return false;
+        }
+
+        var newCategory = CategoryOf(newItem);
+        var penaltyApplies = newCategory != CategoryOf(_city.ItemInProduction) &&
+                             newCategory != CategoryOf(_windowOriginalItem);
+
+        return penaltyApplies && ProgressAfterSwitch(newItem) != _city.ShieldsProgress;
+    }
+
+    // Production penalty warning
+    private void ShowProductionPenaltyWarning(IProductionOrder newItem)
+    {
+        var screen = _cityWindow.CurrentGameScreen;
+        var penalty = screen.Game.Rules.Cosmic.ShieldPenaltyTypeChange;
+
+        screen.ShowPopup("PRODCHANGE", replaceStrings: [_city.ItemInProduction.Title, newItem.Title],
+            replaceNumbers: [penalty], selectedOption: 1,
+            handleButtonClick: (button, index, _, _) =>
+            {
+                if (button == Labels.Ok && index == 1)
+                {
+                    ChangeProduction(newItem);
+                    ChangeProductionDisplay();
+                }
+            });
+    }
+
+    /// <summary>
+    /// Switching category halves the stored progress (cosmic ShieldPenaltyTypeChange, rounded up).
+    /// Switching back to the category the window opened with restores the original progress.
+    /// Switching within a category costs nothing.
+    /// </summary>
+    private void ChangeProduction(IProductionOrder newItem)
+    {
+        _city.ShieldsProgress = ProgressAfterSwitch(newItem);
+        _city.ItemInProduction = newItem;
+    }
+
+    /// <summary>
+    /// Shields in stock once <paramref name="newItem"/> is chosen. Used by both the switch and the build list preview.
+    /// </summary>
+    private int ProgressAfterSwitch(IProductionOrder newItem)
+    {
+        var newCategory = CategoryOf(newItem);
+        var currentCategory = CategoryOf(_city.ItemInProduction);
+        var originalCategory = CategoryOf(_windowOriginalItem);
+
+        if (newCategory == currentCategory)
+        {
+            return _city.ShieldsProgress;
+        }
+
+        if (newCategory == originalCategory)
+        {
+            return _windowOriginalProgress;
+        }
+
+        var penalty = _cityWindow.CurrentGameScreen.Game.Rules.Cosmic.ShieldPenaltyTypeChange;
+        return (_city.ShieldsProgress * (100 - penalty) + 99) / 100;
+    }
+
+    private static ShieldCategory CategoryOf(IProductionOrder item)
+    {
+        if (item.Type == ItemType.Unit)
+        {
+            return ShieldCategory.Unit;
+        }
+
+        if (item is BuildingProductionOrder { Improvement: var improvement })
+        {
+            if (SpaceParts.Contains(improvement.Type))
+            {
+                return ShieldCategory.SpacePart;
+            }
+
+            if (improvement.IsWonder)
+            {
+                return ShieldCategory.Wonder;
+            }
+        }
+
+        return ShieldCategory.Improvement;
     }
 
     public override void Draw(bool pulse)

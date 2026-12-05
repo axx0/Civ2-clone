@@ -95,6 +95,7 @@ public class CityWindow : BaseDialog
             Controls.Add(new ResourceProductionBar(this, resource));
         }
 
+        Controls.Add(new CityLabel(this, _cityWindowProps.Labels["CityResources"]));
         Controls.Add(new CityLabel(this, _cityWindowProps.Labels["FoodStorage"]));
         Controls.Add(new FoodStorageBox(this));
         Controls.Add(new ProductionBox(this));

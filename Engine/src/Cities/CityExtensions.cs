@@ -14,6 +14,16 @@ namespace Civ2engine
 {
     public static class CityExtensions
     {
+        /// <summary>
+        /// Turns needed to finish a build of the given cost (in shield rows), rounded up,
+        /// starting from <paramref name="shieldsProgress"/> shields already in stock. Never less than 1.
+        /// </summary>
+        public static int TurnsToComplete(this City city, int cost, int shieldRows, int shieldsProgress)
+        {
+            var remaining = shieldRows * cost - shieldsProgress;
+            return Math.Max(1, (int)Math.Ceiling(remaining / (double)city.Production));
+        }
+
         public static void CalculateOutput(this City city, int government, IGame game)
         {
             var orgLevel = city.GetOrganizationLevel(game.Rules);
