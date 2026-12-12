@@ -111,12 +111,12 @@ public class ViewPiece : IGameMode
     }
 
     public IGameView GetDefaultView(GameScreen gameScreen, IGameView? currentView, int viewHeight, int viewWidth,
-        bool forceRedraw)
+        bool forceRedraw, Tile centre)
     {
         if (!forceRedraw && currentView is WaitingView animation)
         {
             if (animation.ViewWidth == viewWidth && animation.ViewHeight == viewHeight &&
-                animation.Location == gameScreen.Game.ActivePlayer.ActiveTile)
+                animation.Location == centre)
 
             {
                 // Played again from the start (the map restarts its clock on every view switch)
@@ -124,7 +124,7 @@ public class ViewPiece : IGameMode
             }
         }
         _gameScreen.StatusPanel.Update();
-        return new WaitingView(gameScreen, currentView, viewHeight, viewWidth, forceRedraw);
+        return new WaitingView(gameScreen, currentView, viewHeight, viewWidth, forceRedraw, centre);
     }
 
     public bool MapClicked(Tile tile, MouseButton mouseButton)
@@ -157,8 +157,12 @@ public class ViewPiece : IGameMode
 
     public void PanelClick()
     {
-        if (_gameScreen.Player.ActiveUnit is {Dead: false})
+        if (_gameScreen.Player.ActiveUnit is {Dead: false} unit)
         {
+            // Back to the unit: the view piece goes and the unit blinks again. The map only moves if the
+            // unit isn't in the current view (the unit view keeps the view when the unit is visible).
+            _gameScreen.Player.ActiveTile = unit.CurrentLocation;
+            _gameScreen.ClearMapCentre();
             _gameScreen.ActiveMode = _gameScreen.Moving;
         }
         else

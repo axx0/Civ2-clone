@@ -19,7 +19,7 @@ public class ProcessingMode : IGameMode
         _gameScreen = gameScreen;
     }
     public IGameView GetDefaultView(GameScreen gameScreen, IGameView? currentView, int viewHeight, int viewWidth,
-        bool forceRedraw)
+        bool forceRedraw, Tile centre)
     {
         if (currentView is not StaticView existing)
         {

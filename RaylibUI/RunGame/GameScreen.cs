@@ -49,6 +49,9 @@ public class GameScreen : BaseScreen
             {
                 _activeMode = value;
 
+                // The panel shows the new mode's title and contents (the map's view may not rebuild them)
+                _statusPanel?.Update();
+
                 // The map shows the new mode's view (e.g. the blinking unit) straight away
                 RefreshMapView();
             }
@@ -435,6 +438,8 @@ public class GameScreen : BaseScreen
     /// Show the active mode's map view now (when the map isn't playing a move or attack)
     /// </summary>
     public void RefreshMapView() => _mapControl?.RefreshIdleView();
+
+    public void ClearMapCentre() => _mapControl?.ClearCentre();
 
     /// <summary>
     /// A dialog (or the menu bar's dropdown) is open

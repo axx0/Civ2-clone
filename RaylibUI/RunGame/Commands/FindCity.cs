@@ -11,6 +11,8 @@ namespace RaylibUI.RunGame.Commands;
 public class FindCity(GameScreen gameScreen)
     : AlwaysOnCommand(gameScreen, CommandIds.FindCity, [new Shortcut(Key.C, true)])
 {
+    private const string ZoomToCityButton = "Zoom To City";
+
     public override void Action()
     {
         var listbox = new ListboxDefinition
@@ -28,9 +30,21 @@ public class FindCity(GameScreen gameScreen)
     {
         var cities = GameScreen.Game.AllCities;
 
+        var city = cities.ElementAtOrDefault(i);
+        if (city == null)
+        {
+            return;
+        }
+
+        // Both buttons centre the view on the city and leave the active tile where it is
         if (button == Labels.Ok)
         {
-            //GameScreen.TriggerMapEvent(new MapEventArgs(MapEventType.MapViewChanged) {  });
+            GameScreen.TriggerMapEvent(new MapEventArgs(MapEventType.CenterOnTile) { CenterTile = city.Location });
+        }
+        else if (string.Equals(button, ZoomToCityButton, StringComparison.OrdinalIgnoreCase))
+        {
+            GameScreen.TriggerMapEvent(new MapEventArgs(MapEventType.CenterOnTile) { CenterTile = city.Location });
+            GameScreen.ShowCityWindow(city);
         }
     }
 }

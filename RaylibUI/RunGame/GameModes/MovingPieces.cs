@@ -70,7 +70,7 @@ public class MovingPieces : IGameMode
     public Unit? HiddenUnit { get; set; }
 
     public IGameView GetDefaultView(GameScreen gameScreen, IGameView? currentView, int viewHeight, int viewWidth,
-        bool forceRedraw)
+        bool forceRedraw, Tile centre)
     {
         var activeUnit = gameScreen.Player.ActiveUnit!;
         var hide = HiddenUnit != null && HiddenUnit == activeUnit;
@@ -78,7 +78,7 @@ public class MovingPieces : IGameMode
         if (!forceRedraw && currentView is UnitReadyView animation)
         {
             if (animation.ViewWidth == viewWidth && animation.ViewHeight == viewHeight && animation.Unit == activeUnit &&
-                animation.HideUnit == hide)
+                animation.HideUnit == hide && animation.Location == centre)
             {
                 // Played again from the start (the map restarts its clock on every view switch)
                 return animation;
@@ -86,7 +86,7 @@ public class MovingPieces : IGameMode
         }
 
         _gameScreen.StatusPanel.Update();
-        return new UnitReadyView(gameScreen, currentView, viewHeight, viewWidth, activeUnit, forceRedraw, hide);
+        return new UnitReadyView(gameScreen, currentView, viewHeight, viewWidth, activeUnit, forceRedraw, hide, centre);
     }
 
     public bool MapClicked(Tile tile, MouseButton mouseButton)

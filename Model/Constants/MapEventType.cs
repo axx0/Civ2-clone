@@ -4,6 +4,7 @@
     {
         MapViewChanged = 1,
         MinimapViewChanged = 2,
-        ZoomChange = 4
+        ZoomChange = 4,
+        CenterOnTile = 9
     }
 }

@@ -10,7 +10,7 @@ namespace RaylibUI.RunGame.GameModes;
 public interface IGameMode
 {
     IGameView GetDefaultView(GameScreen gameScreen, IGameView? currentView, int viewHeight, int viewWidth,
-        bool forceRedraw);
+        bool forceRedraw, Tile centre);
     bool MapClicked(Tile tile, MouseButton mouseButton);
     bool HandleKeyPress(Shortcut key);
     bool Activate();

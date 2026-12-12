@@ -38,6 +38,25 @@ public class MapControl : BaseControl
     private readonly Queue<IGameView> _animationQueue = new();
     private IGameView _currentView;
 
+    // Centre set by a CenterOnTile event. It only holds while the active tile is still the one it was set with.
+    private Tile? _centreTile;
+    private Tile? _centreAnchor;
+
+    /// <summary>Tile the idle view centres on: the requested centre, otherwise the player's active tile</summary>
+    private Tile ViewTile
+    {
+        get
+        {
+            var active = _gameScreen.Player.ActiveTile;
+            if (_centreTile != null && _centreAnchor == active)
+            {
+                return _centreTile;
+            }
+            _centreTile = null;
+            return active;
+        }
+    }
+
     /// <summary>
     /// A unit move or attack is playing or waiting to play
     /// </summary>
@@ -75,7 +94,7 @@ public class MapControl : BaseControl
         Controls = [_headerLabel, _zoomInButton, _zoomOutButton];
 
         _currentView =
-            _gameScreen.ActiveMode.GetDefaultView(gameScreen, null, _viewHeight, _viewWidth, ForceRedraw);
+            _gameScreen.ActiveMode.GetDefaultView(gameScreen, null, _viewHeight, _viewWidth, ForceRedraw, ViewTile);
 
         gameScreen.OnMapEvent += MapEventTriggered;
         player.OnUnitEvent += UnitEventTriggered;
@@ -326,12 +345,29 @@ public class MapControl : BaseControl
                             _gameScreen.ActiveMode = _gameScreen.ViewPiece;
                         }
 
-                        if (_gameScreen.Player.ActiveTile != _currentView.Location)
+                        if (ViewTile != _currentView.Location)
                         {
-                            MapViewChange(_gameScreen.Player.ActiveTile);
+                            MapViewChange(ViewTile);
                         }
                     }
 
+                    break;
+                }
+            case MapEventType.CenterOnTile:
+                {
+                    if (e.CenterTile == null)
+                    {
+                        break;
+                    }
+
+                    if (e.MoveActiveTile)
+                    {
+                        _gameScreen.Player.ActiveTile = e.CenterTile;
+                    }
+                    _centreTile = e.CenterTile;
+                    _centreAnchor = _gameScreen.Player.ActiveTile;
+                    ForceRedraw = true;
+                    MapViewChange(e.CenterTile);
                     break;
                 }
             case MapEventType.ZoomChange:
@@ -523,6 +559,15 @@ public class MapControl : BaseControl
     }
 
     /// <summary>
+    /// Forget the centre set by a CenterOnTile event, so the mode's view goes back to the active tile
+    /// </summary>
+    public void ClearCentre()
+    {
+        _centreTile = null;
+        _centreAnchor = null;
+    }
+
+    /// <summary>
     /// Replace an idle view (static map, blinking unit) with the active mode's view now, instead of when its
     /// timer runs out. A playing move or attack isn't interrupted; the mode's view follows it as usual.
     /// </summary>
@@ -530,7 +575,7 @@ public class MapControl : BaseControl
     {
         if (!_currentView.IsDefault || _animationQueue.Count > 0) return;
 
-        var view = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw);
+        var view = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw, ViewTile);
         if (ReferenceEquals(view, _currentView)) return;   // Same view (e.g. same unit blinking): keep its rhythm
 
         _currentView = view;
@@ -541,7 +586,7 @@ public class MapControl : BaseControl
     {
         _currentView = _animationQueue.Count > 0
             ? _animationQueue.Dequeue()
-            : _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw);
+            : _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw, ViewTile);
         _viewStartTime = Time.GetTime();
         _currentView.OnStart?.Invoke();
     }

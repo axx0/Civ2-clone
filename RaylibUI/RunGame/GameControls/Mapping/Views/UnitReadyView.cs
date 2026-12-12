@@ -1,5 +1,6 @@
 using Civ2engine.MapObjects;
 using Civ2engine.Units;
+using Model.Core.Mapping;
 using Model.Core.Units;
 using RaylibUI.RunGame.GameControls.Mapping.Views.ViewElements;
 
@@ -8,16 +9,19 @@ namespace RaylibUI.RunGame.GameControls.Mapping.Views;
 public class UnitReadyView : BaseGameView
 {
     /// <param name="hideUnit">Show the tile without the unit (e.g. a settler that founded a city), no blinking</param>
+    /// <param name="centre">Tile the view is centred on (default: the unit's tile)</param>
     public UnitReadyView(GameScreen gameScreen, IGameView? currentView, int viewHeight,
-        int viewWidth, Unit unit, bool forceRedraw, bool hideUnit = false) : base(gameScreen, unit.CurrentLocation,
-        currentView, viewHeight, viewWidth, true, 150, new []{ unit.CurrentLocation }, forceRedraw)
+        int viewWidth, Unit unit, bool forceRedraw, bool hideUnit = false, Tile? centre = null) : base(gameScreen,
+        centre ?? unit.CurrentLocation, currentView, viewHeight, viewWidth, true, 150, new []{ unit.CurrentLocation },
+        forceRedraw)
     {
         this.Unit = unit;
         HideUnit = hideUnit;
         var activeInterface = gameScreen.Main.ActiveInterface;
-        var unitPos = ActivePos with
+        var unitTilePos = GetPosForTile(unit.CurrentLocation);
+        var unitPos = unitTilePos with
         {
-            Y = ActivePos.Y + Dimensions.TileHeight -
+            Y = unitTilePos.Y + Dimensions.TileHeight -
                 activeInterface.UnitImages.UnitRectangle.Height.ZoomScale(gameScreen.Zoom)
         };
 

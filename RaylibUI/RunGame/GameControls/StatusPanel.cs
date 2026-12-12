@@ -94,6 +94,17 @@ public class StatusPanel : BaseControl
                 Controls.Add(c);
             }
         }
+
+        // Clicks go to the control under the mouse, so the panel's own click never sees clicks on its contents.
+        // Pass them on so clicking anywhere in the panel switches the mode. (-= first: never subscribe twice.)
+        foreach (var c in Controls)
+        {
+            if (c is BaseControl control)
+            {
+                control.Click -= OnClick;
+                control.Click += OnClick;
+            }
+        }
     }
 
     private void OnClick(object? sender, MouseEventArgs e)
