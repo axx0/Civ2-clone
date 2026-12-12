@@ -6,7 +6,6 @@ Folders:
 - Engine = the Civ2 logic (core) code
 - Civ2 (Civ2Gold + Civ2TOT) = interfaces with game-specific logic for MGE and Test of Time
 - RaylibUI = graphical implementation of the game
-- EtoFormsUI = We're still transitioning from Eto to raylib UI. So Eto folder is there untill this process is over, then we'll remove it.
 
 # Requirements
 

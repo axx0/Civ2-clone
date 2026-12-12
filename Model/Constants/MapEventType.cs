@@ -4,10 +4,6 @@
     {
         MapViewChanged = 1,
         MinimapViewChanged = 2,
-        ToggleBetweenCurrentEntireMapView = 3,
-        ZoomChange = 4,
-        CenterView = 5,
-        ToggleGrid = 6,
-        UpdateMap = 8
+        ZoomChange = 4
     }
 }
