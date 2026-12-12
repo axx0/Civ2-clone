@@ -11,6 +11,7 @@ using Raylib_CSharp.Windowing;
 using RaylibUI.BasicTypes.Controls;
 using RaylibUI.Controls;
 using RaylibUtils;
+using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -98,6 +99,7 @@ public class CityWindow : BaseDialog
         };
         Controls.Add(exitButton);
 
+
         var resourceTitle = Labels.For(LabelIndex.CityResources);
         //bounds = _cityWindowProps.Resources.TitlePosition;
         //Controls.Add(new CityLabel(this, Labels.For(LabelIndex.CityResources), new Color(223, 187, 63, 255), new Color(67, 67, 67, 255))
@@ -149,8 +151,9 @@ public class CityWindow : BaseDialog
     private string HeaderText()
     {
         var game = CurrentGameScreen.Game;
+        var population = City.GetPopulation().ToString("###,###,###", new NumberFormatInfo());
         return $"{Labels.For(LabelIndex.City)} {Labels.For(LabelIndex.of)} {City.Name}, " +
-            $"{game.Date.GameYearString(game.TurnNumber)}, {Labels.For(LabelIndex.Population)} {City.GetPopulation()} " +
+            $"{game.Date.GameYearString(game.TurnNumber)}, {Labels.For(LabelIndex.Population)} {population} " +
             $"({Labels.For(LabelIndex.Treasury)} {City.Owner.Money} {Labels.For(LabelIndex.Gold)})";
     }
 

@@ -113,8 +113,36 @@ public class LocalPlayer : IPlayer
         if (city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder order)
         {
             _gameScreen.Sounds.PlayImprovement(Convert.ToInt32(order.Improvement.Type));
+            _gameScreen.ShowCityDialog("BUILT", city);
+            return;
         }
-        _gameScreen.ShowCityDialog("BUILT", city);
+
+        if (city.ItemInProduction is not Civ2engine.Production.UnitProductionOrder unitOrder ||
+            !_gameScreen.Game.Options.ShowNonCombatUnitsBuilt)
+        {
+            return;
+        }
+
+        // Unit type IDs from RULES.TXT (@UNITS, counted from 0). Combat units get no popup.
+        var unit = unitOrder.UnitDefinition;
+        var unitPicture = new List<DialogImage> { new DialogUnitType(unit) { Scale = 2f, ShowShield = false } };
+        switch (Convert.ToInt32(unit.Type))
+        {
+            case 0:   // Settlers
+            case 1:   // Engineers
+                _gameScreen.ShowCityDialog("BUILT", city, dialogImage: unitPicture);
+                break;
+            case 46:  // Diplomat
+            case 47:  // Spy
+                _gameScreen.ShowCityDialog("BUILT", city,
+                    replaceStrings: [city.Name, unit.Name, city.Owner.Adjective, "commissions"],
+                    dialogImage: unitPicture);
+                break;
+            case 48:  // Caravan
+            case 49:  // Freight
+                _gameScreen.ShowPopup("CARAVANBUILT", replaceStrings: [city.Name, unit.Name]);
+                break;
+        }
     }
 
     public IInterfaceCommands Ui { get; }

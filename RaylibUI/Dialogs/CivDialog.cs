@@ -44,7 +44,7 @@ public class CivDialog : DynamicSizingDialog
 
         if (dialog.Image is { Count: > 0 })
         {
-            _imageBox = new ImageBox(this, dialog.Image);
+            _imageBox = new ImageBox(this, dialog.Image) { Margin = new Padding(2) };
             SetImage(_imageBox);
         }
 

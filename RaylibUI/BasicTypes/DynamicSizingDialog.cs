@@ -49,14 +49,19 @@ public class DynamicSizingDialog : BaseDialog
         _innerPanel.MaxControlRows = 999;
 
         var unlimited = new Size(int.MaxValue, int.MaxValue);
-        var imageWidth = _image?.GetPreferredWidth() ?? 0;
-        var imageHeight = _image?.GetPreferredHeight() ?? 0;
+        // The picture's margin is space around it, so the image slot is the picture plus its margin
+        var imageMargin = _image?.Margin ?? Padding.None;
+        var pictureWidth = _image?.GetPreferredWidth() ?? 0;
+        var pictureHeight = _image?.GetPreferredHeight() ?? 0;
+        var imageWidth = pictureWidth + imageMargin.Left + imageMargin.Right;
+        var imageHeight = pictureHeight + imageMargin.Top + imageMargin.Bottom;
         var headerWidth = _headerLabel?.Measure(unlimited).Width ?? 0;
         var table = _innerPanel.Measure(unlimited);
 
         _contentWidth = Math.Max(headerWidth, imageWidth + Math.Max(table.Width, _requestedWidth));
 
-        _image?.Arrange(new Rectangle(LayoutPadding.Left, LayoutPadding.Top, imageWidth, imageHeight));
+        _image?.Arrange(new Rectangle(LayoutPadding.Left + imageMargin.Left, LayoutPadding.Top + imageMargin.Top,
+            pictureWidth, pictureHeight));
         _innerPanel.Arrange(new Rectangle(LayoutPadding.Left + imageWidth, LayoutPadding.Top,
             _contentWidth - imageWidth, table.Height));
 

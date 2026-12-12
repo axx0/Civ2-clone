@@ -153,6 +153,8 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("gold,large", [new BitmapStorage("ICONS", new Rectangle(16, 320, 14, 14))]);
         PicSources.Add("science,large", [new BitmapStorage("ICONS", new Rectangle(31, 320, 14, 14))]);
         PicSources.Add("trade,small", [ new BitmapStorage("ICONS", new Rectangle(71, 334, 10, 10))]);
+        PicSources.Add("cityWindow,next", [ new BitmapStorage("ICONS", new Rectangle(227, 389, 18, 24))]);
+        PicSources.Add("cityWindow,prev", [ new BitmapStorage("ICONS", new Rectangle(246, 389, 18, 24))]);
         PicSources.Add("backgroundImage", [new BinaryStorage("Tiles.dll", 0xF7454, 0x1389D)]);
         PicSources.Add("backgroundImageSmall1", [
                 new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(332, 134, 64, 64))
