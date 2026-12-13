@@ -120,8 +120,8 @@ public class TileApi(Tile tile, Game game)
     /// </summary>
     public int visibility
     {
-        get => Utils.ToBitmask(tile.Visibility);
-        set => tile.Visibility = Utils.FromBitmask(value);
+        get => Utils.ToBitmask(tile.Explored);
+        set => tile.Explored = Utils.FromBitmask(value);
     }
 
     /// <summary>

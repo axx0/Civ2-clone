@@ -39,7 +39,7 @@ public class JsonMapData
                 if (encoder != null)
                 {
                     tileData.I = encoder.Encode(tile.Improvements);
-                    tileData.P = encoder.EncodePlayer(tile.PlayerKnowledge, tile.Visibility, tileData.I, tile.CityHere);
+                    tileData.P = encoder.EncodePlayer(tile.PlayerKnowledge, tile.Explored, tileData.I, tile.CityHere);
                 }
                 tiles.Add(tileData);
             }

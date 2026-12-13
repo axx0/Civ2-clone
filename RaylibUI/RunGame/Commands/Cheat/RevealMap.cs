@@ -19,12 +19,19 @@ public class RevealMap(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, Comm
         var allLabel = Labels.For(LabelIndex.EntireMap);
         var noSpecial = Labels.For(LabelIndex.NoSpecialView);
         
-        _revealMapDialog = new CivDialog(GameScreen.Main, new DialogElements(new PopupBox
+        var civCount = GameScreen.Game.AllCivilizations.Count;
+        var elements = new DialogElements(new PopupBox
         {
             Title = "Reveal Map",
-            Options = GameScreen.Game.AllCivilizations.Select(c=>c.TribeName).Concat<string>([noSpecial, allLabel]).ToArray(),
+            Options = GameScreen.Game.AllCivilizations.Select(c => c.Adjective).Concat<string>([allLabel, noSpecial]).ToArray(),
             Button = [Labels.Ok, Labels.Cancel]
-        }), HandleButtonClick );
+        });
+
+        // Opens on "Entire map" unless the whole map is already shown; then on "No special view" (the active civ's view)
+        elements.OptionsDef ??= new();
+        elements.OptionsDef.SelectedId = GameScreen.CurrentMap.MapRevealed ? civCount + 1 : civCount;
+
+        _revealMapDialog = new CivDialog(GameScreen.Main, elements, HandleButtonClick);
         
         GameScreen.ShowDialog(_revealMapDialog);
     }
@@ -35,7 +42,7 @@ public class RevealMap(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, Comm
         {
             foreach (var map in GameScreen.Game.Maps)
             {
-                map.MapRevealed = selection > GameScreen.Game.AllCivilizations.Count;
+                map.MapRevealed = selection == GameScreen.Game.AllCivilizations.Count;
             }
             GameScreen.ActiveMode = GameScreen.ViewPiece;
         

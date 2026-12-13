@@ -29,27 +29,63 @@ public static class MapImage
 
     public static Rectangle TileRec = new (0, 0, 64, 32);
 
+    /// <summary>
+    /// Set while drawing tiles that must show a civ's own knowledge even when the whole map is revealed
+    /// (the city window's resource map)
+    /// </summary>
+    [ThreadStatic] internal static bool IgnoreReveal;
+
+    private static bool IsRevealed(Map map) => map.MapRevealed && !IgnoreReveal;
+
+    /// <summary>
+    /// The terrain a civ last saw on a tile (null when the map is revealed or the civ never saw its terrain)
+    /// </summary>
+    private static PlayerTile? KnownTerrainOf(Tile tile, int civilizationId)
+    {
+        if (IsRevealed(tile.Map) || tile.PlayerKnowledge == null || civilizationId >= tile.PlayerKnowledge.Length)
+        {
+            return null;
+        }
+
+        var known = tile.PlayerKnowledge[civilizationId];
+        return known?.KnownTerrain != null ? known : null;
+    }
+
+    internal static TerrainType KnownType(Tile tile, int civilizationId) =>
+        KnownTerrainOf(tile, civilizationId)?.KnownTerrain!.Type ?? tile.Type;
+
+    private static bool KnownRiver(Tile tile, int civilizationId) =>
+        KnownTerrainOf(tile, civilizationId)?.River ?? tile.River;
+
+    private static int KnownSpecial(Tile tile, int civilizationId) =>
+        KnownTerrainOf(tile, civilizationId)?.Special ?? tile.Special;
+
     internal static TileDetails MakeTileGraphic(Tile tile, Map map,
         TerrainSet terrainSet, IGame game, int civilizationId)
     {
+        // Terrain as the civ last saw it (the real terrain when the map is revealed)
+        var type = KnownType(tile, civilizationId);
+        var river = KnownRiver(tile, civilizationId);
+        var special = KnownSpecial(tile, civilizationId);
+
         // Define base bitmap for drawing
-        var tilePic = Images.ExtractBitmap(terrainSet.BaseTiles[(int)tile.Type]).Copy();
+        var tilePic = Images.ExtractBitmap(terrainSet.BaseTiles[(int)type]).Copy();
 
         var directNeighbours = map.DirectNeighbours(tile, true).ToArray();
 
         var neighbours = map.Neighbours(tile, nullForInvalid: true).ToArray();
 
         // Dither
-        if (tile.Type != TerrainType.Ocean)
+        if (type != TerrainType.Ocean)
         {
             for (var index = 0; index < directNeighbours.Length; index++)
             {
                 var neighbour = directNeighbours[index];
                 if (neighbour != null)
                 {
-                    if (neighbour.IsVisible(civilizationId) || map.MapRevealed)
+                    if (neighbour.IsExplored(civilizationId) || IsRevealed(map))
                     {
-                        ApplyDither(tilePic, neighbour.Type, tile.Type, terrainSet.DitherMaps[index]);
+                        ApplyDither(tilePic, KnownType(neighbour, civilizationId), type, terrainSet.DitherMaps[index]);
                     }
                 }
             }
@@ -60,7 +96,7 @@ public static class MapImage
             var coastIndex = new[] { 0, 0, 0, 0 };
             foreach (var (neighbour, ind) in neighbours.Zip(CoastMap))
             {
-                if (neighbour != null && neighbour.Type != TerrainType.Ocean)
+                if (neighbour != null && KnownType(neighbour, civilizationId) != TerrainType.Ocean)
                 {
                     foreach (var (index, valueVariable) in ind)
                     {
@@ -97,13 +133,13 @@ public static class MapImage
             }
         }
 
-        if (tile.Type is TerrainType.Forest or TerrainType.Hills or TerrainType.Mountains)
+        if (type is TerrainType.Forest or TerrainType.Hills or TerrainType.Mountains)
         {
             var index = 0;
             var increment = 1;
             foreach (var neighbour in directNeighbours)
             {
-                if (neighbour != null && neighbour.Type == tile.Type)
+                if (neighbour != null && KnownType(neighbour, civilizationId) == type)
                 {
                     index += increment;
                 }
@@ -111,18 +147,18 @@ public static class MapImage
                 increment *= 2;
             }
 
-            tilePic.Draw(Images.ExtractBitmap(terrainSet.ImagesFor(tile.Type)[index]), TileRec,
+            tilePic.Draw(Images.ExtractBitmap(terrainSet.ImagesFor(type)[index]), TileRec,
                 TileRec, Color.White);
         }
 
         // Draw rivers
-        if (tile.River)
+        if (river)
         {
             var index = 0;
             var increment = 1;
             foreach (var neighbour in directNeighbours)
             {
-                if (neighbour != null && (neighbour.River || neighbour.Type == TerrainType.Ocean))
+                if (neighbour != null && (KnownRiver(neighbour, civilizationId) || KnownType(neighbour, civilizationId) == TerrainType.Ocean))
                 {
                     index += increment;
                 }
@@ -134,17 +170,17 @@ public static class MapImage
         }
 
         // Draw shield for grasslands
-        if (tile.Type == TerrainType.Grassland)
+        if (type == TerrainType.Grassland)
         {
             if (tile.HasShield)
             {
                 tilePic.Draw(Images.ExtractBitmap(terrainSet.GrasslandShield), TileRec, TileRec, Color.White);
             }
         }
-        else if (tile.Special != -1)
+        else if (special != -1)
         {
             // Draw special resources if they exist
-            tilePic.Draw(Images.ExtractBitmap(terrainSet.Specials[tile.Special][(int)tile.Type]), TileRec, TileRec,
+            tilePic.Draw(Images.ExtractBitmap(terrainSet.Specials[special][(int)type]), TileRec, TileRec,
                 Color.White);
         }
 
@@ -155,11 +191,11 @@ public static class MapImage
         }    
 
             var tileDetails = new TileDetails { Image = tilePic };
-        if (tile.Map.MapRevealed || (tile.PlayerKnowledge != null && tile.PlayerKnowledge.Length > civilizationId &&
+        if (IsRevealed(tile.Map) || (tile.PlayerKnowledge != null && tile.PlayerKnowledge.Length > civilizationId &&
             tile.PlayerKnowledge[civilizationId] != null))
         {
             var improvements =
-                (tile.Map.MapRevealed ? tile.Improvements : tile.PlayerKnowledge[civilizationId].Improvements)
+                (IsRevealed(tile.Map) ? tile.Improvements : tile.PlayerKnowledge[civilizationId].Improvements)
                 .Where(ci => game.TerrainImprovements.ContainsKey(ci.Improvement))
                 .OrderBy(ci => game.TerrainImprovements[ci.Improvement].Layer).ToList();
 
@@ -207,7 +243,7 @@ public static class MapImage
                         }
                     }
                 }
-                else if (tile.PlayerKnowledge[civilizationId].CityHere is not null)
+                else if ((IsRevealed(tile.Map) ? tile.CityHere != null : tile.PlayerKnowledge?[civilizationId]?.CityHere != null))
                 {
                     if (tile.Map.DirectNeighbours(tile)
                         .Any(t => t.Improvements.Any(i => i.Improvement == construct.Improvement)))
@@ -246,7 +282,7 @@ public static class MapImage
         for (var index = 0; index < directNeighbours.Length; index++)
         {
             var directNeighbour = directNeighbours[index];
-            if (directNeighbour != null && !(directNeighbour.IsVisible(civilizationId) || map.MapRevealed)) // Don't dither edge of map (neighbour=null)
+            if (directNeighbour != null && !(directNeighbour.IsExplored(civilizationId) || IsRevealed(map))) // Don't dither edge of map (neighbour=null)
             {
                 var ditherMap = terrainSet.DitherMaps[index];
                 tilePic.Draw(ditherMap.Images[^1], new Rectangle(0, 0, 32, 16),

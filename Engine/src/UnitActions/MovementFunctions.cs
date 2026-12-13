@@ -423,9 +423,9 @@ namespace Civ2engine.UnitActions
 
             var combatEventArgs = new CombatEventArgs(UnitEventType.Attack, attacker, defender, combatRoundsAttackerWins, attackerHitpoints, defenderHitpoints);
 
-            for (int civId = 0; civId < tile.Visibility.Length; civId++)
+            for (int civId = 0; civId < tile.Explored.Length; civId++)
             {
-                if (tile.Visibility[civId] && tile.Map.IsCurrentlyVisible(tile, civId))
+                if (tile.Explored[civId] && tile.Map.IsCurrentlyVisible(tile, civId))
                 {
                     var player = game.Players[civId];
                     player.CombatHappened(combatEventArgs);
@@ -655,9 +655,9 @@ namespace Civ2engine.UnitActions
                     unit.Order = (int)OrderType.NoOrders;
                 }
                 
-                for (var civId = 0; civId < unit.CurrentLocation.Visibility.Length; civId++)
+                for (var civId = 0; civId < unit.CurrentLocation.Explored.Length; civId++)
                 {
-                    if (unit.CurrentLocation.Visibility[civId])
+                    if (unit.CurrentLocation.Explored[civId])
                     {
                         game.Players[civId].UnitMoved(unit, tileTo, tileFrom);
                     }
@@ -668,9 +668,9 @@ namespace Civ2engine.UnitActions
                 foreach (var neighbourTile in tileTo.Neighbours(unit.TwoSpaceVisibility))
                 {
                     mapUpdates.Add(neighbourTile);
-                    if(!neighbourTile.IsVisible(unit.Owner.Id))
+                    if(!neighbourTile.IsExplored(unit.Owner.Id))
                     {
-                        neighbourTile.SetVisible(unit.Owner.Id);
+                        neighbourTile.SetExplored(unit.Owner.Id);
                     }
                 }
                 

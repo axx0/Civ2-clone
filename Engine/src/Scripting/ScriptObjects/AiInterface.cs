@@ -142,7 +142,7 @@ public class AiInterface(Game game, Civilization civilization, int playerDifficu
         if (!global)
         {
             // Filter to only tiles visible to this civilization
-            tiles = tiles.Where(t => t.Visibility[civ.Id]);
+            tiles = tiles.Where(t => t.Explored[civ.Id]);
         }
         
         var tile = Random.ChooseFrom(tiles.ToList());

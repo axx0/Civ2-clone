@@ -35,7 +35,7 @@ public class Path
     public static Path? CalculatePathBetween(IGame game, Tile startTile, Tile endTile, UnitGas domain, int moveFactor,
         Civilization owner, bool alpine, bool ignoreZoc, bool mustBeVisible = true)
     {
-        if (startTile.Z != endTile.Z || (mustBeVisible && !endTile.IsVisible(owner.Id))) return null;
+        if (startTile.Z != endTile.Z || (mustBeVisible && !endTile.IsExplored(owner.Id))) return null;
 
         switch (domain)
         {
@@ -91,7 +91,7 @@ public class Path
 
             foreach (var neighbour in candidate.Tile.Neighbours())
             {
-                if (mustBeVisible && !neighbour.IsVisible(owner.Id) || visited.Contains(neighbour)) continue;
+                if (mustBeVisible && !neighbour.IsExplored(owner.Id) || visited.Contains(neighbour)) continue;
 
                 var cost = costFunction(candidate.Tile, neighbour);
                 if (cost == NotPossible) continue;

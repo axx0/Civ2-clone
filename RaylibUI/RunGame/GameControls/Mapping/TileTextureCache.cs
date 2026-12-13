@@ -21,9 +21,13 @@ public class TileTextureCache
     /// </summary>
     private readonly TileAtlas _atlas = new((int)MapImage.TileRec.Width, (int)MapImage.TileRec.Height);
 
-    public TileTextureCache(GameScreen parentScreen)
+    private readonly bool _ignoreReveal;
+
+    /// <param name="ignoreReveal">Draw each civ's own knowledge even when the whole map is revealed</param>
+    public TileTextureCache(GameScreen parentScreen, bool ignoreReveal = false)
     {
         _parentScreen = parentScreen;
+        _ignoreReveal = ignoreReveal;
     }
 
     public TileDetails GetTileDetails(Tile tile, int civilizationId)
@@ -39,7 +43,16 @@ public class TileTextureCache
 
     private TileDetails MakeTile(Tile tile, int mapIndex, int civilizationId)
     {
-        var details = MapImage.MakeTileGraphic(tile, tile.Map, _tileSets[mapIndex], _parentScreen.Game, civilizationId);
+        TileDetails details;
+        MapImage.IgnoreReveal = _ignoreReveal;
+        try
+        {
+            details = MapImage.MakeTileGraphic(tile, tile.Map, _tileSets[mapIndex], _parentScreen.Game, civilizationId);
+        }
+        finally
+        {
+            MapImage.IgnoreReveal = false;
+        }
         details.Atlas = _atlas;
         return details;
     }

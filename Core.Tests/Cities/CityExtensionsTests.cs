@@ -32,7 +32,7 @@ public class CityExtensionsTests
             {
                 int x = x_idx * 2 + y % 2;
                 var tile = new Tile(x, y, new Terrain { Name = "Plains", Type = TerrainType.Plains, Specials = Array.Empty<Special>(), Defense = 100 }, 0, map, x_idx + y * 40, new bool[2]);
-                tile.SetVisible(civ.Id);
+                tile.SetExplored(civ.Id);
                 map.Tile[x_idx, y] = tile;
             }
         }
@@ -250,7 +250,7 @@ public class CityExtensionsTests
         var neighbor = map.Tile[0, 1];
         neighbor.Terrain.Food = 4; // High food
         neighbor.Terrain.Specials = Array.Empty<Special>();
-        neighbor.SetVisible(civ.Id);
+        neighbor.SetExplored(civ.Id);
         
         city.AutoAddDistributionWorkers(rules);
         
@@ -272,7 +272,7 @@ public class CityExtensionsTests
         // High food neighbor to ensure AutoAdd works
         var neighbor = map.Tile[0, 1];
         neighbor.Terrain.Food = 4;
-        neighbor.SetVisible(civ.Id);
+        neighbor.SetExplored(civ.Id);
 
         city.GrowCity(game.Object);
         Assert.Equal(2, city.Size);

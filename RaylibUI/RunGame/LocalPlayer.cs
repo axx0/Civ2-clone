@@ -162,7 +162,7 @@ public class LocalPlayer : IPlayer
         // var t = tiles.SelectMany(t => t.Map.DirectNeighbours(t));
 
         var allTiles = tiles
-            .Concat(tiles.SelectMany(t => t.Map.DirectNeighbours(t).Where(n => n.IsVisible(_gameScreen.VisibleCivId))))
+            .Concat(tiles.SelectMany(t => t.Map.DirectNeighbours(t).Where(n => n.IsExplored(_gameScreen.VisibleCivId))))
             .Distinct();
         foreach (var tile in allTiles)
         {

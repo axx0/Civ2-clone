@@ -137,7 +137,7 @@ public abstract class BaseGameView : IGameView
                                 ActivePos = new Vector2(xpos, ypos);
                             }
 
-                            if (tile.IsVisible(civilizationId) || map.MapRevealed)
+                            if (tile.IsExplored(civilizationId) || map.MapRevealed)
                             {
                                 var tileDetails = _gameScreen.TileCache.GetTileDetails(tile, civilizationId);
                                 var posVector = new Vector2(xpos, ypos);
@@ -182,13 +182,22 @@ public abstract class BaseGameView : IGameView
         CityImageSet cities,
         Vector2 posVector, TileDetails tileDetails, int civilizationId)
     {
-        if (tile.PlayerKnowledge == null || tile.PlayerKnowledge.Length < civilizationId ||
-            tile.PlayerKnowledge[civilizationId] == null)
+        PlayerTile? playerKnowledge;
+        if (tile.Map.MapRevealed)
+        {
+            // Whole map shown: the tile as it really is
+            playerKnowledge = new PlayerTile(tile);
+        }
+        else if (tile.PlayerKnowledge == null || tile.PlayerKnowledge.Length <= civilizationId ||
+                 tile.PlayerKnowledge[civilizationId] == null)
         {
             return; //We know nothing of this tile 
         }
+        else
+        {
+            playerKnowledge = tile.PlayerKnowledge[civilizationId];
+        }
 
-        var playerKnowledge = tile.PlayerKnowledge[civilizationId];
         if (playerKnowledge.CityHere != null)
         {
             // The city as the player knows it (owner and size may be out of date)
@@ -199,7 +208,8 @@ public abstract class BaseGameView : IGameView
 
             // The flag shows only while units are in the city
             ImageUtils.GetCityElements(activeInterface, cityImage, knownCity.OwnerId, knownCity.Name, knownCity.Size,
-                tile, cityPos, elements, showFlag: tile.UnitsHere.Count > 0);
+                tile, cityPos, elements,
+                showFlag: tile.UnitsHere.Count > 0 && (tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)));
         }
         else if ((tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)) && tile.UnitsHere.Count > 0)
         {

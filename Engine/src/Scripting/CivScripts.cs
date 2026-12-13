@@ -154,10 +154,10 @@ namespace Civ2engine.Scripting
                 TypeDefinition = definition
             };
             civ.Units.Add(unit);
-            unit.CurrentLocation.SetVisible(civ.Id);
+            unit.CurrentLocation.SetExplored(civ.Id);
             foreach (var neighbour in unit.CurrentLocation.Neighbours())
             {
-                neighbour.SetVisible(civ.Id);
+                neighbour.SetExplored(civ.Id);
             }
             return new UnitApi(unit, _game);
         }

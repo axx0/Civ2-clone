@@ -1,3 +1,4 @@
+using RaylibUI.RunGame.GameControls.Mapping;
 using Civ2engine;
 using Civ2engine.Enums;
 using Civ2engine.Events;
@@ -229,7 +230,7 @@ public class MinimapPanel : BaseControl
                     var xcoord = x * xf + _game.ActivePlayer.ActiveTile.X - 2 * _rotationShift - _map.XDim / 2;
                     var ycoord = y * yf;
 
-                    Color color = _map.TileC2((int)xcoord, (int)ycoord).Terrain.Type == TerrainType.Ocean ? Color.Blue : Color.DarkGreen;
+                    Color color = MapImage.KnownType(_map.TileC2((int)xcoord, (int)ycoord), _gameScreen.VisibleCivId) == TerrainType.Ocean ? Color.Blue : Color.DarkGreen;
 
                     Graphics.DrawPixel((int)Location.X + (int)xleft + x, (int)Location.Y + y + (int)(center.Y - radius), color);
                 }
@@ -245,14 +246,14 @@ public class MinimapPanel : BaseControl
                     var tileX = Utils.WrapNumber(2 * col + _xShift, 2 * _map.XDim) / 2;
 
                     var tile = _map.Tile[tileX, row];
-                    if (!_map.MapRevealed && !tile.IsVisible(_gameScreen.VisibleCivId)) continue;
+                    if (!_map.MapRevealed && !tile.IsExplored(_gameScreen.VisibleCivId)) continue;
 
                     // Don't draw beyond draw area (long maps)
                     if (_offset[0] + 2 * col + (row % 2) < 0 || _offset[0] + 2 * col + (row % 2) >= (int)_drawArea.Width) continue;
 
                     var drawColor = tile.CityHere is not null
                         ? _active.PlayerColours[tile.CityHere.Owner.Id].TextColour
-                        : tile.Type == TerrainType.Ocean
+                        : MapImage.KnownType(tile, _gameScreen.VisibleCivId) == TerrainType.Ocean
                             ? OceanColor
                             : LandColor;
 

@@ -79,15 +79,20 @@ public class CityInfoArea : BaseControl
         };
         Controls.Add(_demandsLabel);
 
-        var noRoutes = _city.TradeRoutes?.Length ?? 0;
+        // Routes whose partner city can't be found (empty slots in saves) are left out
+        var routes = (_city.TradeRoutes ?? [])
+            .Select(r => (route: r, city: _game.AllCities.ElementAtOrDefault(r.Destination)))
+            .Where(r => r.city != null)
+            .ToArray();
+        var noRoutes = routes.Length;
         if (noRoutes > 0) 
         {
             _tradeLabels = new CityLabel[noRoutes];
         }
         for (var i = 0; i < noRoutes; i++)
         {
-            var route = _city.TradeRoutes[i];
-            var tradeCity = _game.AllCities.ElementAt(route.Destination);
+            var route = routes[i].route;
+            var tradeCity = routes[i].city!;
             var box = new Rectangle(demandsProp.Box.X, demandsProp.Box.Y + 15 + 13 * i, demandsProp.Box.Width, demandsProp.Box.Height);
             _tradeLabels[i] = new CityLabel(controller, new CityLabelProperties($"{tradeCity.Name} {route.Commodity.Name} +xx", 
                 box, demandsProp.Color, demandsProp.ColorShadow, HorizontalAlignment.Left, new Vector2(1, 1)));

@@ -54,7 +54,7 @@ namespace Model.Core.Mapping
         // Get special resource type based on map seed & tile location
         public Tile(int x, int y, Terrain terrain, int seed, Map map, int xIndex, bool[] visibility)
         {
-            Visibility = visibility;
+            Explored = visibility;
         
             // Courtesy of Civfanatics
             // https://forums.civfanatics.com/threads/is-there-really-no-way-to-do-this-add-resources-on-map.518649/#post-13002282
@@ -151,19 +151,37 @@ namespace Model.Core.Mapping
         public int Island { get; set; }
         public decimal Fertility { get; set; } = -1;
         
-        public void SetVisible(int civId, bool visible = true)
+        /// <summary>
+        /// Marks the tile as explored by the civ (ever seen). Explored tiles always have the civ's last-known snapshot.
+        /// </summary>
+        public void SetExplored(int civId, bool explored = true)
         {
-            if (Visibility.Length <= civId)
+            if (Explored.Length <= civId)
             {
-                Visibility = Visibility.Concat(Enumerable.Repeat(false, civId - Visibility.Length +1)).ToArray();
+                Explored = Explored.Concat(Enumerable.Repeat(false, civId - Explored.Length +1)).ToArray();
             }
 
-            Visibility[civId] = visible;
+            Explored[civId] = explored;
+
+            if (explored)
+            {
+                if (PlayerKnowledge == null || PlayerKnowledge.Length <= civId)
+                {
+                    var knowledge = new PlayerTile?[civId + 1];
+                    PlayerKnowledge?.CopyTo(knowledge, 0);
+                    PlayerKnowledge = knowledge;
+                }
+
+                PlayerKnowledge[civId] ??= new PlayerTile(this);
+            }
         }
-        
-        public bool IsVisible(int civId)
+
+        /// <summary>
+        /// True if the civ has explored this tile at some point (it may not be visible now)
+        /// </summary>
+        public bool IsExplored(int civId)
         {
-            return civId < Visibility.Length && Visibility[civId];
+            return civId < Explored.Length && Explored[civId];
         }
 
         public List<Unit> UnitsHere { get; } = new();
@@ -208,7 +226,8 @@ namespace Model.Core.Mapping
         
         public PlayerTile?[]? PlayerKnowledge { get; set; }
 
-        public bool[] Visibility { get; set; }
+        /// <summary>Per civ: tile has been explored (null PlayerKnowledge = unexplored)</summary>
+        public bool[] Explored { get; set; }
 
         public bool HasGoodieHut { get; set; }
     }

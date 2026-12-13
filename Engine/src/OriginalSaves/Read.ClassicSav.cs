@@ -650,12 +650,18 @@ public class Read
                     {
                         River = riverPresent[x, y],
                         Resource = resourcePresent[x, y],
-                        PlayerKnowledge = playerKnowledge,
+                        PlayerKnowledge = playerKnowledge.Select((k, civ) => tileVisibility[x, y, civ] ? k : (PlayerTile?)null).ToArray(),
                         //UnitPresent = unitPresent[x, y],  // you can find this out yourself
                         //CityPresent = cityPresent[x, y],  // you can find this out yourself
                         Island = landSeaIndex[x, y],
                         Improvements = improvements
                     };
+
+                    foreach (var known in tile[x, y].PlayerKnowledge!.OfType<PlayerTile>())
+                    {
+                        known.SetTerrainFrom(tile[x, y]);
+                        known.Owner = tileOwnership[x, y];
+                    }
                 }
             }
 
@@ -824,6 +830,8 @@ public class Read
         };
 
         List<City> allCities = [];
+        // Cities the save has no worker placement for (placed automatically once everything is loaded)
+        List<City> citiesWithoutWorkers = [];
         var productionItems = ProductionOrder.GetAll(rules);
         var totalUnitOrders = productionItems.Count(o => o is UnitProductionOrder);
         for (int i = 0; i < numberOfCities; i++)
@@ -960,7 +968,7 @@ public class Read
             {
                 if (whoKnowsAboutIt[j])
                 {
-                    tile.PlayerKnowledge[j].CityHere = new CityInfo
+                    (tile.PlayerKnowledge[j] ??= new PlayerTile(tile)).CityHere = new CityInfo
                     {
                         Name = name,
                         OwnerId = owner.Id,
@@ -1019,7 +1027,7 @@ public class Read
             {
                 if (whoKnowsAboutIt[j])
                 {
-                    tile.PlayerKnowledge[j].CityHere = new CityInfo
+                    (tile.PlayerKnowledge[j] ??= new PlayerTile(tile)).CityHere = new CityInfo
                     {
                         Name = name,
                         OwnerId = ownerIndex,
@@ -1042,6 +1050,32 @@ public class Read
                 if (improvements[improvementNo]) city.AddImprovement(rules.Improvements[improvementNo + 1]);
 
             allCities.Add(city);
+
+            if (!distributionWorkers.Any(w => w))
+            {
+                citiesWithoutWorkers.Add(city);
+            }
+        }
+
+        // Trade route partners are saved as positions in the save's city list; the game looks cities up in
+        // civilization order (Game.AllCities), so convert them (-1 = empty route)
+        var citiesByCiv = objects.Civilizations.SelectMany(civ => civ.Cities).ToList();
+        foreach (var city in allCities)
+        {
+            if (city.TradeRoutes == null) continue;
+            foreach (var route in city.TradeRoutes)
+            {
+                route.Destination = route.Destination >= 0 && route.Destination < allCities.Count
+                    ? citiesByCiv.IndexOf(allCities[route.Destination])
+                    : -1;
+            }
+        }
+
+        // The save has no worker placement for these cities: the city square, then the best explored tiles
+        foreach (var city in citiesWithoutWorkers)
+        {
+            city.Location.WorkedBy = city;
+            city.AutoAddDistributionWorkers(rules);
         }
 
         // Set home cities of units

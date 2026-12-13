@@ -188,18 +188,18 @@ public static class MapNavigationFunctions
 
     public static void SetAsStartingLocation(this Map map, Tile tile, int ownerId)
     {
-        tile.SetVisible(ownerId);
+        tile.SetExplored(ownerId);
 
         foreach (var radiusTile in CityRadius(map, tile))
         {
-            radiusTile!.SetVisible(ownerId);
+            radiusTile!.SetExplored(ownerId);
         }
     }
 
     public static bool IsCurrentlyVisible(this Map map, Tile tile, int toWho)
     {
         return map.MapRevealed
-               || tile.IsVisible(toWho) && (
+               || tile.IsExplored(toWho) && (
                    tile.CityHere != null && tile.CityHere.Owner.Id == toWho
                    || tile.UnitsHere.Count > 0 && tile.UnitsHere[0].Owner.Id == toWho
                    || map.Neighbours(tile).Any(l =>

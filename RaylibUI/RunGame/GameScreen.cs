@@ -67,6 +67,9 @@ public class GameScreen : BaseScreen
         set => _zoom = Math.Max(Math.Min(value, 8), -7);
     }
     public TileTextureCache TileCache { get; }
+
+    /// <summary>Tiles of the city window's resource map: always the city owner's knowledge, never the revealed map</summary>
+    public TileTextureCache CityTileCache { get; }
     
     public LocalPlayer Player => _player;
 
@@ -91,6 +94,7 @@ public class GameScreen : BaseScreen
     public GameScreen(Main main, IGame game, SoundManager soundman,IDictionary<string, string?>? viewData) : base(main)
     {
         TileCache = new TileTextureCache(this);
+        CityTileCache = new TileTextureCache(this, ignoreReveal: true);
         Main = main;
         Game = game;
         Soundman = soundman;
@@ -297,6 +301,12 @@ public class GameScreen : BaseScreen
 
     public void ShowCityWindow(City city)
     {
+        // Only cities of the civ whose view is shown can be opened, unless the entire map is revealed
+        if (!city.Location.Map.MapRevealed && city.OwnerId != VisibleCivId)
+        {
+            return;
+        }
+
         var cityDialog = new CityWindow(this, city);
         ShowDialog(cityDialog);
     }

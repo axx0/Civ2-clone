@@ -114,7 +114,7 @@ namespace Civ2engine.MapObjects
 
             foreach (var civId in civsVisibleTo)
             {
-                var seenImprovement = tile.PlayerKnowledge![civId]!.Improvements;
+                var seenImprovement = tile.PlayerKnowledge?[civId]?.Improvements ?? new List<ConstructedImprovement>();
                 var ex = seenImprovement.FirstOrDefault(i => i.Improvement == improvement.Id);
                 if (ex is not null)
                 {
@@ -175,6 +175,7 @@ namespace Civ2engine.MapObjects
             }
 
             tile.PlayerKnowledge[civilizationId] = new PlayerTile(tile);
+            tile.SetExplored(civilizationId);
         }
 
         /// <summary>
@@ -183,7 +184,7 @@ namespace Civ2engine.MapObjects
         /// </summary>
         public static void UpdateAllPlayers(this Tile tile)
         {
-            var visibility = tile.Visibility;
+            var visibility = tile.Explored;
             
             PlayerTile?[] playerKnowledge;
             if (tile.PlayerKnowledge is not null)
@@ -209,9 +210,10 @@ namespace Civ2engine.MapObjects
                 {
                     playerKnowledge[i] = new PlayerTile(tile);
                 }
-                else if(playerKnowledge[i] == null)
+                else if (playerKnowledge[i] == null && visibility[i])
                 {
-                    playerKnowledge[i] = new PlayerTile();
+                    // Explored but no snapshot yet; unexplored tiles stay null
+                    playerKnowledge[i] = new PlayerTile(tile);
                 }
             }
             tile.PlayerKnowledge = playerKnowledge;

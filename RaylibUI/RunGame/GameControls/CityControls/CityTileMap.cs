@@ -23,6 +23,9 @@ public class CityTileMap : BaseControl
     private IList<CityMapSprite> _sprites = new List<CityMapSprite>();
     private Vector2 _mapSize;
     private List<CityMapSprite> _resourceSprites = [];
+
+    /// <summary>Tiles the city owner hasn't explored, drawn black (map-space, before scaling)</summary>
+    private List<Rectangle> _unexploredTiles = [];
     private float _scaleFactor;
     private Vector2 _offset;
     private readonly string _text;
@@ -151,6 +154,9 @@ public class CityTileMap : BaseControl
         // if the tile is outside the city radius do nothing
         if (!city.Location.CityRadius().Contains(tile)) return;
 
+        // unexplored tiles can't be worked
+        if (!tile.IsExplored(city.OwnerId)) return;
+
         // if there are foreign units here can't use this square
         if (tile.UnitsHere.Any(u => u.Owner != city.Owner))
         {
@@ -214,7 +220,20 @@ public class CityTileMap : BaseControl
         var target = _target.Value;
         Graphics.BeginTextureMode(target);
         Graphics.ClearBackground(new Color(0, 0, 0, 0));
-        var tileCache = _cityWindow.CurrentGameScreen.TileCache;
+        var tileCache = _cityWindow.CurrentGameScreen.CityTileCache;
+        foreach (var tile in _unexploredTiles)
+        {
+            // Diamond of the tile (both winding orders, so it shows whichever way the triangle faces)
+            var top = new Vector2(tile.X + tile.Width / 2, tile.Y);
+            var left = new Vector2(tile.X, tile.Y + tile.Height / 2);
+            var bottom = new Vector2(tile.X + tile.Width / 2, tile.Y + tile.Height);
+            var right = new Vector2(tile.X + tile.Width, tile.Y + tile.Height / 2);
+            Graphics.DrawTriangle(top, left, bottom, Color.Black);
+            Graphics.DrawTriangle(top, bottom, left, Color.Black);
+            Graphics.DrawTriangle(top, bottom, right, Color.Black);
+            Graphics.DrawTriangle(top, right, bottom, Color.Black);
+        }
+
         foreach (var sprite in _sprites)
         {
             if (sprite.Terrain != null)
@@ -276,6 +295,9 @@ public class CityTileMap : BaseControl
         var unitsSet = gameScreen.Main.ActiveInterface.UnitImages;
         var tileCache = gameScreen.TileCache;
 
+        // The terrain shown here is the owner's knowledge; start from a fresh cache so it can't be out of date
+        gameScreen.CityTileCache.Clear();
+
         Map map = city.Location.Map;
         // Composed at zoom -2 (as the original game draws the map), then scaled to fit the control
         var dim = tileCache.GetDimensions(map, -2);
@@ -290,11 +312,17 @@ public class CityTileMap : BaseControl
 
         var elements = new List<IViewElement>();
         var cityData = new List<CityMapSprite>();
-        var activeCiv = _cityWindow.CurrentGameScreen.Player.Civilization;
+        // The city owner's knowledge, whoever is looking and whatever the map view is
+        var activeCiv = city.Owner;
+        var unexploredTiles = new List<Rectangle>();
         foreach (var tile in city.Location.CityRadius())
         {
-            // We use the active civ here not the city owner as we may be viewing other players cities
-            if (tile.IsVisible(activeCiv.Id))
+            if (!tile.IsExplored(activeCiv.Id))
+            {
+                unexploredTiles.Add(new Rectangle(xcentre + (tile.X - city.Location.X) * dim.HalfWidth,
+                    ycentre + (tile.Y - city.Location.Y) * dim.HalfHeight, dim.TileWidth, dim.TileHeight));
+            }
+            else
             {
                 var locationX = xcentre + (tile.X - city.Location.X) * dim.HalfWidth;
                 var locationY = ycentre + (tile.Y - city.Location.Y) * dim.HalfHeight;
@@ -397,6 +425,7 @@ public class CityTileMap : BaseControl
         }
 
         _sprites = sprites;
+        _unexploredTiles = unexploredTiles;
         _viewElements = elements;
         _resourceSprites = resourceSprites;
 

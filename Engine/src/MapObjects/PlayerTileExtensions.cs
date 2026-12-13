@@ -31,6 +31,8 @@ public static class PlayerTileExtensions
 
     public static void Update(this PlayerTile tile,Tile real)
     {
+        tile.SetTerrainFrom(real);
+
         if (real.CityHere != null)
         {
             tile.CityHere = new CityInfo
