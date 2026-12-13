@@ -1078,6 +1078,15 @@ public class Read
             city.AutoAddDistributionWorkers(rules);
         }
 
+        // What each civ knows of a city's flag: whether units were in it (the save only has the current state)
+        foreach (var city in allCities)
+        {
+            foreach (var known in city.Location.PlayerKnowledge?.Select(k => k?.CityHere).OfType<CityInfo>() ?? [])
+            {
+                known.Occupied = city.Location.UnitsHere.Count > 0;
+            }
+        }
+
         // Set home cities of units
         foreach (var civ in objects.Civilizations)
             foreach (var unit in civ.Units)

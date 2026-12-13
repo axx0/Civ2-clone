@@ -206,10 +206,15 @@ public abstract class BaseGameView : IGameView
             var cityImage = ImageUtils.GetCityImage(activeInterface, apparentOwner, tile.CityHere, knownCity.Size);
             var cityPos = posVector with{ Y = posVector.Y + Dimensions.TileHeight - TextureCache.GetImage(cityImage.Image).Height.ZoomScale(gameScreen.Zoom) };
 
-            // The flag shows only while units are in the city
+            // The flag shows if units were in the city when the civ last saw it; it is kept up to date while the
+            // tile is seen, and stays as it was after that until the civ sees the tile again
+            if (tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId))
+            {
+                knownCity.Occupied = tile.UnitsHere.Count > 0;
+            }
+
             ImageUtils.GetCityElements(activeInterface, cityImage, knownCity.OwnerId, knownCity.Name, knownCity.Size,
-                tile, cityPos, elements,
-                showFlag: tile.UnitsHere.Count > 0 && (tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)));
+                tile, cityPos, elements, showFlag: knownCity.Occupied);
         }
         else if ((tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)) && tile.UnitsHere.Count > 0)
         {
