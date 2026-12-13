@@ -164,6 +164,8 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
                 new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(398, 134, 64, 64))
             ]
         );
+        PicSources.Add("cityCapturedAncient", [new BinaryStorage("Tiles.dll", 0xB655C, 0x7DBE)]);
+        PicSources.Add("cityCapturedModern", [new BinaryStorage("Tiles.dll", 0xBE31C, 0x446F)]);
         PicSources.Add("cityBuiltAncient", [new BinaryStorage("Tiles.dll", 0xDEDA4, 0x46FF)]);
         PicSources.Add("cityBuiltModern", [new BinaryStorage("Tiles.dll", 0xE34A4, 0x4A42)]);
         PicSources.Add("taxRateBack", [new BinaryStorage("Tiles.dll", 0xAB2E8, 0xB271, new Rectangle(0, 0, 600, 384))]);

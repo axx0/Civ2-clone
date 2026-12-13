@@ -108,9 +108,7 @@ public class MasterCheatDialog : BaseDialog
             var cityTile = city.Location;
 
             // Change city's owner
-            city.Owner.Cities.Remove(city);
             city.Owner = newOwner;
-            newOwner.Cities.Add(city);
 
             // Current & new owner should have knowledge of this event
             cityTile.PlayerKnowledge[currentCityOwnerId].CityHere.OwnerId = newOwnerId;

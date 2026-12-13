@@ -42,8 +42,6 @@ namespace Civ2engine.Production
                 Veteran = veteran,
                 Order = (int)OrderType.NoOrders
             };
-            unit.Owner.Units.Add(unit);
-
             if (unitDefinition.AIrole == AiRoleType.Settle)
             {
                 city.Size -= 1;

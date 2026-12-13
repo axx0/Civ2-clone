@@ -21,7 +21,7 @@ public static class GameExtensions
 
     public static void SetImprovementsForCities(this IGame game,Civilization civilization, params City[] cities)
     {
-        var citiesToSet = cities.Length == 0 ? civilization.Cities : (IList<City>)cities;
+        var citiesToSet = cities.Length == 0 ? (IList<City>)civilization.Cities.ToList() : cities;
         var improvements = game.TerrainImprovements.Values
             .Where(t => t.AllCitys)
             .Select(improvement =>

@@ -178,7 +178,6 @@ public class GameSerializer
             }
         }
         
-        civilization.Units.Add(unit);
         return unit;
     }
 
@@ -221,8 +220,6 @@ public class GameSerializer
             Location = tile
         };
         
-        owner.Cities.Add(city);
-
         if (tile.PlayerKnowledge != null)
         {
             foreach (var playerTile in tile.PlayerKnowledge)

@@ -21,7 +21,28 @@ namespace Model.Core.Cities
         public int Objective { get; set; }
         public bool AutobuildDomesticAdvisor { get; set; }
         public bool AutobuildMilitaryAdvisor { get; set; }
-        public Civilization Owner { get; set; }
+        private Civilization _owner;
+
+        /// <summary>
+        /// Setting the owner moves the city between the civilizations' city lists.
+        /// </summary>
+        public Civilization Owner
+        {
+            get => _owner;
+            set
+            {
+                if (ReferenceEquals(_owner, value)) return;
+                _owner?.DetachCity(this);
+                _owner = value;
+                _owner?.AttachCity(this);
+            }
+        }
+
+        /// <summary>
+        /// Removes a destroyed city from its owner's city list; the owner reference is kept.
+        /// </summary>
+        public void RemoveFromOwnerList() => _owner?.DetachCity(this);
+
         public int OwnerId => Owner.Id;
         public int Size { get; set; }
         public Civilization WhoBuiltIt { get; set; }

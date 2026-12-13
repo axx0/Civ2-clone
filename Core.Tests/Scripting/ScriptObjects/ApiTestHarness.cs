@@ -66,7 +66,6 @@ public static class ApiTestHarness
             Veteran = veteran
         };
 
-        civ.Units.Add(unit);
         // tile.UnitsHere.Add(unit); // Already added in CreateUnit? Check if necessary
         return unit;
     }
@@ -86,7 +85,6 @@ public static class ApiTestHarness
         };
 
         tile.CityHere = city;
-        civ.Cities.Add(city);
         game.AllCities.Add(city);
 
         return city;

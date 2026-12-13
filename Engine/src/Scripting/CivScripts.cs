@@ -153,7 +153,6 @@ namespace Civ2engine.Scripting
                 CurrentLocation = tile,
                 TypeDefinition = definition
             };
-            civ.Units.Add(unit);
             unit.CurrentLocation.SetExplored(civ.Id);
             foreach (var neighbour in unit.CurrentLocation.Neighbours())
             {

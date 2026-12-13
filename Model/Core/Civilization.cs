@@ -34,11 +34,25 @@ namespace Model.Core
 
         public string[] Titles { get; set; }
 
-        public List<Unit> Units { get; } = new();
+        private readonly List<Unit> _units = new();
+        private readonly List<City> _cities = new();
+
+        /// <summary>
+        /// Units owned by this civilization. Maintained automatically by <see cref="Unit.Owner"/>.
+        /// </summary>
+        public IReadOnlyList<Unit> Units => _units;
         
         public int[] CasualtiesPerUnitType { get; set; }
 
-        public List<City> Cities { get; } = new();
+        /// <summary>
+        /// Cities owned by this civilization. Maintained automatically by <see cref="City.Owner"/>.
+        /// </summary>
+        public IReadOnlyList<City> Cities => _cities;
+
+        internal void AttachUnit(Unit unit) => _units.Add(unit);
+        internal void DetachUnit(Unit unit) => _units.Remove(unit);
+        internal void AttachCity(City city) => _cities.Add(city);
+        internal void DetachCity(City city) => _cities.Remove(city);
 
         public PlayerType PlayerType { get; set; }
 

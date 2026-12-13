@@ -125,11 +125,11 @@ public class MockPlayer : IPlayer
     {
     }
 
-    public void CityLost(City city)
+    public void CityLost(City city, int goldPlundered)
     {
     }
 
-    public void CityCaptured(City city)
+    public void CityCaptured(City city, int goldPlundered)
     {
     }
 }

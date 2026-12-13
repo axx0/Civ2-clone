@@ -677,15 +677,21 @@ namespace Civ2engine.UnitActions
                 if(tileTo.CityHere != null && tileTo.CityHere.Owner.Id != unit.Owner.Id)
                 {
                     var loser = tileTo.CityHere.Owner;
+                    // Plunder = treasury * size of captured city / (sum of the loser's city sizes + 1),
+                    // calculated before the city shrinks
+                    var citySize = tileTo.CityHere.Size;
+                    var totalCitySizes = loser.Cities.Sum(c => c.Size);
+                    var plunder = (int)Math.Round((double)Math.Max(loser.Money, 0) * citySize / (totalCitySizes + 1));
                     tileTo.CityHere.ShrinkCity(game);
                     if (tileTo.CityHere != null)
                     {
                         tileTo.CityHere.EliminateCityUnits(game);
-                        tileTo.CityHere.Owner.Cities.Remove(tileTo.CityHere);
                         tileTo.CityHere.Owner = unit.Owner;
-                        unit.Owner.Cities.Add(tileTo.CityHere);
+
+                        loser.Money -= plunder;
+                        unit.Owner.Money += plunder;
                         
-                        game.Players[loser.Id].CityLost(tileTo.CityHere);
+                        game.Players[loser.Id].CityLost(tileTo.CityHere, plunder);
 
                         if (!game.ScenarioData.ForbidTechFromConquests)
                         {
@@ -695,7 +701,7 @@ namespace Civ2engine.UnitActions
                                 game.Players[unit.Owner.Id].SelectTechFromConquest(techs);
                             }
                         }
-                        game.Players[unit.Owner.Id].CityCaptured(tileTo.CityHere);
+                        game.Players[unit.Owner.Id].CityCaptured(tileTo.CityHere, plunder);
                         
                     }
                     mapUpdates.Add(tileTo);

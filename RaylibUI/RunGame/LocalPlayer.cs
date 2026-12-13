@@ -2,6 +2,7 @@ using Civ2engine;
 using Civ2engine.Advances;
 using Civ2engine.Enums;
 using Civ2engine.Events;
+using Civ2engine.IO;
 using Civ2engine.MapObjects;
 using Model.Controls;
 using Model.Core;
@@ -284,13 +285,30 @@ public class LocalPlayer : IPlayer
         //TODO: Show popup
     }
 
-    public void CityLost(City city)
+    public void CityLost(City city, int goldPlundered)
     {
-        //TODO: Show info ? is game over?
+        //TODO: is game over?
+        ShowCityCapturedPopup(city, goldPlundered);
     }
 
-    public void CityCaptured(City city)
+    public void CityCaptured(City city, int goldPlundered)
     {
-       //TODO: Show popup?? what does the game do here? 
+        ShowCityCapturedPopup(city, goldPlundered);
+    }
+
+    private void ShowCityCapturedPopup(City city, int goldPlundered)
+    {
+        // TODO: research when the original game switches between the ancient and modern picture.
+        // For now it follows the same rule as the city built dialog: modern from epoch 2 of the local player.
+        var pictureKey = Civilization.Epoch < 2 ? "cityCapturedAncient" : "cityCapturedModern";
+        var picSources = _gameScreen.MainWindow.ActiveInterface.PicSources;
+
+        _gameScreen.Sounds.Play(SoundEvents.CityCaptured);
+
+        // %STRING0 city, %STRING1 captor, %STRING3 "capture"
+        _gameScreen.ShowPopup("CITYCAPTURE",
+            replaceStrings: [city.Name, city.Owner.TribeName, "", Labels.For(LabelIndex.capture)],
+            replaceNumbers: [goldPlundered],
+            dialogImage: picSources.ContainsKey(pictureKey) ? [new DialogPicture(pictureKey)] : null);
     }
 }

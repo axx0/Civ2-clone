@@ -93,7 +93,6 @@ public class GameSerializerTests
             Y = unitTile.Y, 
             CurrentLocation = unitTile 
         };
-        civ.Units.Add(unit);
 
         var cityTile = map.Tile[3, 3];
         var city = new City { 
@@ -106,7 +105,6 @@ public class GameSerializerTests
             Name = "Rome", 
             Size = 1 
         };
-        civ.Cities.Add(city);
         game.Setup(g => g.AllCities).Returns(new List<City> { city });
         
         var gameDate = new Mock<IGameDate>();

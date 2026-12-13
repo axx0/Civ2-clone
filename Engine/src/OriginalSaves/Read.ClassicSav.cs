@@ -807,8 +807,6 @@ public class Read
                     break;
             }
 
-            objects.Civilizations[civId].Units.Add(unit);
-
             if (i == selectedUnitIndex)
             {
                 objects.ActiveUnit = unit;
@@ -1020,8 +1018,6 @@ public class Read
                 UnhappyCitizens = unhappyCitizens,
                 Location = tile
             };
-
-            owner.Cities.Add(city);
 
             for (int j = 1; j < 8; j++)
             {

@@ -146,7 +146,6 @@ public class AiScriptHarnessTests
         };
 
         tile.CityHere = city;
-        civ.Cities.Add(city);
         game.AllCities.Add(city);
 
         return city;
@@ -166,7 +165,6 @@ public class AiScriptHarnessTests
             Veteran = veteran
         };
 
-        civ.Units.Add(unit);
         return unit;
     }
 

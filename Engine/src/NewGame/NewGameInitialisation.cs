@@ -38,10 +38,6 @@ namespace Civ2engine.NewGame
                     CurrentLocation = c.StartLocation,
                     TypeDefinition = settlerType
                 }).ToList();
-            units.ForEach(u =>
-            {
-                u.Owner.Units.Add(u);
-            });
 
             maps[0].WhichCivsMapShown = config.PlayerCiv.Id;
 

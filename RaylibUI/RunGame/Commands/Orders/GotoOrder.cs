@@ -17,7 +17,7 @@ namespace RaylibUI.RunGame.Commands.Orders;
 [UsedImplicitly]
 public class GotoOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcut(Key.G), CommandIds.GotoOrder)
 {
-    private List<City> _cities = gameScreen.Player.Civilization.Cities;
+    private IReadOnlyList<City> _cities = gameScreen.Player.Civilization.Cities;
     private bool _allCities;
 
     public override bool Update()

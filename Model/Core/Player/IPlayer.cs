@@ -90,7 +90,8 @@ namespace Model.Core.Player
         ///  Called before SelectTechFromConquest and CityCaptured
         /// </summary>
         /// <param name="city">The city that is lost.</param>
-        void CityLost(City city);
+        /// <param name="goldPlundered">Gold taken from this player's treasury by the captor.</param>
+        void CityLost(City city, int goldPlundered);
 
         /// <summary>
         /// Notifies the player that they have captured a city.
@@ -98,7 +99,8 @@ namespace Model.Core.Player
         ///   Called after CityLost and SelectTechFromConquest
         /// </summary>
         /// <param name="city">The city that has been captured.</param>
-        void CityCaptured(City city);
+        /// <param name="goldPlundered">Gold taken from the previous owner's treasury.</param>
+        void CityCaptured(City city, int goldPlundered);
     }
 
     public interface IInterfaceCommands

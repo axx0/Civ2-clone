@@ -70,6 +70,7 @@ public static class SoundEvents
     public const string Move = "Move";
     public const string IllegalMove = "IllegalMove";
     public const string CityBuilt = "CityBuilt";
+    public const string CityCaptured = "CityCaptured";
     public const string CityWindowClosed = "CityWindowClosed";
     public const string CityButton = "CityButton";
     public const string SellImprovement = "SellImprovement";

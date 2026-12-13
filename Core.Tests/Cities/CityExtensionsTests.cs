@@ -110,8 +110,6 @@ public class CityExtensionsTests
         
         var unit1 = new Unit { Owner = civ, HomeCity = city, TypeDefinition = new UnitDefinition { Flags = new bool[20] } };
         var unit2 = new Unit { Owner = civ, HomeCity = city, TypeDefinition = new UnitDefinition { Flags = new bool[20] } };
-        city.SupportedUnits.AddRange(new[] { unit1, unit2 });
-        civ.Units.AddRange(new[] { unit1, unit2 });
         
         city.SetUnitSupport(govt);
         
@@ -160,7 +158,6 @@ public class CityExtensionsTests
         
         var city = new City { Owner = civ, Location = tile, Size = 1 };
         city.WorkedTiles.Add(tile);
-        civ.Cities.Add(city);
         
         city.CalculateOutput(0, game.Object);
         
@@ -213,7 +210,6 @@ public class CityExtensionsTests
         var (game, rules, civ, map) = SetupGame();
         var cityTile = map.Tile[1, 1];
         var city = new City { Owner = civ, Location = cityTile, Size = 1 };
-        civ.Cities.Add(city);
         
         // Use a fixed distance for government
         rules.Governments[0].Distance = 10;
@@ -267,7 +263,6 @@ public class CityExtensionsTests
         cityTile.CityHere = city;
         city.WorkedTiles.Add(cityTile);
         cityTile.WorkedBy = city;
-        civ.Cities.Add(city);
 
         // High food neighbor to ensure AutoAdd works
         var neighbor = map.Tile[0, 1];

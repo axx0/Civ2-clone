@@ -25,6 +25,7 @@ local events = {
   Move = "MOVPIECE",
   IllegalMove = "NEG1",           -- unit with 0 attack attacking, zone of control, can't attack air units
   CityBuilt = "BLDCITY",          -- a new city is founded (name dialog closed with OK)
+  CityCaptured = "BARRACKS",      -- a city is captured or lost (when the capture dialog opens)
   CityWindowClosed = "MOVPIECE",  -- the city window is closed (X or Escape)
   CityButton = "MOVPIECE",        -- a button in the city window: Info, Map, Happy and Exit
   SellImprovement = "SELL",       -- an improvement is sold in the city window

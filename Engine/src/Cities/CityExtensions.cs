@@ -227,7 +227,7 @@ namespace Civ2engine
             {
                 //Destroy city
                 city.Location.CityHere = null;
-                city.Owner.Cities.Remove(city);
+                city.RemoveFromOwnerList();
                 city.WorkedTiles.ForEach(t => t.WorkedBy = null);
                 city.EliminateCityUnits(game);
             }

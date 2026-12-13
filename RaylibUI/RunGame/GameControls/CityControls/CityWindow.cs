@@ -303,7 +303,7 @@ public class CityWindow : BaseDialog
 
     private void SwitchCity(int direction)
     {
-        var cities = City.Owner.Cities;
+        var cities = City.Owner.Cities.ToList();
         var index = cities.IndexOf(City);
         if (cities.Count < 2 || index < 0) return;
 

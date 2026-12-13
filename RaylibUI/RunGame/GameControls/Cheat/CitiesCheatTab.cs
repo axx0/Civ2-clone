@@ -92,7 +92,7 @@ public class CitiesCheatTab : BaseControl
     {
         _citiesList = args.Index == 0 ?
             _gameScreen.Game.AllCities.ToList() :
-            _gameScreen.Game.AllCivilizations[args.Index - 1].Cities;
+            _gameScreen.Game.AllCivilizations[args.Index - 1].Cities.ToList();
         _cityBox.Groups = _citiesList.Select(c => c.Name).Select(t => new ListboxGroup(t)).ToList();
 
         if (_citiesList.Count == 0)

@@ -63,7 +63,6 @@ public class CreateUnit(GameScreen gameScreen)
             CurrentLocation = _selectedTile,
             TypeDefinition = unitDef
         };
-        selectedCivilization.Units.Add(newUnit);
         GameScreen.CloseDialog(_selectUnitDialog);
         GameScreen.TileCache.Clear();
         GameScreen.MapControl.ForceRedraw = true;

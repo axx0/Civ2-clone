@@ -95,7 +95,23 @@ namespace Model.Core.Units
         public bool MadeFirstMove { get; set; }
         public bool Veteran { get; set; }
         public bool WaitOrder { get; set; }
-        public Civilization Owner { get; set; }
+        private Civilization _owner;
+
+        /// <summary>
+        /// Setting the owner moves the unit between the civilizations' unit lists.
+        /// </summary>
+        public Civilization Owner
+        {
+            get => _owner;
+            set
+            {
+                if (ReferenceEquals(_owner, value)) return;
+                _owner?.DetachUnit(this);
+                _owner = value;
+                _owner?.AttachUnit(this);
+            }
+        }
+
         public int CaravanCommodity { get; set; }
         public City? HomeCity { get; set; }
         public int GoToX { get; set; }

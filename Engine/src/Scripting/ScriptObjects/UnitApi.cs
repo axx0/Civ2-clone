@@ -136,9 +136,7 @@ public class UnitApi
         {
             if (value == null || value.Civ == _unit.Owner) return;
             
-            _unit.Owner.Units.Remove(_unit);
             _unit.Owner = value.Civ;
-            value.Civ.Units.Add(_unit);
         }
     }
 
