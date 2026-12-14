@@ -156,14 +156,9 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("cityWindow,next", [ new BitmapStorage("ICONS", new Rectangle(227, 389, 18, 24))]);
         PicSources.Add("cityWindow,prev", [ new BitmapStorage("ICONS", new Rectangle(246, 389, 18, 24))]);
         PicSources.Add("backgroundImage", [new BinaryStorage("Tiles.dll", 0xF7454, 0x1389D)]);
-        PicSources.Add("backgroundImageSmall1", [
-                new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(332, 134, 64, 64))
-            ]
-        );
-        PicSources.Add("backgroundImageSmall2", [
-                new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(398, 134, 64, 64))
-            ]
-        );
+        PicSources.Add("backgroundImageSmall1", [new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(332, 134, 64, 64))]);
+        PicSources.Add("backgroundImageSmall2", [new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(398, 134, 64, 64))]);
+        PicSources.Add("statueEagle", [new BinaryStorage("Tiles.dll", 0xED354, 0xA0FD, new Rectangle(2, 398, 64, 64))]);
         PicSources.Add("cityCapturedAncient", [new BinaryStorage("Tiles.dll", 0xB655C, 0x7DBE)]);
         PicSources.Add("cityCapturedModern", [new BinaryStorage("Tiles.dll", 0xBE31C, 0x446F)]);
         PicSources.Add("cityBuiltAncient", [new BinaryStorage("Tiles.dll", 0xDEDA4, 0x46FF)]);

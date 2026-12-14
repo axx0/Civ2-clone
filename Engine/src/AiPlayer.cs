@@ -280,6 +280,10 @@ namespace Civ2engine
             game.GiveAdvance(result, Civilization);
         }
 
+        public void CivDestroyed(Civilization destroyed, Civilization destroyer)
+        {
+        }
+
         public void CityLost(City city, int goldPlundered)
         {
             Ai.Call(AiEvent.CityLost, new LuaTable {{ "city", new CityApi(city, game)}});

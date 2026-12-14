@@ -444,7 +444,17 @@ namespace Civ2engine.UnitActions
                     if (tile.CityHere != null &&
                         !tile.CityHere.Improvements.Any(i => i.Effects.ContainsKey(Effects.Walled)))
                     {
-                        tile.CityHere.ShrinkCity(game);
+                        if (tile.CityHere.Size == 1)
+                        {
+                            // A size 1 city is destroyed, and every unit on the tile dies with it
+                            var loser = tile.CityHere.Owner;
+                            tile.CityHere.DestroyCity(game);
+                            loser.CheckCivDestroyed(attacker.Owner, game);
+                        }
+                        else
+                        {
+                            tile.CityHere.ShrinkCity(game);
+                        }
                         game.UpdateTiles([tile]);
                     }
                     //_casualties.Add(defender);
@@ -479,13 +489,28 @@ namespace Civ2engine.UnitActions
             var map = unit.CurrentLocation.Map;
             var tileFrom =  map.TileC2(unit.X, unit.Y);
             var tileTo = map.TileC2(destX, destY);
-            if (!unit.IgnoreZonesOfControl && !IsFriendlyTile(tileTo, unit.Owner) && IsNextToEnemy(tileFrom, unit.Owner, unit.Domain) && IsNextToEnemy(tileTo, unit.Owner, unit.Domain))
+            if (!unit.IgnoreZonesOfControl && !IsFriendlyTile(tileTo, unit.Owner) && !IsEmptyEnemyCity(tileTo, unit.Owner) &&
+                IsNextToEnemy(tileFrom, unit.Owner, unit.Domain) && IsNextToEnemy(tileTo, unit.Owner, unit.Domain))
             {
                 game.Players[unit.Owner.Id].MoveBlocked(unit, BlockedReason.Zoc);
                 return;
             }
 
             ExecuteUnitMove(game, unit, tileTo, tileFrom);
+        }
+
+        /// <summary>
+        /// Explores the unit's tile and every tile inside its sight radius, and refreshes what its owner knows about them.
+        /// </summary>
+        public static void ExploreSightArea(Unit unit, IGame game)
+        {
+            var tiles = new List<Tile> { unit.CurrentLocation };
+            tiles.AddRange(unit.CurrentLocation.Neighbours(unit.TwoSpaceVisibility));
+            foreach (var tile in tiles)
+            {
+                tile.SetExplored(unit.Owner.Id);
+            }
+            game.UpdateTiles(tiles);
         }
 
         internal static void ExecuteUnitMove(IGame game, Unit unit, Tile tileTo, Tile tileFrom)
@@ -682,11 +707,32 @@ namespace Civ2engine.UnitActions
                     var citySize = tileTo.CityHere.Size;
                     var totalCitySizes = loser.Cities.Sum(c => c.Size);
                     var plunder = (int)Math.Round((double)Math.Max(loser.Money, 0) * citySize / (totalCitySizes + 1));
-                    tileTo.CityHere.ShrinkCity(game);
+                    if (citySize == 1)
+                    {
+                        // A size 1 city is destroyed when entered. The captor still gets the capture popup and the plunder.
+                        var destroyed = tileTo.CityHere;
+                        loser.Money -= plunder;
+                        unit.Owner.Money += plunder;
+                        game.Players[loser.Id].CityLost(destroyed, plunder);
+                        game.Players[unit.Owner.Id].CityCaptured(destroyed, plunder);
+                        destroyed.DestroyCity(game, unit);
+                    }
+                    else
+                    {
+                        tileTo.CityHere.ShrinkCity(game);
+                    }
                     if (tileTo.CityHere != null)
                     {
                         tileTo.CityHere.EliminateCityUnits(game);
                         tileTo.CityHere.Owner = unit.Owner;
+                        // The production progress doesn't carry over to the conqueror
+                        tileTo.CityHere.ShieldsProgress = 0;
+                        // Workers on tiles the conqueror hasn't explored are removed
+                        foreach (var workedTile in tileTo.CityHere.WorkedTiles
+                                     .Where(t => t != tileTo && !t.IsExplored(unit.Owner.Id)).ToList())
+                        {
+                            workedTile.WorkedBy = null;
+                        }
 
                         loser.Money -= plunder;
                         unit.Owner.Money += plunder;
@@ -704,6 +750,7 @@ namespace Civ2engine.UnitActions
                         game.Players[unit.Owner.Id].CityCaptured(tileTo.CityHere, plunder);
                         
                     }
+                    loser.CheckCivDestroyed(unit.Owner, game);
                     mapUpdates.Add(tileTo);
                 }else if (tileTo.HasGoodyHut)
                 {
@@ -762,6 +809,14 @@ namespace Civ2engine.UnitActions
                    (tileTo.CityHere != null && tileTo.CityHere.Owner == unitOwner);
         }
 
+        /// <summary>
+        /// An enemy city with no units in it. Units can always move into it, ignoring zones of control.
+        /// </summary>
+        internal static bool IsEmptyEnemyCity(Tile tile, Civilization civ)
+        {
+            return tile.CityHere != null && tile.CityHere.Owner != civ && tile.UnitsHere.Count == 0;
+        }
+
         internal static bool IsNextToEnemy(Tile tile, Civilization civ, UnitGas domain)
         {
             return tile.Neighbours().Any(t =>
@@ -798,7 +853,7 @@ namespace Civ2engine.UnitActions
                 return neighbours;
             }
             return neighbours
-                .Where(n => n.UnitsHere.Count > 0 || !IsNextToEnemy(n, unit.Owner, unit.Domain));
+                .Where(n => n.UnitsHere.Count > 0 || IsEmptyEnemyCity(n, unit.Owner) || !IsNextToEnemy(n, unit.Owner, unit.Domain));
         }
 
         public static IList<int> GetIslandsFor(Unit unit)

@@ -143,7 +143,8 @@ public class Path
         }
 
         return startTile.Neighbours().Where(n =>
-            MovementFunctions.IsFriendlyTile(n, owner) || !MovementFunctions.IsNextToEnemy(n, owner, domain));
+            MovementFunctions.IsFriendlyTile(n, owner) || MovementFunctions.IsEmptyEnemyCity(n, owner) ||
+            !MovementFunctions.IsNextToEnemy(n, owner, domain));
     }
 
     private static Func<Tile, Tile, int> BuildGroundMovementFunction(CosmicRules cosmic, bool alpine, int moveFactor)

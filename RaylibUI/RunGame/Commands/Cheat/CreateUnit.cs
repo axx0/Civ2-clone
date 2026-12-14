@@ -63,6 +63,7 @@ public class CreateUnit(GameScreen gameScreen)
             CurrentLocation = _selectedTile,
             TypeDefinition = unitDef
         };
+        Civ2engine.UnitActions.MovementFunctions.ExploreSightArea(newUnit, GameScreen.Game);
         GameScreen.CloseDialog(_selectUnitDialog);
         GameScreen.TileCache.Clear();
         GameScreen.MapControl.ForceRedraw = true;

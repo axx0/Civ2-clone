@@ -26,6 +26,29 @@ public static class TextureCache
         return Textures[name];
     }
 
+    /// <summary>
+    /// An image with its pink (255, 0, 255) replaced by the light colour of a civ
+    /// </summary>
+    public static Texture2D GetRecoloured(IImageSource source, IUserInterface active, int civ)
+    {
+        var key = $"{source.GetKey()}-recoloured-{civ}";
+        if (!Textures.ContainsKey(key))
+        {
+            var copy = Images.ExtractBitmap(source, active).Copy();
+            var civColour = active.PlayerColours[civ].LightColour;
+            civColour.A = 255;
+            // The loader makes the pink transparent (alpha 0) but keeps its colour, so match both
+            copy.ReplaceColor(new Color(255, 0, 255, 0), civColour);
+            copy.ReplaceColor(new Color(255, 0, 255, 255), civColour);
+            Textures[key] = Texture2D.LoadFromImage(copy);
+            Textures[key].ApplyMapScaling();
+            MapScaled.Add(key);
+            copy.Unload();
+        }
+
+        return Textures[key];
+    }
+
     public static Texture2D GetImage(IImageSource source)
     {
         return GetImage(source, null, -1);

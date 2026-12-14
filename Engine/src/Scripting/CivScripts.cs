@@ -153,11 +153,7 @@ namespace Civ2engine.Scripting
                 CurrentLocation = tile,
                 TypeDefinition = definition
             };
-            unit.CurrentLocation.SetExplored(civ.Id);
-            foreach (var neighbour in unit.CurrentLocation.Neighbours())
-            {
-                neighbour.SetExplored(civ.Id);
-            }
+            MovementFunctions.ExploreSightArea(unit, _game);
             return new UnitApi(unit, _game);
         }
     }

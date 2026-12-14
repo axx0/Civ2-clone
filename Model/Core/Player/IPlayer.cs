@@ -101,6 +101,11 @@ namespace Model.Core.Player
         /// <param name="city">The city that has been captured.</param>
         /// <param name="goldPlundered">Gold taken from the previous owner's treasury.</param>
         void CityCaptured(City city, int goldPlundered);
+
+        /// <summary>
+        /// Notifies the player that a civilization has been destroyed (it lost its last city).
+        /// </summary>
+        void CivDestroyed(Civilization destroyed, Civilization destroyer);
     }
 
     public interface IInterfaceCommands

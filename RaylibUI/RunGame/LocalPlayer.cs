@@ -234,11 +234,12 @@ public class LocalPlayer : IPlayer
 
     public void UnitMoved(Unit unit, Tile tileTo, Tile tileFrom)
     {
-        // Other players' units are only shown moving where we can see them right now (the game also reports
-        // moves onto tiles we've only explored); unseen moves get no animation at all
+        // Other players' moves are animated only when the "Show enemy moves" option is on, and only where we can
+        // see them right now (the game also reports moves onto tiles we've only explored); other moves get no animation
         if (unit.Owner != Civilization &&
-            !tileFrom.Map.IsCurrentlyVisible(tileFrom, Civilization.Id) &&
-            !tileTo.Map.IsCurrentlyVisible(tileTo, Civilization.Id))
+            (!_gameScreen.Game.Options.ShowEnemyMoves ||
+             !tileFrom.Map.IsCurrentlyVisible(tileFrom, Civilization.Id) &&
+             !tileTo.Map.IsCurrentlyVisible(tileTo, Civilization.Id)))
         {
             return;
         }
@@ -285,6 +286,42 @@ public class LocalPlayer : IPlayer
         //TODO: Show popup
     }
 
+    public void CivDestroyed(Civilization destroyed, Civilization destroyer)
+    {
+        void ShowDestroyed() =>
+            _gameScreen.ShowPopup("DESTROYED",
+                replaceStrings: [destroyed.Adjective, destroyer.TribeName],
+                dialogImage: _gameScreen.MainWindow.ActiveInterface.PicSources.ContainsKey("statueEagle")
+                    ? [new DialogPicture("statueEagle") { RecolourCivId = destroyed.Id }]
+                    : null);
+
+        // Shown after the city capture dialog (and the captured city's window) have been closed
+        if (_captureSequences > 0)
+        {
+            _afterCaptureSequence.Add(ShowDestroyed);
+        }
+        else
+        {
+            ShowDestroyed();
+        }
+    }
+
+    /// <summary>
+    /// Number of city capture dialogs (and city windows opened after them) still to be closed
+    /// </summary>
+    private int _captureSequences;
+    private readonly List<Action> _afterCaptureSequence = [];
+
+    private void EndCaptureSequence()
+    {
+        if (--_captureSequences > 0) return;
+
+        _captureSequences = 0;
+        var pending = _afterCaptureSequence.ToList();
+        _afterCaptureSequence.Clear();
+        pending.ForEach(show => show());
+    }
+
     public void CityLost(City city, int goldPlundered)
     {
         //TODO: is game over?
@@ -293,10 +330,10 @@ public class LocalPlayer : IPlayer
 
     public void CityCaptured(City city, int goldPlundered)
     {
-        ShowCityCapturedPopup(city, goldPlundered);
+        ShowCityCapturedPopup(city, goldPlundered, openCityWindow: true);
     }
 
-    private void ShowCityCapturedPopup(City city, int goldPlundered)
+    private void ShowCityCapturedPopup(City city, int goldPlundered, bool openCityWindow = false)
     {
         // TODO: research when the original game switches between the ancient and modern picture.
         // For now it follows the same rule as the city built dialog: modern from epoch 2 of the local player.
@@ -305,10 +342,25 @@ public class LocalPlayer : IPlayer
 
         _gameScreen.Sounds.Play(SoundEvents.CityCaptured);
 
-        // %STRING0 city, %STRING1 captor, %STRING3 "capture"
+        // Only a dialog that exists can end the sequence
+        var hasDialog = _gameScreen.MainWindow.ActiveInterface.GetDialog("CITYCAPTURE") != null;
+        if (hasDialog) _captureSequences++;
+
         _gameScreen.ShowPopup("CITYCAPTURE",
             replaceStrings: [city.Name, city.Owner.TribeName, "", Labels.For(LabelIndex.capture)],
             replaceNumbers: [goldPlundered],
+            handleButtonClick: (_, _, _, _) =>
+            {
+                // A destroyed city is no longer on the map
+                if (openCityWindow && city.Location.CityHere == city)
+                {
+                    _gameScreen.ShowCityWindow(city, EndCaptureSequence);
+                }
+                else if (hasDialog)
+                {
+                    EndCaptureSequence();
+                }
+            },
             dialogImage: picSources.ContainsKey(pictureKey) ? [new DialogPicture(pictureKey)] : null);
     }
 }

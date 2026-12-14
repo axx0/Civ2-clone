@@ -35,7 +35,11 @@ public sealed class DialogImageLayout
             switch (image)
             {
                 case DialogPicture picture:
-                    pieces.Add(new TextureElement(TextureCache.GetImage(active.PicSources[picture.Key][picture.Index]), Vector2.Zero, null!));
+                    var pictureSource = active.PicSources[picture.Key][picture.Index];
+                    var pictureTexture = picture.RecolourCivId is { } recolourCiv
+                        ? TextureCache.GetRecoloured(pictureSource, active, recolourCiv)
+                        : TextureCache.GetImage(pictureSource);
+                    pieces.Add(new TextureElement(pictureTexture, Vector2.Zero, null!));
                     break;
                 case DialogSourceImage source:
                     pieces.Add(new TextureElement(TextureCache.GetImage(source.Source), Vector2.Zero, null!));

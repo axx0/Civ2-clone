@@ -299,15 +299,23 @@ public class GameScreen : BaseScreen
             dialogImage: dialogImage);
     }
 
-    public void ShowCityWindow(City city)
+    private readonly Dictionary<IControlLayout, Action> _dialogClosedActions = new();
+
+    /// <param name="onClosed">Called once the city window has been closed (or at once when it doesn't open)</param>
+    public void ShowCityWindow(City city, Action? onClosed = null)
     {
         // Only cities of the civ whose view is shown can be opened, unless the entire map is revealed
         if (!city.Location.Map.MapRevealed && city.OwnerId != VisibleCivId)
         {
+            onClosed?.Invoke();
             return;
         }
 
         var cityDialog = new CityWindow(this, city);
+        if (onClosed != null)
+        {
+            _dialogClosedActions[cityDialog] = onClosed;
+        }
         ShowDialog(cityDialog);
     }
 
@@ -605,6 +613,10 @@ public class GameScreen : BaseScreen
     {
         _waitingDialogs.RemoveAll(w => w.Dialog == dialog);
         base.CloseDialog(dialog);
+        if (dialog != null && _dialogClosedActions.Remove(dialog, out var onClosed))
+        {
+            onClosed();
+        }
     }
 
     public override void Draw(bool pulse)

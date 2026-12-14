@@ -125,6 +125,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void CivDestroyed(Civilization destroyed, Civilization destroyer)
+    {
+    }
+
     public void CityLost(City city, int goldPlundered)
     {
     }

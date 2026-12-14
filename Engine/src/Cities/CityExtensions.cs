@@ -228,7 +228,7 @@ namespace Civ2engine
                 //Destroy city
                 city.Location.CityHere = null;
                 city.RemoveFromOwnerList();
-                city.WorkedTiles.ForEach(t => t.WorkedBy = null);
+                city.WorkedTiles.ToList().ForEach(t => t.WorkedBy = null);
                 city.EliminateCityUnits(game);
             }
             else
@@ -238,12 +238,68 @@ namespace Civ2engine
             }
         }
 
+        /// <summary>
+        /// Removes a city from the map. The units it supports and every unit on its tile die with it,
+        /// except the survivor (a unit that has just moved into the city).
+        /// </summary>
+        public static void DestroyCity(this City city, IGame game, Unit? survivor = null)
+        {
+            var tile = city.Location;
+            tile.CityHere = null;
+            tile.Improvements.Clear();
+            tile.EffectsList.Clear();
+            city.RemoveFromOwnerList();
+            city.WorkedTiles.ToList().ForEach(t => t.WorkedBy = null);
+            city.EliminateCityUnits(game);
+
+            var remaining = tile.UnitsHere.Where(u => !u.Dead && u != survivor).ToList();
+            tile.UnitsHere.RemoveAll(u => u != survivor);
+            remaining.ForEach(u => u.Dead = true);
+            foreach (var group in remaining.GroupBy(u => u.Owner.Id))
+            {
+                game.Players[group.Key].UnitsLost(group.ToList());
+            }
+        }
+
+        /// <summary>
+        /// Destroys a civilization that has lost its last city. All of its units die immediately.
+        /// </summary>
+        public static void CheckCivDestroyed(this Civilization civ, Civilization destroyer, IGame game)
+        {
+            if (!civ.Alive || civ.Cities.Count > 0) return;
+
+            civ.Alive = false;
+            var tiles = new List<Tile>();
+            foreach (var unit in civ.Units.Where(u => !u.Dead).ToList())
+            {
+                unit.Dead = true;
+                if (unit.CurrentLocation != null)
+                {
+                    tiles.Add(unit.CurrentLocation);
+                    unit.CurrentLocation.UnitsHere.Remove(unit);
+                }
+                unit.InShip?.CarriedUnits.Remove(unit);
+            }
+            if (tiles.Count > 0) game.UpdateTiles(tiles.Distinct().ToList());
+
+            foreach (var player in game.Players)
+            {
+                player.CivDestroyed(civ, destroyer);
+            }
+        }
+
+
         internal static void EliminateCityUnits(this City city, IGame game)
         {
             var unitsEliminated = city.SupportedUnits.ToList();
             if (unitsEliminated.Count <= 0) return;
             
-            unitsEliminated.ForEach(u=>u.Dead = true);
+            unitsEliminated.ForEach(u =>
+            {
+                u.Dead = true;
+                u.CurrentLocation?.UnitsHere.Remove(u);
+                u.InShip?.CarriedUnits.Remove(u);
+            });
             game.Players[city.OwnerId].UnitsLost(unitsEliminated);
         }
 

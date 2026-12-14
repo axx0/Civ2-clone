@@ -22,7 +22,13 @@ public abstract record DialogImage
 /// <summary>
 /// An icon or a picture from a DLL, by its name in the interface's PicSources.
 /// </summary>
-public record DialogPicture(string Key, int Index = 0) : DialogImage;
+public record DialogPicture(string Key, int Index = 0) : DialogImage
+{
+    /// <summary>
+    /// Civ whose light colour replaces the picture's pink (255, 0, 255); null = the picture is shown as it is.
+    /// </summary>
+    public int? RecolourCivId { get; init; }
+}
 
 /// <summary>
 /// An image that isn't reached by a PicSources name (e.g. improvement icons, advance images).
