@@ -248,6 +248,7 @@ namespace Civ2engine
             tile.CityHere = null;
             tile.Improvements.Clear();
             tile.EffectsList.Clear();
+            tile.CancelGotoOrdersTo(game);
             city.RemoveFromOwnerList();
             city.WorkedTiles.ToList().ForEach(t => t.WorkedBy = null);
             city.EliminateCityUnits(game);
@@ -288,6 +289,20 @@ namespace Civ2engine
             }
         }
 
+
+        /// <summary>
+        /// Clears the goto orders of every unit heading to this tile, except units owned by keepOrdersOf.
+        /// </summary>
+        public static void CancelGotoOrdersTo(this Tile tile, IGame game, Civilization? keepOrdersOf = null)
+        {
+            var units = game.AllCivilizations
+                .SelectMany(c => c.Units)
+                .Where(u => !u.Dead && u.Order == (int)OrderType.GoTo && u.CurrentLocation != null &&
+                            u.CurrentLocation.Map == tile.Map && u.GoToX == tile.X && u.GoToY == tile.Y &&
+                            u.Owner != keepOrdersOf)
+                .ToList();
+            units.ForEach(u => u.Order = (int)OrderType.NoOrders);
+        }
 
         internal static void EliminateCityUnits(this City city, IGame game)
         {

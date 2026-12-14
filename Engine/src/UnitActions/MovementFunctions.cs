@@ -750,6 +750,7 @@ namespace Civ2engine.UnitActions
                         game.Players[unit.Owner.Id].CityCaptured(tileTo.CityHere, plunder);
                         
                     }
+                    tileTo.CancelGotoOrdersTo(game, unit.Owner);
                     loser.CheckCivDestroyed(unit.Owner, game);
                     mapUpdates.Add(tileTo);
                 }else if (tileTo.HasGoodyHut)
