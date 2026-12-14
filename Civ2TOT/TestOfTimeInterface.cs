@@ -434,7 +434,7 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
                 new("Set &Home City|h", new Shortcut(Key.H), Key.H),
                 new("&Fortify|f", new Shortcut(Key.F), Key.F),
                 new("&Sleep|s", new Shortcut(Key.S), Key.S),
-                new("&Disband|Shift+D", new Shortcut(Key.D, shift: true), Key.D),
+                new("&Disband|Shift+D", new Shortcut(Key.D, shift: true), Key.D, DisbandOrder),
                 new("&Activate Unit|a", new Shortcut(Key.A), Key.A),
                 new("&Wait|w", new Shortcut(Key.W), Key.W),
                 new("S&kip Turn|SPACE", new Shortcut(Key.Space), Key.K),

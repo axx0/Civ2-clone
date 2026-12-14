@@ -44,6 +44,7 @@ public static class CommandIds
     public const string BuildCityOrder = "UNIT_ORDER_BUILD_CITY";
     public const string GotoOrder = "UNIT_ORDER_GOTO";
     public const string FortifyOrder = "UNIT_ORDER_FORTIFY";
+    public const string DisbandOrder = "UNIT_ORDER_DISBAND";
     public const string BuildImprovementOrderBase = "UNIT_ORDER_BUILD_IMPROVEMENT";
     public const string BuildImprovementOrderNormal = BuildImprovementOrderBase + "_NORMAL";
     public const string BuildImprovementOrderForeground = BuildImprovementOrderBase + "_FRONT";
