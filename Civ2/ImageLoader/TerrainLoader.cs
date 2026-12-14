@@ -17,6 +17,11 @@ namespace Civ2.ImageLoader
 {
     public static class TerrainLoader
     {
+        /// <summary>
+        /// Besides the last three palette entries (253-255), palette 248 is transparent in the terrain files
+        /// </summary>
+        private static readonly int[] ExtraTransparentIndices = { 248 };
+
         public static void LoadTerrain(Ruleset ruleset, IUserInterface active)
         {
             active.TileSets.Clear();
@@ -158,7 +163,7 @@ namespace Civ2.ImageLoader
                 file = $"{file.Remove(file.Length - 1, 1)}{newIndex}";
             }
 
-            var img = new BitmapStorage(file, storage.Location, storage.TransparencyPixel, storage.SearchFlagLoc);
+            var img = new BitmapStorage(file, storage.Location, storage.TransparencyPixel, storage.SearchFlagLoc, ExtraTransparentIndices);
             Images.ExtractBitmap(img, active);
             return img;
         }

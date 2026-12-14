@@ -28,7 +28,13 @@ public class BitmapStorage : IImageSource
     /// </summary>
     public bool SearchFlagLoc { get; }
 
-    public BitmapStorage(string file, Rectangle location, bool transparencyPixel = false, bool searchFlagLoc = false)
+    /// <summary>
+    /// Palette indexes that are transparent in this file besides the last three (253-255),
+    /// e.g. palette 248 in the terrain files
+    /// </summary>
+    public int[] ExtraTransparentIndices { get; }
+
+    public BitmapStorage(string file, Rectangle location, bool transparencyPixel = false, bool searchFlagLoc = false, int[]? extraTransparentIndices = null)
     {
         if (Path.HasExtension(file))
         {
@@ -44,6 +50,7 @@ public class BitmapStorage : IImageSource
         Location = location;
         TransparencyPixel = transparencyPixel;
         SearchFlagLoc = searchFlagLoc;
+        ExtraTransparentIndices = extraTransparentIndices ?? Array.Empty<int>();
     }
 
     public BitmapStorage(string file, int x, int y, int w, int h = -1, bool transparencyPixel = false, bool searchFlagLoc = false) : this(file, new Rectangle(x, y, w, h == -1 ? w : h), transparencyPixel, searchFlagLoc)

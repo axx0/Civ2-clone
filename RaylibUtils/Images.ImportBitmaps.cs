@@ -141,7 +141,7 @@ namespace RaylibUtils
                                 active.MainApp.ActiveRuleSet.Paths : searchPaths ?? Settings.SearchPaths;
                             var path = Utils.GetFilePath(bitmapStorage.Filename, _paths, bitmapStorage.Extension);
                             path ??= Utils.GetFilePath(bitmapStorage.Filename, Settings.SearchPaths, bitmapStorage.Extension);
-                            var source_img_bpp = Images.LoadImageFromFile(path);
+                            var source_img_bpp = Images.LoadImageFromFile(path, extraTransparentIndices: bitmapStorage.ExtraTransparentIndices);
                             _imageCache[sourceKey] = source_img_bpp.Image;
                             _sourceBpp[sourceKey] = source_img_bpp.ColourDepth;
                         }

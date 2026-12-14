@@ -16,7 +16,7 @@ public static partial class Images
     /// <summary>
     /// Load image from file and make colours transparent
     /// </summary>
-    public static Image_and_bpp LoadImageFromFile(string filename, int dataStart = 0, int length = 0)
+    public static Image_and_bpp LoadImageFromFile(string filename, int dataStart = 0, int length = 0, int[]? extraTransparentIndices = null)
     {
         byte[] bytes;
         if (length != 0)
@@ -37,6 +37,39 @@ public static partial class Images
         {
             bpp = 8;
 
+            // Read the palette indices, so only pixels that use palette 253-255 become transparent
+            var gif = GifIndexReader.Read(bytes);
+            if (gif != null)
+            {
+                var gifData = new byte[4 * gif.Width * gif.Height];
+                for (int i = 0; i < gif.Indices.Length; i++)
+                {
+                    byte index = gif.Indices[i];
+                    gifData[4 * i + 0] = gif.Palette[3 * index + 0];
+                    gifData[4 * i + 1] = gif.Palette[3 * index + 1];
+                    gifData[4 * i + 2] = gif.Palette[3 * index + 2];
+                    gifData[4 * i + 3] = (byte)(IsTransparentIndex(index, extraTransparentIndices) ? 0 : 255);
+                }
+
+                unsafe
+                {
+                    fixed (byte* ptr = gifData)
+                    {
+                        var gifImg = new Image
+                        {
+                            Data = (nint)ptr,
+                            Format = PixelFormat.UncompressedR8G8B8A8,
+                            Width = gif.Width,
+                            Height = gif.Height,
+                            Mipmaps = 1
+                        };
+                        img = gifImg.Copy();
+                    }
+                }
+                return new Image_and_bpp { Image = img, ColourDepth = bpp };
+            }
+
+            // Otherwise fall back to the colour-based loader below
             // Colors are 32bit int uncompressed (4x8 bits = B+G+R+A)
             int width = BitConverter.ToInt16(bytes, 6);
             int height = BitConverter.ToInt16(bytes, 8);
@@ -57,6 +90,16 @@ public static partial class Images
                 };
 
                 img.ReplaceColor(transparent[i], new Color(transparent[i].R, transparent[i].G, transparent[i].B, 0));
+            }
+
+            // Extra transparent palette entries (colour-based, like the three above)
+            if (extraTransparentIndices != null)
+            {
+                foreach (var extra in extraTransparentIndices)
+                {
+                    var extraColour = new Color(bytes[13 + 3 * extra + 0], bytes[13 + 3 * extra + 1], bytes[13 + 3 * extra + 2], (byte)255);
+                    img.ReplaceColor(extraColour, new Color(extraColour.R, extraColour.G, extraColour.B, 0));
+                }
             }
         }
         // BMP
@@ -101,7 +144,7 @@ public static partial class Images
                                 imgData[4 * (width * row + col) + 2] = palette[bytes[pos], 0];
 
                                 // Transparent
-                                if (bytes[pos] == 253 || bytes[pos] == 254 || bytes[pos] == 255)
+                                if (IsTransparentIndex(bytes[pos], extraTransparentIndices))
                                 {
                                     imgData[4 * (width * row + col) + 3] = 0;
                                 }
@@ -484,6 +527,14 @@ public static partial class Images
     //        throw new Exception($"Image file type for {filename} not supported!");
     //    }
     //}
+
+    /// <summary>
+    /// The last three palette entries (253-255) are always transparent; some files add more
+    /// </summary>
+    private static bool IsTransparentIndex(int index, int[]? extraTransparentIndices)
+    {
+        return index >= 253 || (extraTransparentIndices != null && Array.IndexOf(extraTransparentIndices, index) >= 0);
+    }
 
     private static int[] Get15BitRgb(byte[] byteArray, int offset)
     {
