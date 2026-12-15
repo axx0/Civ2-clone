@@ -50,6 +50,11 @@ namespace Model.Core.Player
         void UnitLost(Unit unit, Unit? killedBy);
         
         void UnitsLost(List<Unit> deadUnits, Unit? killedBy = null);
+
+        /// <summary>
+        /// Called on the player of the winning attacker when it has destroyed all the units of a stack
+        /// </summary>
+        void UnitsDestroyed(List<Unit> deadUnits, Unit killer);
         
         /// <summary>
         /// Called to notify the player that a unit has moved.

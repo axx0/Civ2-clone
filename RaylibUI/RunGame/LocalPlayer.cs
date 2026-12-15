@@ -229,7 +229,20 @@ public class LocalPlayer : IPlayer
 
     public void UnitsLost(List<Unit> deadUnits, Unit? killedBy)
     {
-        //TODO: How do we use this
+        // A stack of ours was wiped out by another civ's unit
+        if (deadUnits.Count > 1 && killedBy != null && killedBy.Owner != Civilization &&
+            deadUnits[0].Owner == Civilization)
+        {
+            _gameScreen.ShowPopup("MULTIPLELOSE", replaceNumbers: [deadUnits.Count]);
+        }
+    }
+
+    public void UnitsDestroyed(List<Unit> deadUnits, Unit killer)
+    {
+        if (deadUnits.Count > 1)
+        {
+            _gameScreen.ShowPopup("MULTIPLEWIN", replaceNumbers: [deadUnits.Count]);
+        }
     }
 
     public void UnitMoved(Unit unit, Tile tileTo, Tile tileFrom)

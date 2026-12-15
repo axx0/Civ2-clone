@@ -333,23 +333,33 @@ public class GameScreen : BaseScreen
             return true;
         }
 
-        var unit = unitsHere[0];
-        if (unitsHere.Count > 1)
+        var ownUnits = unitsHere.Where(u => u.Owner == _player.Civilization).ToList();
+        if (ownUnits.Count > 1)
         {
-            //TODO: Multiple units on this square => open unit selection dialogBox
-            //
-            // var selectUnitDialog = new SelectUnitDialog(main, unitsHere);
-            // selectUnitDialog.ShowModal(main);
-            //
-            // if (selectUnitDialog.SelectedIndex < 0)
-            // {
-            //     return false;
-            // }
-            //
-            // unit = unitsHere[selectUnitDialog.SelectedIndex];
+            SelectUnitDialog? selectUnitDialog = null;
+            selectUnitDialog = new SelectUnitDialog(Main, ownUnits, chosen =>
+            {
+                CloseDialog(selectUnitDialog);
+                if (chosen != null)
+                {
+                    ActivateUnit(chosen);
+                }
+                else
+                {
+                    Game.ActivePlayer.ActiveTile = tile;
+                    ActiveMode = ViewPiece;
+                }
+            });
+            ShowDialog(selectUnitDialog);
+            return true;
         }
 
-            
+        ActivateUnit(unitsHere[0]);
+        return true;
+    }
+
+    private void ActivateUnit(Unit unit)
+    {
         if (!unit.TurnEnded)
         {
             _player.ActiveUnit = unit;
@@ -357,7 +367,6 @@ public class GameScreen : BaseScreen
 
         unit.Order = (int)OrderType.NoOrders; // Always clear order when clicked, no matter if the unit is activated
         ActiveMode = Moving;
-        return true;
     }
 
     public void ForceRedraw()

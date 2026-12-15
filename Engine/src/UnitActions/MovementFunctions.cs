@@ -471,6 +471,7 @@ namespace Civ2engine.UnitActions
                         //_units.Remove(unit);
                     }
                     game.Players[defender.Owner.Id].UnitsLost(deadUnits, attacker);
+                    game.Players[attacker.Owner.Id].UnitsDestroyed(deadUnits, attacker);
                 }
             }
             else

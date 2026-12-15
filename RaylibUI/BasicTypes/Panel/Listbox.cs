@@ -5,6 +5,7 @@ using Raylib_CSharp.Colors;
 using Raylib_CSharp.Fonts;
 using Raylib_CSharp.Interact;
 using Raylib_CSharp.Rendering;
+using Raylib_CSharp.Transformations;
 using RaylibUI.BasicTypes.Controls;
 using RaylibUI.RunGame.GameControls.Mapping;
 using RaylibUtils;
@@ -41,6 +42,11 @@ public class Listbox : BaseControl
     /// it's given: as many whole rows as fit, at least one.
     /// </summary>
     public int Rows { get; set; } = 10;
+
+    /// <summary>
+    /// When set, the selected item gets a frame of this colour around its first picture instead of a text highlight.
+    /// </summary>
+    public Color? SelectionFrameColor { get; set; }
 
     /// <summary>
     /// Max no of columns that will be visible in the box.
@@ -530,8 +536,10 @@ public class Listbox : BaseControl
         int WidthOf(ElementLayout e) =>
             e == item.Elements[^1] && e.Kind == ElementKind.Text ? Math.Max(e.Width, columnWidth - e.X) : e.Width;
 
+        var framed = SelectionFrameColor.HasValue;
+
         // Highlight behind the texts only (not the icons)
-        if (selected)
+        if (selected && !framed)
         {
             foreach (var e in item.Elements.Where(e => e.Kind == ElementKind.Text))
             {
@@ -558,12 +566,22 @@ public class Listbox : BaseControl
             }
         }
 
+        if (selected && framed)
+        {
+            var first = item.Elements.FirstOrDefault(e => e.Kind != ElementKind.Text);
+            if (first != null)
+            {
+                Graphics.DrawRectangleLinesEx(new Rectangle((int)origin.X + first.X, (int)origin.Y, first.Width, item.Height), 1f, SelectionFrameColor!.Value);
+            }
+        }
+
         foreach (var e in item.Elements.Where(e => e.Kind == ElementKind.Text))
         {
-            var font = selected ? Looks.SelectedTextFont : Looks.Font;
-            var front = selected ? Looks.SelectedTextColorFront : e.FrontColor ?? Looks.TextColorFront;
-            var shadow = selected ? Looks.SelectedTextColorShadow : e.ShadowColor ?? Looks.TextColorShadow;
-            var shadowOffset = selected ? Looks.SelectedTextShadowOffset : Looks.TextShadowOffset;
+            var highlighted = selected && !framed;
+            var font = highlighted ? Looks.SelectedTextFont : Looks.Font;
+            var front = highlighted ? Looks.SelectedTextColorFront : e.FrontColor ?? Looks.TextColorFront;
+            var shadow = highlighted ? Looks.SelectedTextColorShadow : e.ShadowColor ?? Looks.TextColorShadow;
+            var shadowOffset = highlighted ? Looks.SelectedTextShadowOffset : Looks.TextShadowOffset;
 
             var position = new Vector2(origin.X + e.X, origin.Y);
             position.X += e.HorizontalAlignment switch

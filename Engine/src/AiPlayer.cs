@@ -220,6 +220,10 @@ namespace Civ2engine
             CallUnitsLost(units, killedBy);
         }
 
+        public void UnitsDestroyed(List<Unit> deadUnits, Unit killer)
+        {
+        }
+
         public void UnitsLost(List<Unit> deadUnits, Unit? killedBy)
         {
             var units = new LuaTable();

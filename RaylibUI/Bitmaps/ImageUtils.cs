@@ -80,11 +80,11 @@ public static class ImageUtils
     //}
 
 
-    public static void DrawTiledImage(Wallpaper wp, ref Image destination, int height, int width, Padding padding, bool statusPanel = false, bool ToTStatusPanelLayout = false)
+    public static void DrawTiledImage(Wallpaper wp, ref Image destination, int height, int width, Padding padding, bool statusPanel = false, bool ToTStatusPanelLayout = false, bool useInnerAlt = false)
     {
         // MGE uses inner wallpaper from ICONS for all dialogs
         // TOT uses inner wallpaper from ICONS only for status panel, otherwise uses tiles from dialog image file
-        var tiles = wp != null ? (statusPanel && wp.InnerAlt.Width > 0 ? new[] { wp.InnerAlt } : wp.Inner) : new[] { InnerWallpaper };
+        var tiles = wp != null ? ((statusPanel || useInnerAlt) && wp.InnerAlt.Width > 0 ? new[] { wp.InnerAlt } : wp.Inner) : new[] { InnerWallpaper };
 
         if (!statusPanel)
         {
@@ -119,7 +119,7 @@ public static class ImageUtils
     /// <param name="centerImage">Image to place in centre of dialog</param>
     /// <param name="noWallpaper">true to not draw inner wallpaper defaults to false</param>
     /// <param name="statusPanel">true to draw status panel-style background</param>
-    public static Texture2D? PaintDialogBase(IUserInterface active, int width, int height, Padding padding, Image? centerImage = null, bool noWallpaper = false, bool statusPanel = false, bool ToTStatusPanelLayout = false)
+    public static Texture2D? PaintDialogBase(IUserInterface active, int width, int height, Padding padding, Image? centerImage = null, bool noWallpaper = false, bool statusPanel = false, bool ToTStatusPanelLayout = false, bool useInnerAlt = false)
     {
         // Outer wallpaper
         var image = Image.GenColor(width, height, new Color(0, 0, 0, 0));
@@ -135,7 +135,7 @@ public static class ImageUtils
         }
         else if (!noWallpaper)
         {
-            DrawTiledImage(Wallpaper, ref image, height, width, padding, statusPanel: statusPanel, ToTStatusPanelLayout: ToTStatusPanelLayout);
+            DrawTiledImage(Wallpaper, ref image, height, width, padding, statusPanel: statusPanel, ToTStatusPanelLayout: ToTStatusPanelLayout, useInnerAlt: useInnerAlt);
         }
 
         return Texture2D.LoadFromImage(image);

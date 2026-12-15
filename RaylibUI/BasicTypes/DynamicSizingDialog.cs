@@ -80,7 +80,7 @@ public class DynamicSizingDialog : BaseDialog
         _headerLabel?.Arrange(new Rectangle(0, 0, Width, LayoutPadding.Top));
 
         SetLocation(width, Width, height, Height);
-        BackgroundImage = ImageUtils.PaintDialogBase(_active, Width, Height, LayoutPadding);
+        BackgroundImage = ImageUtils.PaintDialogBase(_active, Width, Height, LayoutPadding, useInnerAlt: UseStatusPanelWallpaper);
     }
 
     public override int Width => _contentWidth + PaddingSide;
@@ -95,6 +95,11 @@ public class DynamicSizingDialog : BaseDialog
         Controls.Add(image);
     }
 
+
+    /// <summary>
+    /// Paint the inner area with the status panel's tiles.
+    /// </summary>
+    protected bool UseStatusPanelWallpaper { get; init; }
 
     protected void SetButtons(ControlGroup buttons)
     {

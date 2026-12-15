@@ -103,6 +103,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void UnitsDestroyed(List<Unit> deadUnits, Unit killer)
+    {
+    }
+
     public void UnitMoved(Unit unit, Tile tileTo, Tile tileFrom)
     {
     }
