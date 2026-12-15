@@ -419,6 +419,8 @@ namespace Civ2engine.UnitActions
             } while (attacker.RemainingHitpoints > 0 && defender.RemainingHitpoints > 0);
 
             var attackerWinsBattle = defender.RemainingHitpoints <= 0;
+            attacker.ActedThisTurn = true;
+            defender.ActedThisTurn = true;
 
 
             var combatEventArgs = new CombatEventArgs(UnitEventType.Attack, attacker, defender, combatRoundsAttackerWins, attackerHitpoints, defenderHitpoints);
@@ -481,6 +483,14 @@ namespace Civ2engine.UnitActions
                 game.Players[attacker.Owner.Id].UnitLost(attacker, defender);
                 //_casualties.Add(attacker);
                 //_units.Remove(attacker);
+            }
+
+            // The unit that survived the battle (attacker or defender) has a 50% chance of becoming a veteran
+            var survivor = attackerWinsBattle ? attacker : defender;
+            if (!survivor.Veteran && random.Next(2) == 0)
+            {
+                survivor.Veteran = true;
+                game.Players[survivor.Owner.Id].UnitPromoted(survivor);
             }
 
         }
@@ -644,6 +654,10 @@ namespace Civ2engine.UnitActions
             if (unitMoved)
             {
                 unit.MovePointsLost += moveCost;
+                if (moveCost > 0)
+                {
+                    unit.ActedThisTurn = true;
+                }
                 // Set previous coords
                 unit.PrevXy = [unit.X, unit.Y];
 
@@ -702,6 +716,8 @@ namespace Civ2engine.UnitActions
                 
                 if(tileTo.CityHere != null && tileTo.CityHere.Owner.Id != unit.Owner.Id)
                 {
+                    // A unit that takes a city is back at full health
+                    unit.HitPointsLost = 0;
                     var loser = tileTo.CityHere.Owner;
                     // Plunder = treasury * size of captured city / (sum of the loser's city sizes + 1),
                     // calculated before the city shrinks

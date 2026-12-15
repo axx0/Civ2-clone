@@ -227,6 +227,13 @@ public class LocalPlayer : IPlayer
         //TODO: How do we use this
     }
 
+    public void UnitPromoted(Unit unit)
+    {
+        _gameScreen.ShowPopup("PROMOTED",
+            replaceStrings: [unit.Name],
+            dialogImage: [new DialogUnit(unit) { Scale = 2f, Stacked = false, ShowShield = true }]);
+    }
+
     public void UnitsLost(List<Unit> deadUnits, Unit? killedBy)
     {
         // A stack of ours was wiped out by another civ's unit

@@ -46,7 +46,7 @@ public class Path
         
 
         var rules = game.Rules;
-        var costFunction = domain switch
+        var movementCost = domain switch
         {
             UnitGas.Ground => BuildGroundMovementFunction(rules.Cosmic, alpine, moveFactor),
             UnitGas.Air => (source, dest) => rules.Cosmic.MovementMultiplier,
@@ -56,6 +56,10 @@ public class Path
             UnitGas.Special => (source, dest) => rules.Cosmic.MovementMultiplier,
             _ => throw new ArgumentOutOfRangeException(nameof(domain), domain, null)
         };
+
+        // Tiles with enemy units or an enemy city can't be passed through, they can only be the destination
+        Func<Tile, Tile, int> costFunction = (source, dest) =>
+            dest != endTile && IsEnemyOccupied(dest, owner) ? NotPossible : movementCost(source, dest);
 
         var visited = new HashSet<Tile> { startTile };
         var initialRoute = new Route { Cost = 0, Previous = null, Steps = 0, Tile = startTile, Distance = Utilities.DistanceTo(startTile, endTile) };
@@ -174,12 +178,44 @@ public class Path
             .Any(t => t.Type == TerrainType.Ocean && possibleOceans.Contains(t.Island));
     }
 
+    /// <summary>
+    /// A tile with enemy units on it or an enemy city
+    /// </summary>
+    private static bool IsEnemyOccupied(Tile tile, Civilization owner)
+    {
+        return tile.UnitsHere.Any(u => u.Owner != owner) ||
+               tile.CityHere != null && tile.CityHere.Owner != owner;
+    }
+
+    /// <summary>
+    /// A go-to step the unit may not make: onto enemy units, or between two tiles in enemy zones of control
+    /// (the same rule as a normal move)
+    /// </summary>
+    private static bool IsStepBlocked(Unit unit, Tile tileFrom, Tile tileTo)
+    {
+        if (tileTo.UnitsHere.Any(u => u.Owner != unit.Owner)) return true;
+
+        return !unit.IgnoreZonesOfControl &&
+               !MovementFunctions.IsFriendlyTile(tileTo, unit.Owner) &&
+               !MovementFunctions.IsEmptyEnemyCity(tileTo, unit.Owner) &&
+               MovementFunctions.IsNextToEnemy(tileFrom, unit.Owner, unit.Domain) &&
+               MovementFunctions.IsNextToEnemy(tileTo, unit.Owner, unit.Domain);
+    }
+
     public void Follow(IGame game, Unit unit)
     {
         var pos = 0;
         do
         {
-            var tileTo = Tiles[pos++];
+            var tileTo = Tiles[pos];
+            if (IsStepBlocked(unit, unit.CurrentLocation!, tileTo))
+            {
+                // Blocked: the go-to order is cancelled
+                unit.Order = (int)OrderType.NoOrders;
+                return;
+            }
+
+            pos++;
             MovementFunctions.ExecuteUnitMove(game, unit, tileTo, unit.CurrentLocation);
         } while (unit.MovePoints > 0 && pos < Tiles.Length &&
                  !MovementFunctions.IsNextToEnemy(unit.CurrentLocation!, unit.Owner, unit.Domain));

@@ -95,6 +95,10 @@ public class MockPlayer : IPlayer
         ActiveUnit = unit;
     }
 
+    public void UnitPromoted(Unit unit)
+    {
+    }
+
     public void UnitLost(Unit unit, Unit? killedBy)
     {
     }

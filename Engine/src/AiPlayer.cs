@@ -214,6 +214,10 @@ namespace Civ2engine
             Ai.Call(AiEvent.UnitsLost, args);
         }
 
+        public void UnitPromoted(Unit unit)
+        {
+        }
+
         public void UnitLost(Unit unit, Unit? killedBy)
         {
             var units = new LuaTable { new UnitApi(unit, game) };

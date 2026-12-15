@@ -283,7 +283,8 @@ public class ViewPiece : IGameMode
         }
 
         // Units on tile
-        var unitsOnTile = activeTile.UnitsHere.ToList();
+        var canSeeUnits = CanSeeUnitsOn(activeTile);
+        var unitsOnTile = activeTile.UnitsHere.Where(_ => canSeeUnits).ToList();
         for (int i = 0; i < unitsOnTile.Count; i++)
         {
             var unit = unitsOnTile[i];
@@ -421,6 +422,20 @@ public class ViewPiece : IGameMode
 
         controls.ForEach(c => c.OnResize());
         return controls;
+    }
+
+    /// <summary>
+    /// Units on a tile are only listed where the viewer can see them: everywhere when the map is revealed,
+    /// in a city only if it is the viewer's own, and elsewhere only on tiles that are currently in sight.
+    /// </summary>
+    private bool CanSeeUnitsOn(Tile tile)
+    {
+        if (tile.Map.MapRevealed) return true;
+
+        var viewer = _gameScreen.VisibleCivId;
+        if (tile.CityHere != null) return tile.CityHere.OwnerId == viewer;
+
+        return tile.Map.IsCurrentlyVisible(tile, viewer);
     }
 
     public void MouseDown(Tile tile)

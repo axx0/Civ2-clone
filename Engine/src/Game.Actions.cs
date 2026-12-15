@@ -196,6 +196,9 @@ namespace Civ2engine
         {
             // Adjust reputation
             
+            // Repair units that rested last turn (before the new turn resets their state)
+            UnitRepair.RepairUnits(activeCiv);
+
             // Reset turns of all units
             foreach (var unit in activeCiv.Units.Where(n => !n.Dead))
             {

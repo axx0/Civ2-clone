@@ -109,7 +109,15 @@ namespace Civ2engine
                             {
                                 var tile = unit.CurrentLocation.Map.TileC2(unit.GoToX, unit.GoToY);
                                 var path = Path.CalculatePathBetween(this, unit.CurrentLocation, tile, unit.Domain, unit.MaxMovePoints, unit.Owner, unit.Alpine, unit.IgnoreZonesOfControl);
-                                path?.Follow(this, unit);
+                                if (path == null)
+                                {
+                                    // No way to get there (blocked): the go-to order is cancelled
+                                    unit.Order = (int)OrderType.NoOrders;
+                                }
+                                else
+                                {
+                                    path.Follow(this, unit);
+                                }
                             }
 
                             if (unit.MovePoints >= 0)

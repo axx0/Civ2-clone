@@ -94,6 +94,11 @@ namespace Model.Core.Units
         public int Order { get; set; }
         public bool MadeFirstMove { get; set; }
         public bool Veteran { get; set; }
+
+        /// <summary>
+        /// True if the unit moved (at a cost) or fought this turn, so it does not rest and repair
+        /// </summary>
+        public bool ActedThisTurn { get; set; }
         public bool WaitOrder { get; set; }
         private Civilization _owner;
 

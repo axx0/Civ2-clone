@@ -55,6 +55,11 @@ namespace Model.Core.Player
         /// Called on the player of the winning attacker when it has destroyed all the units of a stack
         /// </summary>
         void UnitsDestroyed(List<Unit> deadUnits, Unit killer);
+
+        /// <summary>
+        /// Called on the player of a unit that survived combat and has been promoted to veteran
+        /// </summary>
+        void UnitPromoted(Unit unit);
         
         /// <summary>
         /// Called to notify the player that a unit has moved.
