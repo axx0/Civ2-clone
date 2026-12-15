@@ -292,7 +292,9 @@ public abstract class BaseGameView : IGameView
         if (previousView.Location.Map != location.Map) return false;
         if (previousView.ViewHeight != ViewHeight || previousView.ViewWidth != ViewWidth) return false;
 
-        return !CalculateOffsets(previousView, location, dimensions, force);
+        // A forced redraw rebuilds the tiles but keeps the scroll position while the tile is in view.
+        // Centring on a tile is asked for by building the view without a previous view.
+        return !CalculateOffsets(previousView, location, dimensions, force: false);
     }
 
     private bool CalculateOffsets(IGameView? previousView, Tile location, MapDimensions dimensions, bool force = false)

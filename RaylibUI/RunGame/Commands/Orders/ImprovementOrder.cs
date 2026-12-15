@@ -31,6 +31,10 @@ public class ImprovementOrder(TerrainImprovement improvement, GameScreen gameScr
         IList<DialogImage>? errorImage = canBeBuilt.ErrorPopup switch
         {
             "RAILROADS" => AdvanceIcon(AdvanceType.Railroad),
+            "BRIDGES" => AdvanceIcon(AdvanceType.BridgeBuild),
+            "RADIO" => AdvanceIcon(AdvanceType.Radio),
+            "CONSTRUCTION" => AdvanceIcon(AdvanceType.Construct),
+            "NOPOLLUTION" => [new DialogPicture("pollution") { Scale = 2 }],
             "FARMLAND" => AdvanceIcon(AdvanceType.Refrigerat),
             "ALREADYFARMLAND" or "ALREADYROAD" => [new DialogUnit(_player.ActiveUnit!) { Scale = 1.5f, Stacked = false }],
             _ => null

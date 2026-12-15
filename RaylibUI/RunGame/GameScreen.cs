@@ -465,6 +465,11 @@ public class GameScreen : BaseScreen
     public bool IsDialogOpen => HasDialogs;
 
     /// <summary>
+    /// A dialog is open or waiting for an event to end before it is shown
+    /// </summary>
+    public bool HasPendingDialogs => HasDialogs || _waitingDialogs.Count > 0;
+
+    /// <summary>
     /// A unit move or attack is playing on the map
     /// </summary>
     public bool IsAnimating => _mapControl?.IsAnimating ?? false;

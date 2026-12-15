@@ -42,6 +42,20 @@ public class MapControl : BaseControl
     private Tile? _centreTile;
     private Tile? _centreAnchor;
 
+    // Tile the next idle view has to centre on (minimap, Find City, zoom, right-click). Other redraws keep the
+    // scroll position and only scroll when the view's tile is out of sight.
+    private Tile? _recentreTile;
+
+    /// <summary>
+    /// The view the next idle view is built from: none when it has to centre on its tile
+    /// </summary>
+    private IGameView? PreviousViewForIdleView()
+    {
+        var recentre = _recentreTile != null && _recentreTile == ViewTile;
+        _recentreTile = null;
+        return recentre ? null : _currentView;
+    }
+
     /// <summary>Tile the idle view centres on: the requested centre, otherwise the player's active tile</summary>
     private Tile ViewTile
     {
@@ -134,6 +148,11 @@ public class MapControl : BaseControl
             if (_gameScreen.ActiveMode.MapClicked(tile, e.Button.Value))
             {
                 _gameScreen.ForceRedraw();
+                if (e.Button == MouseButton.Right)
+                {
+                    // The map centres on the tile that was right-clicked
+                    _recentreTile = tile;
+                }
                 MapViewChange(tile);
             }
         }
@@ -327,7 +346,7 @@ public class MapControl : BaseControl
     {
         if(_currentView.IsDefault && _currentView.Location != tile)
         {
-            NextView();
+            NextView(holdForDialogs: false);
         }
     }
 
@@ -347,6 +366,7 @@ public class MapControl : BaseControl
 
                         if (ViewTile != _currentView.Location)
                         {
+                            _recentreTile = ViewTile;
                             MapViewChange(ViewTile);
                         }
                     }
@@ -367,6 +387,7 @@ public class MapControl : BaseControl
                     _centreTile = e.CenterTile;
                     _centreAnchor = _gameScreen.Player.ActiveTile;
                     ForceRedraw = true;
+                    _recentreTile = e.CenterTile;
                     MapViewChange(e.CenterTile);
                     break;
                 }
@@ -374,7 +395,8 @@ public class MapControl : BaseControl
                 {
                     _gameScreen.Zoom = e.Zoom;
                     _gameScreen.ForceRedraw();
-                    NextView();
+                    _recentreTile = ViewTile;
+                    NextView(holdForDialogs: false);
                 }
                 break;
             default: break;
@@ -391,6 +413,13 @@ public class MapControl : BaseControl
     public override void Draw(bool pulse)
     {
         var now = Time.GetTime();
+
+        // The dialogs are all closed (and their handlers have run): show the active mode's view now
+        if (_viewHeld && !_gameScreen.HasPendingDialogs && _currentView.IsDefault && _animationQueue.Count == 0)
+        {
+            _viewHeld = false;
+            RefreshIdleView();
+        }
 
         // While a dialog is open idle views stand still on their first frame (e.g. the active unit shown, not
         // blinking); they start again when it's closed
@@ -575,18 +604,48 @@ public class MapControl : BaseControl
     {
         if (!_currentView.IsDefault || _animationQueue.Count > 0) return;
 
-        var view = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw, ViewTile);
+        if (_gameScreen.HasPendingDialogs)
+        {
+            // The view changes once the dialogs are closed
+            _viewHeld = true;
+            return;
+        }
+
+        var view = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, PreviousViewForIdleView(), _viewHeight, _viewWidth, ForceRedraw, ViewTile);
         if (ReferenceEquals(view, _currentView)) return;   // Same view (e.g. same unit blinking): keep its rhythm
 
         _currentView = view;
         _viewStartTime = Time.GetTime();
     }
 
-    private void NextView()
+    /// <summary>
+    /// True while the map keeps its last view because dialogs are open or waiting; the active mode's view is
+    /// shown once they are closed. The dialogs may change what happens next, so the view is only worked out then.
+    /// </summary>
+    private bool _viewHeld;
+
+    /// <param name="holdForDialogs">Keep the last view instead of the mode's idle view while dialogs are pending
+    /// (not for explicit requests such as centring or zooming)</param>
+    private void NextView(bool holdForDialogs = true)
     {
-        _currentView = _animationQueue.Count > 0
-            ? _animationQueue.Dequeue()
-            : _gameScreen.ActiveMode.GetDefaultView(_gameScreen, _currentView, _viewHeight, _viewWidth, ForceRedraw, ViewTile);
+        if (_animationQueue.Count > 0)
+        {
+            _currentView = _animationQueue.Dequeue();
+        }
+        else if (holdForDialogs && _gameScreen.HasPendingDialogs)
+        {
+            _viewHeld = true;
+            if (_currentView is not StaticView)
+            {
+                _currentView = new StaticView(_gameScreen, _currentView, _viewHeight, _viewWidth, false,
+                    _currentView.Location);
+            }
+        }
+        else
+        {
+            _viewHeld = false;
+            _currentView = _gameScreen.ActiveMode.GetDefaultView(_gameScreen, PreviousViewForIdleView(), _viewHeight, _viewWidth, ForceRedraw, ViewTile);
+        }
         _viewStartTime = Time.GetTime();
         _currentView.OnStart?.Invoke();
     }

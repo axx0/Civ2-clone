@@ -43,10 +43,11 @@ public class DisbandOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcu
         var tile = unit.CurrentLocation;
 
         // Inside one of its owner's cities, the unit is cashed in for half its build cost in shields
+        // (the cost is in rows of the shield box)
         var city = tile.CityHere;
         if (city != null && city.Owner == unit.Owner)
         {
-            city.ShieldsProgress += unit.Cost / 2;
+            city.ShieldsProgress += unit.Cost * game.Rules.Cosmic.RowsShieldBox / 2;
         }
 
         // Disbanding a ship destroys every unit it carries
