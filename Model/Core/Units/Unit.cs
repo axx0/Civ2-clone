@@ -134,11 +134,7 @@ namespace Model.Core.Units
 
         public int[] PrevXy { get; set; }   // XY position of unit before it moved
 
-        public bool TurnEnded => MovePoints <= 0 ||
-                                 Order is (int)OrderType.Fortified or (int)OrderType.Transform or (int)OrderType.Fortify or
-                                     (int)OrderType.BuildIrrigation or (int)OrderType.BuildRoad or (int)OrderType.BuildAirbase or
-                                     (int)OrderType
-                                         .BuildFortress or (int)OrderType.BuildMine;
+        public bool TurnEnded => MovePoints <= 0;
     
 
         public bool AwaitingOrders => !TurnEnded && !Dead && (Order is (int)OrderType.NoOrders);
@@ -186,7 +182,7 @@ namespace Model.Core.Units
         public void ProcessOrder()
         {
             Counter += TypeDefinition.WorkRate;
-            MovePointsLost = MovePoints;
+            MovePointsLost = MaxMovePoints;
         }
 
         public void Build(TerrainImprovement improvement)

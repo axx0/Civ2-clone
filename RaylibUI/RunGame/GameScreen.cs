@@ -302,6 +302,16 @@ public class GameScreen : BaseScreen
     private readonly Dictionary<IControlLayout, Action> _dialogClosedActions = new();
 
     /// <param name="onClosed">Called once the city window has been closed (or at once when it doesn't open)</param>
+    /// <summary>
+    /// Run something once this dialog has been closed (after anything already registered for it).
+    /// </summary>
+    public void AddDialogClosedAction(IControlLayout dialog, Action onClosed)
+    {
+        _dialogClosedActions[dialog] = _dialogClosedActions.TryGetValue(dialog, out var existing)
+            ? () => { existing(); onClosed(); }
+            : onClosed;
+    }
+
     public void ShowCityWindow(City city, Action? onClosed = null)
     {
         // Only cities of the civ whose view is shown can be opened, unless the entire map is revealed
@@ -358,7 +368,7 @@ public class GameScreen : BaseScreen
         return true;
     }
 
-    private void ActivateUnit(Unit unit)
+    public void ActivateUnit(Unit unit)
     {
         if (!unit.TurnEnded)
         {
@@ -601,6 +611,12 @@ public class GameScreen : BaseScreen
         if (e is MovementBlockedEventArgs { Reason: BlockedReason.EdgeOfMap })
         {
             ShowPopup("NOTONMAP", dialogImage: [new DialogPicture("backgroundImageSmall1")]);
+        }
+
+        // A unit with attack strength 0 (settlers, caravans, ...) tried to attack
+        if (e is MovementBlockedEventArgs { Reason: BlockedReason.ZeroAttackStrength })
+        {
+            ShowPopup("NONCOMBAT", dialogImage: [new DialogPicture("backgroundImageSmall2")]);
         }
     }
 

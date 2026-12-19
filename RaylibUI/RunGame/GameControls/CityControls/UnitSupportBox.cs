@@ -1,4 +1,9 @@
+using Civ2engine.Enums;
+using Civ2engine.Events;
+using Path = Civ2engine.Units.Path;
+using Civ2engine.IO;
 using Model.Controls;
+using RaylibUI.RunGame.Commands.Orders;
 using Raylib_CSharp.Colors;
 using RaylibUI.BasicTypes;
 
@@ -20,6 +25,15 @@ public class UnitSupportBox : Listbox
         Selectable = false;
 
         ItemSelected += OpenPopup;
+    }
+
+    /// <summary>
+    /// Rebuild the units shown (otherwise only done when the window's scale changes).
+    /// </summary>
+    public void Refresh()
+    {
+        _oldScale = 0f;
+        OnResize();
     }
 
     public override void OnResize()
@@ -76,14 +90,90 @@ public class UnitSupportBox : Listbox
         return groups;
     }
 
+    // Number of options CHILDCLICK has in game.txt (no changes, centre, centre and close, return home)
+    private const int GameTextOptionCount = 4;
+
     private void OpenPopup(object? sender, ListboxSelectionEventArgs args)
     {
         var city = _cityWindow.City;
         var screen = _cityWindow.CurrentGameScreen;
         var unit = city.SupportedUnits[args.Index];
 
-        screen.ShowPopup("CHILDCLICK", 
+        // Only our own units can be disbanded
+        var ownUnit = unit.Owner == screen.Player.Civilization;
+
+        screen.ShowPopup("CHILDCLICK",
+            handleButtonClick: (_, i, _, _) =>
+            {
+                if (i == 2)
+                {
+                    // Center map on unit and close city screen
+                    screen.AddDialogClosedAction(_cityWindow, () =>
+                    {
+                        var tile = unit.CurrentLocation;
+                        if (unit.Dead || tile == null) return;
+
+                        if (ownUnit && unit.AwaitingOrders)
+                        {
+                            screen.ActivateUnit(unit);
+                        }
+                        else
+                        {
+                            // No moves left or it has orders (fortified, asleep, ...): just look at the unit's tile
+                            screen.Game.ActivePlayer.ActiveTile = tile;
+                            screen.ActiveMode = screen.ViewPiece;
+                        }
+
+                        screen.TriggerMapEvent(new MapEventArgs(MapEventType.CenterOnTile) { CenterTile = tile });
+                    });
+                    screen.CloseDialog(_cityWindow);
+                    return;
+                }
+
+                bool wasActive;
+                if (i == 3)
+                {
+                    // Order unit to return home
+                    var home = unit.HomeCity;
+                    if (!ownUnit || home == null || unit.CurrentLocation == home.Location) return;
+
+                    var path = Path.CalculatePathBetween(screen.Game, unit.CurrentLocation, home.Location, unit.Domain,
+                        unit.MaxMovePoints, unit.Owner, unit.Alpine, unit.IgnoreZonesOfControl);
+                    if (path == null) return;
+
+                    wasActive = screen.Player.ActiveUnit == unit;
+                    unit.Order = (int)OrderType.GoTo;
+                    unit.GoToX = home.Location.X;
+                    unit.GoToY = home.Location.Y;
+                    path.Follow(screen.Game, unit);
+                    if (wasActive && unit.MovePoints <= 0)
+                    {
+                        screen.Game.ChooseNextUnit();
+                    }
+
+                    _cityWindow.Controls.OfType<CityInfoArea>().FirstOrDefault()
+                        ?.Controls.OfType<UnitsPresentBox>().FirstOrDefault()?.RefreshInfoArea();
+                    Refresh();
+                    return;
+                }
+
+                // The options from game.txt come first, ours is added after them
+                if (i != GameTextOptionCount || !ownUnit) return;
+
+                wasActive = screen.Player.ActiveUnit == unit;
+                DisbandOrder.DisbandUnit(screen.Game, unit);
+                if (wasActive)
+                {
+                    screen.Game.ChooseNextUnit();
+                }
+
+                // Rebuild the units shown in both panels
+                _cityWindow.Controls.OfType<CityInfoArea>().FirstOrDefault()
+                    ?.Controls.OfType<UnitsPresentBox>().FirstOrDefault()?.RefreshInfoArea();
+                Refresh();
+            },
+            extraOptions: ownUnit ? [Labels.For(Civ2engine.LabelIndex.DisbandUnit)] : null,
             replaceStrings: [$"{unit.Owner.Adjective} {unit.Name}", $"({unit.CurrentLocation.X},{unit.CurrentLocation.Y})"],
-            dialogImage: [new DialogUnit(unit)]);
+            dialogImage: [new DialogUnit(unit) { Scale = 2f, Stacked = false }]);
     }
 }

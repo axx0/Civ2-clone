@@ -1,8 +1,13 @@
 using Civ2engine;
+using Civ2engine.Enums;
+using Civ2engine.Events;
+using Civ2engine.IO;
+using RaylibUI.RunGame.Commands.Orders;
 using Model.Controls;
 using Model.Core.Cities;
 using RaylibUI.BasicTypes;
 using System;
+using System.Linq;
 using System.Drawing;
 using System.Text.RegularExpressions;
 
@@ -89,9 +94,63 @@ public class UnitsPresentBox : Listbox
         var screen = _cityWindow.CurrentGameScreen;
         var unit = city.UnitsInCity[args.Index];
 
-        screen.ShowPopup("UNITOPTIONS", 
-            replaceStrings: [$"{unit.Owner.Adjective} {unit.Name}", "", $"{unit.HomeCity?.Name ?? "NONE"}"],
-            dialogImage: [new DialogUnit(unit)]);
+        // Only our own units can be given orders
+        if (unit.Owner != screen.Player.Civilization) return;
+
+        var title = $"{unit.Owner.Adjective}{(unit.Veteran ? " Veteran" : "")} {unit.Name}";
+        screen.ShowPopup("UNITOPTIONS",
+            handleButtonClick: (_, i, _, _) =>
+            {
+                switch (i)
+                {
+                    case 1: // Sleep / Board next ship
+                        unit.Order = (int)OrderType.Sleep;
+                        break;
+                    case 2:
+                        unit.Order = (int)OrderType.Fortify;
+                        break;
+                    case 3:
+                        var wasActive = screen.Player.ActiveUnit == unit;
+                        DisbandOrder.DisbandUnit(screen.Game, unit);
+                        if (wasActive)
+                        {
+                            screen.Game.ChooseNextUnit();
+                        }
+                        break;
+                    case 4:
+                    case 5:
+                        // The order goes at once (the panel is refreshed below); the unit becomes active once the city window is closed
+                        unit.Order = (int)OrderType.NoOrders;
+                        screen.AddDialogClosedAction(_cityWindow, () =>
+                        {
+                            screen.ActivateUnit(unit);
+                            screen.TriggerMapEvent(new MapEventArgs(MapEventType.CenterOnTile) { CenterTile = unit.CurrentLocation });
+                        });
+                        if (i == 5)
+                        {
+                            screen.CloseDialog(_cityWindow);
+                        }
+                        break;
+                }
+
+                RefreshInfoArea();
+            },
+            replaceStrings: [title, "", $"{unit.HomeCity?.Name ?? "NONE"}"],
+            options:
+            [
+                Labels.For(LabelIndex.Nochanges), Labels.For(LabelIndex.SleepBoardnextship),
+                Labels.For(LabelIndex.Fortify), Labels.For(LabelIndex.Disband),
+                Labels.For(LabelIndex.ActivateUnit), Labels.For(LabelIndex.ActivateUnitandCloseCityScreen)
+            ],
+            selectedOption: 0,
+            dialogImage: [new DialogUnit(unit) { Scale = 2f, Stacked = false }]);
+    }
+
+    public void RefreshInfoArea()
+    {
+        _oldScale = 0f;
+        _infoArea.OnResize();
+        _cityWindow.Controls.OfType<UnitSupportBox>().FirstOrDefault()?.Refresh();
     }
 
 

@@ -85,7 +85,7 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
         {
             city.GrowCity(GameScreen.Game);
             activeUnit.Dead = true;
-            activeUnit.MovePointsLost = activeUnit.MovePoints;
+            activeUnit.MovePointsLost = activeUnit.MaxMovePoints;
             GameScreen.Game.ChooseNextUnit();
         }
         else

@@ -102,7 +102,7 @@ namespace Civ2engine
                     {
                         case OrderType.Fortify:
                             unit.Order = (int)OrderType.Fortified;
-                            unit.MovePointsLost = unit.MovePoints;
+                            unit.MovePointsLost = unit.MaxMovePoints;
                             break;
                         case OrderType.GoTo:
                             if (unit.CurrentLocation.Map.IsValidTileC2(unit.GoToX, unit.GoToY))

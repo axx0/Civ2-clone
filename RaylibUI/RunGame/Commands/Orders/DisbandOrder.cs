@@ -40,6 +40,15 @@ public class DisbandOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcu
     private void Disband(Unit unit)
     {
         var game = GameScreen.Game;
+        DisbandUnit(game, unit);
+        game.ChooseNextUnit();
+    }
+
+    /// <summary>
+    /// Removes the unit (and what it carries), adding shields when it's inside one of its owner's cities.
+    /// </summary>
+    public static void DisbandUnit(Model.Core.IGame game, Unit unit)
+    {
         var tile = unit.CurrentLocation;
 
         // Inside one of its owner's cities, the unit is cashed in for half its build cost in shields
@@ -62,6 +71,5 @@ public class DisbandOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcu
         unit.CarriedUnits.Clear();
 
         game.UpdateTiles([tile]);
-        game.ChooseNextUnit();
     }
 }

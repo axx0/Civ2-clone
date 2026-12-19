@@ -69,7 +69,7 @@ namespace Model.Core.Cities
         public readonly SortedList<int, Improvement> OrderedImprovements = new();
         public IReadOnlyList<Improvement> Improvements => OrderedImprovements.Values.ToArray();
         public List<Unit> UnitsInCity => Location.UnitsHere;
-        public List<Unit> SupportedUnits => Owner.Units.Where(unit => unit.HomeCity == this).ToList();
+        public List<Unit> SupportedUnits => Owner.Units.Where(unit => unit.HomeCity == this && !unit.Dead).ToList();
         public bool AnyUnitsPresent() => Location.UnitsHere.Count > 0;
 
         public int FoodProduction { get; set; }

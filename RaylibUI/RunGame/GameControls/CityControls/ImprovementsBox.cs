@@ -99,8 +99,14 @@ public class ImprovementsBox : Listbox
                 {
                     if (i == 0 && button == Labels.Ok)
                     {
-                        city.SellImprovement(improvement);
+                        if (city.SellImprovement(improvement))
+                        {
+                            city.Owner.Money += improvement.Cost * 10;
+                        }
                         screen.Sounds.Play(SoundEvents.SellImprovement);
+                        _cityWindow.UpdateProduction();
+                        _cityWindow.RefreshHeader();
+                        screen.StatusPanel.Update();
                         Groups = MakeEntries(_cityWindow);
                         OnResize();
                     }

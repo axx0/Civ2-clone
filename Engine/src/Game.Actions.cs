@@ -108,7 +108,7 @@ namespace Civ2engine
                                 {
                                     unit.Order = (int)OrderType.Fortify;
                                 }
-                                unit.MovePointsLost = unit.MovePoints;
+                                unit.MovePointsLost = unit.MaxMovePoints;
                             }
                         }
                         else

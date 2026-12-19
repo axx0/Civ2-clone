@@ -71,7 +71,7 @@ namespace Civ2engine.UnitActions
             city.CalculateOutput(city.Owner.Government, game);
 
             unit.Dead = true;
-            unit.MovePointsLost = unit.MovePoints;
+            unit.MovePointsLost = unit.MaxMovePoints;
 
             if (tile.Fertility != -2)
             {
