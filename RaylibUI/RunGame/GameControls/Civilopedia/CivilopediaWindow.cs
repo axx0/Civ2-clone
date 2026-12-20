@@ -43,10 +43,10 @@ public class CivilopediaWindow : BaseDialog
         _pedia = civilopediaEntry;
         _rules = _gameScreen.Game.Rules;
 
-        _advances = _rules.Advances.Take(89).OrderBy(x => x.Name).ToList();
-        _improvements = _rules.Improvements.Skip(1).Take(_rules.FirstWonderIndex - 1).OrderBy(x => x.Name).ToList();
-        _wonders = _rules.Improvements.Skip(_rules.FirstWonderIndex).OrderBy(x => x.Name).ToList();
-        _units = _rules.UnitTypes.Take(51).OrderBy(x => x.Name).ToList();
+        _advances = _rules.Advances.Take(89).Where(a => !a.Unavailable).OrderBy(x => x.Name).ToList();
+        _improvements = _rules.Improvements.Skip(1).Take(_rules.FirstWonderIndex - 1).Where(i => i.Prerequisite != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
+        _wonders = _rules.Improvements.Skip(_rules.FirstWonderIndex).Where(i => i.Prerequisite != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
+        _units = _rules.UnitTypes.Take(62).Where(u => u.Prereq != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
         _govs = _rules.Governments.OrderBy(x => x.Name).ToList();
         for (var i = 0; i < _rules.Terrains[0].Length; i++)
         {

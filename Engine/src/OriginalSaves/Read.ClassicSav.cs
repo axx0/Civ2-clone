@@ -404,7 +404,7 @@ public class Read
                 TribeName = tribeName,
                 Adjective = adjective,
                 Money = money,
-                ReseachingAdvance = researchingAdvance,
+                ReseachingAdvance = researchingAdvance == 0xFF ? -1 : researchingAdvance,    // FF = no research
                 Advances = advances,
                 ScienceRate = scienceRate * 10,
                 TaxRate = taxRate * 10,

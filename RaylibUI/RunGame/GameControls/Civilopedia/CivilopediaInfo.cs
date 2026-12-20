@@ -30,25 +30,25 @@ public sealed class CivilopediaInfo : BaseControl
         {
             case CivilopediaInfoType.Advances:
                 var advance = advances[pedia.Id];
-                var preq1 = advance.Prereq1 != AdvancesConstants.Nil ? rules.Advances[advance.Prereq1] : null;
-                Advance? preq2 = advance.Prereq2 != AdvancesConstants.Nil ? rules.Advances[advance.Prereq2] : null;
+                var preq1 = advance.Prereq1 >= 0 ? rules.Advances[advance.Prereq1] : null;
+                Advance? preq2 = advance.Prereq2 >= 0 ? rules.Advances[advance.Prereq2] : null;
                 var advanceId = Array.FindIndex(rules.Advances, row => row == advance);
-                var allowed = rules.Advances.Where(a => a.Prereq1 == advanceId || a.Prereq2 == advanceId).ToArray();
+                var allowed = rules.Advances.Where(a => !a.Unavailable && (a.Prereq1 == advanceId || a.Prereq2 == advanceId)).ToArray();
                 Advance?[] allowedWith = new Advance[allowed.Length];
                 for (int i = 0; i < allowed.Length; i++)
                 {
-                    if (allowed[i].Prereq1 == advanceId && allowed[i].Prereq2 != AdvancesConstants.Nil)
+                    if (allowed[i].Prereq1 == advanceId && allowed[i].Prereq2 >= 0)
                     {
                         allowedWith[i] = rules.Advances[allowed[i].Prereq2];
                     }
-                    else if (allowed[i].Prereq2 == advanceId && allowed[i].Prereq1 != AdvancesConstants.Nil)
+                    else if (allowed[i].Prereq2 == advanceId && allowed[i].Prereq1 >= 0)
                     {
                         allowedWith[i] = rules.Advances[allowed[i].Prereq1];
                     }
                 }
-                var improvs = rules.Improvements.Where(i => i.Prerequisite == advanceId).ToArray();
-                var unts = rules.UnitTypes.Where(u => u.Prereq == advanceId).ToArray();
-                var endsWonder = rules.Improvements.Where(i => i.ExpiresAt == advanceId).ToArray();
+                var improvs = rules.Improvements.Where(i => i.Prerequisite == advanceId && (improvements.Contains(i) || wonders.Contains(i))).ToArray();
+                var unts = rules.UnitTypes.Where(u => u.Prereq == advanceId && units.Contains(u)).ToArray();
+                var endsWonder = rules.Improvements.Where(i => i.ExpiresAt == advanceId && wonders.Contains(i)).ToArray();
 
                 var icon =
                     new ImageBox(window, [new DialogSourceImage(active.PicSources["advanceCategories"][5 * advance.Epoch + advance.KnowledgeCategory])], true)
@@ -225,7 +225,7 @@ public sealed class CivilopediaInfo : BaseControl
             case CivilopediaInfoType.Improvements:
 
                 var improv = improvements[pedia.Id];
-                Advance? preq = improv.Prerequisite != -1 ? rules.Advances[improv.Prerequisite] : null;
+                Advance? preq = improv.Prerequisite >= 0 ? rules.Advances[improv.Prerequisite] : null;
 
                 icon = new ImageBox(window, [new DialogSourceImage(active.GetImprovementImage(improv, rules.FirstWonderIndex)) { Scale = 2 }], true)
                 {
@@ -291,8 +291,8 @@ public sealed class CivilopediaInfo : BaseControl
 
             case CivilopediaInfoType.Wonders:
                 var wonder = wonders[pedia.Id];
-                preq = wonder.Prerequisite != -1 ? rules.Advances[wonder.Prerequisite] : null;
-                Advance? expires = wonder.ExpiresAt != -1 ? rules.Advances[wonder.ExpiresAt] : null;
+                preq = wonder.Prerequisite >= 0 ? rules.Advances[wonder.Prerequisite] : null;
+                Advance? expires = wonder.ExpiresAt >= 0 ? rules.Advances[wonder.ExpiresAt] : null;
 
                 icon = new ImageBox(window, [new DialogSourceImage(active.GetImprovementImage(wonder, rules.FirstWonderIndex)) { Scale = 2 }], true)
                 {
@@ -370,7 +370,7 @@ public sealed class CivilopediaInfo : BaseControl
 
             case CivilopediaInfoType.Units:
                 var unit = units[pedia.Id];
-                preq = unit.Prereq != -1 ? rules.Advances[unit.Prereq] : null;
+                preq = unit.Prereq >= 0 ? rules.Advances[unit.Prereq] : null;
 
                 icon = new ImageBox(window, [new DialogSourceImage(active.PicSources["unit"][unit.Type]) { Scale = 2 }], true)
                 {

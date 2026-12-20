@@ -131,6 +131,13 @@ public class MovingPieces : IGameMode
 
     public bool HandleKeyPress(Shortcut command)
     {
+        // Enter with the active unit in a city opens the city (otherwise it ends the turn, as a global command)
+        if (command.Equals(new Shortcut(Key.Enter)) && _gameScreen.Player.ActiveUnit?.CurrentLocation?.CityHere is { } city)
+        {
+            _gameScreen.ShowCityWindow(city);
+            return true;
+        }
+
         if (Actions.ContainsKey(command))
         {
             Actions[command](_gameScreen.Game);

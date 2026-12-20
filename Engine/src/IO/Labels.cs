@@ -55,7 +55,24 @@ namespace Civ2engine.IO
                 if (labelPath == _currentPath) return;
 
                 _currentPath = labelPath;
+
+                // A scenario can have a shorter labels file (an older layout): the labels it lacks come from the base game's file
+                var baseLabelPath = rules != null ? Utils.GetFilePath("labels.txt") : null;
+                string[]? baseItems = null;
+                if (!string.IsNullOrWhiteSpace(baseLabelPath) && baseLabelPath != labelPath)
+                {
+                    TextFileParser.ParseFile(baseLabelPath, new LabelLoader());
+                    baseItems = Items;
+                }
+
                 TextFileParser.ParseFile(labelPath, new LabelLoader());
+
+                if (baseItems != null && Items != null && Items.Length < baseItems.Length)
+                {
+                    var merged = (string[])baseItems.Clone();
+                    Array.Copy(Items, merged, Items.Length);
+                    Items = merged;
+                }
             }
         }
     }

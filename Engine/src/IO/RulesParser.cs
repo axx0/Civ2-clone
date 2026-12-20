@@ -543,20 +543,30 @@ namespace Civ2engine.IO
             {
                 var parts = values[i].Split(';', StringSplitOptions.TrimEntries);
                 techs.Add(parts[0]);
-                Rules.AdvanceMappings.Add(parts[1].Split(" ", 2, StringSplitOptions.TrimEntries )[0], i);
+                // "no" and "nil" are reserved for the prerequisite columns, so placeholder advances named like that
+                // (several in some scenarios) aren't registered; for any other repeated name the first one stays
+                var shortName = parts[1].Split(" ", 2, StringSplitOptions.TrimEntries)[0];
+                if (!shortName.Equals("no", StringComparison.OrdinalIgnoreCase) &&
+                    !shortName.Equals("nil", StringComparison.OrdinalIgnoreCase))
+                {
+                    Rules.AdvanceMappings.TryAdd(shortName, i);
+                }
             }
 
             Rules.Advances = techs.Select((line, index) =>
             {
                 var text = line.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                var prereq1 = Rules.AdvanceMappings.TryGetValue(text[3], out var p1) ? p1 : -1;
+                var prereq2 = Rules.AdvanceMappings.TryGetValue(text[4], out var p2) ? p2 : -1;
                 return new Advance
                 {
                     Index = index,
+                    Unavailable = prereq1 == AdvancesConstants.No || prereq2 == AdvancesConstants.No,
                     Name = text[0],
                     AIvalue = int.TryParse(text[1], out int val) ? val : 1,
                     Modifier = int.TryParse(text[2], out val) ? val : 0,
-                    Prereq1 = Rules.AdvanceMappings.TryGetValue(text[3], out val) ? val : -1,
-                    Prereq2 = Rules.AdvanceMappings.TryGetValue(text[4], out val) ? val : -1,
+                    Prereq1 = prereq1,
+                    Prereq2 = prereq2,
                     Epoch = int.TryParse(text[5], out val) ? val : 0,
                     KnowledgeCategory = int.TryParse(text[6], out val) ? val : 0
                 };
