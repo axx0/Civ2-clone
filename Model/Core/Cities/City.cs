@@ -52,6 +52,11 @@ namespace Model.Core.Cities
         public int NetTrade { get; set; }
         public string Name { get; set; }
         public int NoOfSpecialistsx4 { get; set; }
+
+        /// <summary>
+        /// What each specialist does, see Civ2engine.CitySpecialists for how it is kept in step with the worked tiles.
+        /// </summary>
+        public List<SpecialistType> Specialists { get; set; } = new();
         public IProductionOrder ItemInProduction { get; set; }
         public int ActiveTradeRoutes { get; set; }
         public Commodity[]? CommoditySupplied { get; set; }
@@ -64,7 +69,9 @@ namespace Model.Core.Cities
         public int NoOfTradeIcons { get; set; }
 
         public int HappyCitizens { get; set; }
+        /// <summary>Unhappy citizens, angry ones included</summary>
         public int UnhappyCitizens { get; set; }
+        public int AngryCitizens { get; set; }
 
         public readonly SortedList<int, Improvement> OrderedImprovements = new();
         public IReadOnlyList<Improvement> Improvements => OrderedImprovements.Values.ToArray();

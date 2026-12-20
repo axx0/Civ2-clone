@@ -90,6 +90,7 @@ namespace Civ2engine.Scripting
         public Effects Veteran = Effects.Veteran;
         public Effects ContentFace = Effects.ContentFace;
         public Effects HappyFace = Effects.HappyFace;
+        public Effects NoUnhappy = Effects.NoUnhappy;
         public Effects TaxMultiplier = Effects.TaxMultiplier;
         public Effects LuxMultiplier = Effects.LuxMultiplier;
         public Effects ScienceMultiplier = Effects.ScienceMultiplier;

@@ -35,6 +35,7 @@ public class JsonCityData
         CommoditySupplied = city.CommoditySupplied?.Select(c=>c.Id).ToArray();
         CommodityDemanded = city.CommodityDemanded?.Select(c=>c.Id).ToArray();
         TradeRoutePartnerCity = city.TradeRoutePartnerCity;
+        Specialists = city.Specialists.Select(s => (int)s).ToArray();
         CommodityInRoute = city.CommodityInRoute != null ? city.CommodityInRoute.Select(c=>c.Id).ToArray() : null;
         Workers = city.Location.Map.CityRadius(city.Location, true).Select(c=> c != null && c.WorkedBy == city).ToArray().Clamp();
         Improvements = gameRules.Improvements.Select(possible=>city.Improvements.Any(actual=> actual == possible)).ToArray().Clamp();
@@ -58,6 +59,9 @@ public class JsonCityData
     public int[]? CommoditySupplied { get; set; }
     public int[]? CommodityDemanded { get; set; }
     public int[]? TradeRoutePartnerCity { get; set; }
+
+    /// <summary>What each specialist does (1 entertainer, 2 taxman, 3 scientist); missing in older saves</summary>
+    public int[]? Specialists { get; set; }
     public int[]? CommodityInRoute { get; set; }
     public bool[] Workers { get; set; }
     public bool[] Improvements { get; set; }

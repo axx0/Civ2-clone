@@ -16,7 +16,11 @@ civ.getImprovement(2).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.
 civ.getImprovement(3).Effects.Add(civ.core.Effects.FoodStorage, 50)
 
 --Temple,                   4,  1,    Cer,
+-- (The old ContentFace effect below is only used by the rough city display and goes when the display uses the happiness calculation)
 civ.getImprovement(4).Effects.Add(civ.core.Effects.ContentFace, 2)
+-- Happiness effects, see Happiness (Civ2) on the Civ2 wiki. Tech ids are advance indexes: 15 Communism, 24 Electronics, 56 Mysticism, 67 Railroad, 82 Theology
+civ.getImprovement(4).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1 })
+civ.getImprovement(4).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 56 }) -- 56 = Mysticism
 --MarketPlace,              8,  1,    Cur,
 civ.getImprovement(5).Effects.Add(civ.core.Effects.TaxMultiplier, 50)
 civ.getImprovement(5).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
@@ -24,6 +28,7 @@ civ.getImprovement(5).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
 civ.getImprovement(6).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 --Courthouse,               8,  1,    CoL,
 civ.getImprovement(7).Effects.Add(civ.core.Effects.ReduceCorruption, 50)
+civ.getImprovement(7).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Government = 6 })
 --City Walls,               8,  0,    Mas,
 civ.getImprovement(8).Effects.Add(civ.core.Effects.Walled, 200);
 --Aqueduct,                 8,  2,    Cst,
@@ -31,11 +36,16 @@ civ.getImprovement(8).Effects.Add(civ.core.Effects.Walled, 200);
 civ.getImprovement(10).Effects.Add(civ.core.Effects.TaxMultiplier, 50)
 civ.getImprovement(10).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
 --Cathedral,                12, 3,    MT,
+civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 3 })
+civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 82 })	-- 82 = theology
+civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = -1, Government = 3 })
 --University,               16, 3,    Uni,
 civ.getImprovement(12).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 --Mass Transit,             16, 4,    MP,
 civ.getImprovement(13).Effects.Add(civ.core.Effects.EliminatePopulationPollution, 1)
 --Colosseum,                10, 4,    Cst,
+civ.getImprovement(14).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 3 })
+civ.getImprovement(14).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 24 }) -- 24 = electronics
 --Factory,                  20, 4,    Ind,
 civ.getImprovement(15).Effects.Add(civ.core.Effects.ShieldMultiplier, 50)
 --Manufacturing Plant,      32, 6,    Rob,
@@ -80,3 +90,18 @@ civ.getImprovement(32).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain
 civ.getImprovement(34).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.Sea)
 civ.getImprovement(34).Effects.Add(civ.core.Effects.OceanRequired, 1)
 --Beyond this number TOT and MPG have different improvements!!! need to check which we're in before continuing
+
+-- Wonders (indexes of the original Civ2 / Civ2 Gold rules; Test of Time and scenarios with other wonders need their own values)
+--Hanging Gardens, +1 happy in all cities, +2 more in the city that has it; obsolete with Railroad (rules)
+civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, AllCities = true })
+civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 2 })
+--Oracle, doubles the effect of temples in all cities
+civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, AllCities = true })
+--Michelangelo's Chapel, acts as a cathedral in every city
+civ.getImprovement(49).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Provides = 11, AllCities = true })
+--Shakespeare's Theatre, nobody in its city is unhappy
+civ.getImprovement(52).addHappinessEffect({ Effect = civ.core.Effects.NoUnhappy, Value = 1 })
+--J. S. Bach's Cathedral, 2 unhappy citizens content in every city
+civ.getImprovement(54).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 2, AllCities = true })
+--Cure for Cancer, 1 more happy citizen in every city
+civ.getImprovement(66).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, AllCities = true })

@@ -20,6 +20,8 @@ namespace Model.Constants
         ShieldMultiplier = 15,
         OceanRequired = 16,
         PowerPlantMultiplier = 17,
+        /// <summary>Nobody in the city is unhappy (Shakespeare's Theatre)</summary>
+        NoUnhappy = 18,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -212,6 +213,7 @@ public class GameSerializer
                 .Select(c => rules.CaravanCommoditie[c]).ToArray(),
             //CommodityInRoute = commodityInRoute.Select(c => (CommodityType)c).ToArray(),
             TradeRoutePartnerCity = cityData.TradeRoutePartnerCity,
+            Specialists = (cityData.Specialists ?? []).Select(s => (SpecialistType)Math.Clamp(s, 1, 3)).ToList(),
             //Science = science,    //what does this mean???
             //Tax = tax,
             //NoOfTradeIcons = noOfTradeIcons,

@@ -22,7 +22,8 @@ public static class CityResourcesExtensions
 
     public static int GetScience(this City city)
     {
-        return (int)(city.GetBaseScience() * city.GetMultiplier(Effects.ScienceMultiplier));
+        var specialistScience = city.CountSpecialists(SpecialistType.Scientist) * CitySpecialists.ScientistScience;
+        return (int)((city.GetBaseScience() + specialistScience) * city.GetMultiplier(Effects.ScienceMultiplier));
     }
 
     private static int GetBaseLuxury(this City city)
@@ -32,7 +33,8 @@ public static class CityResourcesExtensions
 
     public static int GetLuxury(this City city)
     {
-        return (int)(city.GetBaseLuxury() * city.GetMultiplier(Effects.LuxMultiplier));
+        var specialistLuxury = city.CountSpecialists(SpecialistType.Entertainer) * CitySpecialists.EntertainerLuxury;
+        return (int)((city.GetBaseLuxury() + specialistLuxury) * city.GetMultiplier(Effects.LuxMultiplier));
     }
 
     /// <summary>
@@ -40,7 +42,8 @@ public static class CityResourcesExtensions
     /// </summary>
     public static int GetTax(this City city)
     {
-        return (int)((city.Trade - GetBaseLuxury(city) - GetBaseScience(city)) *
+        var specialistTax = city.CountSpecialists(SpecialistType.Taxman) * CitySpecialists.TaxmanTax;
+        return (int)((city.Trade - GetBaseLuxury(city) - GetBaseScience(city) + specialistTax) *
                      GetMultiplier(city, Effects.TaxMultiplier));
     }
 

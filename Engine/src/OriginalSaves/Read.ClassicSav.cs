@@ -1001,6 +1001,7 @@ public class Read
                 NetTrade = netTrade,
                 Name = name,
                 NoOfSpecialistsx4 = noOfSpecialistsx4,
+                Specialists = specialists.Where(s => s > 0).Select(s => (SpecialistType)s).ToList(),
                 ItemInProduction = itemInProduction >= 0 ? productionItems[itemInProduction] :
                         productionItems[totalUnitOrders - itemInProduction - 1],
                 ActiveTradeRoutes = activeTradeRoutes,

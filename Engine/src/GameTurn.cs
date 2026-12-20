@@ -65,6 +65,12 @@ namespace Civ2engine
                     }
                 }
 
+                // The mood of the city is worked out when it is the city's turn to be processed
+                var moods = city.GetMoods(game);
+                city.HappyCitizens = moods.Happy;
+                city.UnhappyCitizens = moods.Unhappy + moods.Angry;
+                city.AngryCitizens = moods.Angry;
+
                 if (city.UnhappyCitizens > 0)
                 {
                     if (city.WeLoveKingDay)
@@ -73,7 +79,7 @@ namespace Civ2engine
                         city.WeLoveKingDay = false;
                     }
 
-                    if (city.UnhappyCitizens > city.HappyCitizens)
+                    if (moods.IsDisorder)
                     {
                         player.CivilDisorder(city);
                         city.CivilDisorder = true;
@@ -95,7 +101,7 @@ namespace Civ2engine
                         player.OrderRestored(city);
                     }
 
-                    if (city.HappyCitizens >= city.Size - city.UnhappyCitizens - city.HappyCitizens)
+                    if (moods.IsCelebrating)
                     {
                         if (!city.WeLoveKingDay)
                         {

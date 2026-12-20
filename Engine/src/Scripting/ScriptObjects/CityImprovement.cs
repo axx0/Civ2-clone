@@ -42,5 +42,26 @@ public class CityImprovement
         _improvement.TerrainEffects.Add(effect);
     }
 
+    /// <summary>
+    /// Adds a happiness effect, e.g.
+    /// <c>addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 56 })</c>.
+    /// Optional: Tech, Government, AllCities, Doubles, Provides.
+    /// </summary>
+    public void addHappinessEffect(LuaTable values)
+    {
+        var table = (IDictionary<object, object>)values;
+        var effect = new HappinessEffect
+        {
+            Effect = (Effects)System.Convert.ToInt32(values[nameof(HappinessEffect.Effect)]),
+            Value = table.ContainsKey(nameof(HappinessEffect.Value)) ? System.Convert.ToInt32(values[nameof(HappinessEffect.Value)]) : 0
+        };
+        if (table.TryGetValue(nameof(HappinessEffect.Tech), out var tech)) effect.Tech = System.Convert.ToInt32(tech);
+        if (table.TryGetValue(nameof(HappinessEffect.Government), out var government)) effect.Government = System.Convert.ToInt32(government);
+        if (table.TryGetValue(nameof(HappinessEffect.AllCities), out var allCities)) effect.AllCities = System.Convert.ToBoolean(allCities);
+        if (table.TryGetValue(nameof(HappinessEffect.Doubles), out var doubles)) effect.Doubles = System.Convert.ToInt32(doubles);
+        if (table.TryGetValue(nameof(HappinessEffect.Provides), out var provides)) effect.Provides = System.Convert.ToInt32(provides);
+        _improvement.HappinessEffects.Add(effect);
+    }
+
     public Dictionary<Effects, int> Effects => _improvement.Effects;
 }
