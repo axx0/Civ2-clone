@@ -7,7 +7,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class ChangeMoney(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatChangeMoneyCommand, [new Shortcut(Key.F9, shift: true)])
+public class ChangeMoney(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatChangeMoneyCommand, [new Shortcut(Key.F9, shift: true)])
 {
     private CivDialog? _selectTribeDialog;
     private CivDialog? _enterNewMoneyDialog;

@@ -6,7 +6,7 @@ using Raylib_CSharp.Logging;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class SetGameYear(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatSetGameYear, [new Shortcut(Key.F4, shift: true)])
+public class SetGameYear(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatSetGameYear, [new Shortcut(Key.F4, shift: true)])
 {
     private CivDialog? _setGameYearDialog;
     private const string NewTurnNumber = "New Turn Number";

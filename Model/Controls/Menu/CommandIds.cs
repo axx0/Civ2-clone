@@ -63,6 +63,7 @@ public static class CommandIds
     public const string SaveMap = "SAVE_MAP";
     public const string LoadMap = "LOAD_MAP";
     
+    public const string CheatToggleMode = "CHEAT_TOGGLE_MODE";
     public const string CheatCreateUnit = "CHEAT_CREATE_UNIT";
     public const string CheatRevealMapCommand = "CHEAT_REVEAL_MAP";
     public const string CheatSetHumanPlayer = "CHEAT_SET_HUMAN_PLAYER";

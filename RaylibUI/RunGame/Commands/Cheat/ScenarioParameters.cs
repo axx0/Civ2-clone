@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class ScenarioParameters(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatSetScenarioParameters, [new Shortcut(Key.P, ctrl: true, shift: true)])
+public class ScenarioParameters(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatSetScenarioParameters, [new Shortcut(Key.P, ctrl: true, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 

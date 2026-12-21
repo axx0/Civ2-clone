@@ -16,7 +16,7 @@ using RaylibUI.Controls;
 namespace RaylibUI.RunGame.Commands.Cheat;
 
 public class CreateUnit(GameScreen gameScreen)
-    : AlwaysOnCommand(gameScreen, CommandIds.CheatCreateUnit, [new Shortcut(Key.F1, true)])
+    : CheatCommand(gameScreen, CommandIds.CheatCreateUnit, [new Shortcut(Key.F1, true)])
 {
     private DynamicSizingDialog? _selectUnitDialog;
     private IUserInterface? _activeUserInterface;

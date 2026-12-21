@@ -8,7 +8,7 @@ using Model.Core.Mapping;
 namespace RaylibUI.RunGame.Commands.Cheat;
 
 // TODO: For parity with civ2, this needs a second dialog for editing terrain features (improvements, river, etc.) not just terrain type.
-public class ChangeTerrainAtCursor(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatChangeTerrainAtCursor, [new Shortcut(Key.F8, shift: true)])
+public class ChangeTerrainAtCursor(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatChangeTerrainAtCursor, [new Shortcut(Key.F8, shift: true)])
 {
     private Tile? cursorTile;
     private CivDialog? _selectNewTerrainKind;

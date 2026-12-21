@@ -11,7 +11,7 @@ using RaylibUI.RunGame.Commands.Orders;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class EditUnit(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatEditUnit, [new Shortcut(Key.U, ctrl: true, shift: true)])
+public class EditUnit(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatEditUnit, [new Shortcut(Key.U, ctrl: true, shift: true)])
 {
     private Tile? _cursorTile;
     private List<Unit>? _unitsAtCursor;

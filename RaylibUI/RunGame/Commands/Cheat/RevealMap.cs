@@ -9,7 +9,7 @@ using Model.Core.Mapping;
 namespace RaylibUI.RunGame.Commands.Cheat;
 
 [UsedImplicitly]
-public class RevealMap(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatRevealMapCommand, [new Shortcut(Key.F2, shift: true)])
+public class RevealMap(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatRevealMapCommand, [new Shortcut(Key.F2, shift: true)])
 {
     private CivDialog? _revealMapDialog;
     private Tile? _cachedActive;

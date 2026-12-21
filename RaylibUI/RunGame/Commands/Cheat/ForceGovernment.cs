@@ -11,7 +11,7 @@ namespace RaylibUI.RunGame.Commands.Cheat;
 // This functionally changes the player's government.
 // But doesn't include the Tax Rate or "$LEADER proclaimed $TITLE of ..." newspaper dialog.
 // After we implement the Revolution / standard government changes in normal gameplay, this cheat should reuse those dialogs.
-public class ForceGovernment(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatForceGovernment, [new Shortcut(Key.F7, shift: true)])
+public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatForceGovernment, [new Shortcut(Key.F7, shift: true)])
 {
     private CivDialog? _selectTribeDialog;
     private CivDialog? _chooseGovtDialog;

@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class EditTechnologies(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatEditTechnologies, [new Shortcut(Key.F6, ctrl: true, shift: true)])
+public class EditTechnologies(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatEditTechnologies, [new Shortcut(Key.F6, ctrl: true, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 

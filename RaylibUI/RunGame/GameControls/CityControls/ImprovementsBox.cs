@@ -48,6 +48,13 @@ public class ImprovementsBox : Listbox
         base.OnResize();
     }
 
+    /// <summary>Rebuilds the list after the city's improvements changed.</summary>
+    public void Refresh()
+    {
+        Groups = MakeEntries(_cityWindow);
+        OnResize();
+    }
+
     static List<ListboxGroup> MakeEntries(CityWindow cityWindow)
     {
         var active = cityWindow.MainWindow.ActiveInterface;

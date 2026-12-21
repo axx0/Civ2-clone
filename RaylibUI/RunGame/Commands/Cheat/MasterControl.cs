@@ -8,7 +8,7 @@ namespace RaylibUI.RunGame.Commands;
 
 [UsedImplicitly]
 public class MasterControl(GameScreen gameScreen)
-    : AlwaysOnCommand(gameScreen, CommandIds.CheatMasterControl, [])
+    : CheatCommand(gameScreen, CommandIds.CheatMasterControl, [])
 {
     public override void Action()
     {

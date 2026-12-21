@@ -453,7 +453,8 @@ public class GameScreen : BaseScreen
         IList<DialogImage>? dialogImage = null,
         ListboxDefinition? listBox = null,
         IList<string>? extraOptions = null,
-        int? selectedOption = null)
+        int? selectedOption = null,
+        IList<string>? extraButtons = null)
     {
         var popupBox = MainWindow.ActiveInterface.GetDialog(dialogName);
         if (popupBox != null)
@@ -475,6 +476,14 @@ public class GameScreen : BaseScreen
             {
                 dialog.OptionsDef ??= new();
                 dialog.OptionsDef.SelectedId = selectedOption;
+            }
+            if (extraButtons is { Count: > 0 })
+            {
+                // Buttons of our own go just before OK. The list is copied since the dialog definition is shared.
+                var buttons = (dialog.Button ?? []).ToList();
+                var okIndex = buttons.FindIndex(b => string.Equals(b, Labels.Ok, StringComparison.OrdinalIgnoreCase));
+                buttons.InsertRange(okIndex < 0 ? buttons.Count : okIndex, extraButtons);
+                dialog.Button = buttons;
             }
             if (checkboxStates != null)
             {

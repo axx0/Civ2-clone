@@ -481,7 +481,7 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
             {
                 new("&Cheat", Shortcut.None, Key.C),
                 new("Toggle Cheat Mode|Ctrl+K", new Shortcut(Key.K, ctrl: true),
-                    Key.None),
+                    Key.None, CheatToggleMode),
                 new("-", Shortcut.None, Key.None),
                 new("Create &Unit|Shift+F1", new Shortcut(Key.F1, shift: true),
                     Key.U, CheatCreateUnit),

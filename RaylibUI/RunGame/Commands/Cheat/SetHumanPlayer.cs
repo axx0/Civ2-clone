@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class SetHumanPlayer(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatSetHumanPlayer, [new Shortcut(Key.F3, shift: true)])
+public class SetHumanPlayer(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatSetHumanPlayer, [new Shortcut(Key.F3, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 

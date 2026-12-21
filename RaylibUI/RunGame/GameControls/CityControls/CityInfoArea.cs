@@ -102,6 +102,12 @@ public class CityInfoArea : BaseControl
         Controls.Add(new UnitsPresentBox(controller, this));
     }
 
+    /// <summary>Rebuilds the units present and supported after units were added or removed.</summary>
+    public void RefreshUnits()
+    {
+        Controls.OfType<UnitsPresentBox>().FirstOrDefault()?.RefreshInfoArea();
+    }
+
     public override void OnResize()
     {
         _cityWindow.Place(this, _props.InfoPanel.Box);

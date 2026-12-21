@@ -58,7 +58,10 @@
         public bool WarnChangProductWillCostShields { get; set; } = true;
         public bool ZoomToCityNotDefaultAction { get; set; }
 
-        public bool CheatPenaltyWarningDisabled { get; set; }
+        /// <summary>
+        /// Cheat mode was enabled in this game (permanent). The Cheat menu itself is <see cref="CheatMenu"/>.
+        /// </summary>
+        public bool CheatMode { get; set; }
         public bool Grid { get; set; }
         public bool ScoringComplete { get; set; }
         public bool ScenarioFile { get; set; }
@@ -89,7 +92,7 @@
             CivilopediaForAdvances = optionsArray[20];
             HighCouncil = optionsArray[21];
             AnimatedHeralds = optionsArray[22];
-            CheatPenaltyWarningDisabled = optionsArray[23];
+            CheatMode = optionsArray[23];
             ScoringComplete = optionsArray[24];
             ScenarioFile = optionsArray[25];
             ScenarioFlagToggled = optionsArray[26];

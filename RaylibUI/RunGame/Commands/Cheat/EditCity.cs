@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class EditCity(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatEditCity, [new Shortcut(Key.C, ctrl: true, shift: true)])
+public class EditCity(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatEditCity, [new Shortcut(Key.C, ctrl: true, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 

@@ -2,6 +2,7 @@ using Civ2engine;
 using Civ2engine.Production;
 using Model;
 using Model.Controls;
+using Model.Core;
 using Raylib_CSharp.Colors;
 using Raylib_CSharp.Rendering;
 using Raylib_CSharp.Textures;
@@ -65,7 +66,8 @@ public class ProductionBox : BaseControl
                     Rows = 13,
                     Groups = _canProduce.Select((p, ind) => p.GetBuildListEntry(_active, _city, ind, _shieldBoxRows, ProgressAfterSwitch(p))).ToList(),
                     SelectedId = _canProduce.IndexOf(_city.ItemInProduction)
-                });
+                },
+                extraButtons: cityWindow.CurrentGameScreen.Game.Options.CheatMenu ? [Labels.For(LabelIndex.Cheat)] : null);
         };
 
         _icon = new ImageBox(_cityWindow, _city.ItemInProduction.GetIcon(_active));
@@ -220,6 +222,15 @@ public class ProductionBox : BaseControl
 
     private void BuildDialogClosed(string button, int selectedIndex, IList<bool>? chx, IDictionary<string, string>? txt)
     {
+        if (button == Labels.For(LabelIndex.Cheat))
+        {
+            if (selectedIndex >= 0 && selectedIndex < _canProduce.Count)
+            {
+                CheatBuild(_canProduce[selectedIndex]);
+            }
+            return;
+        }
+
         if (button == Labels.Ok && selectedIndex != -1 && _city.ItemInProduction != _canProduce[selectedIndex])
         {
             var newItem = _canProduce[selectedIndex];
@@ -232,6 +243,39 @@ public class ProductionBox : BaseControl
             ChangeProduction(newItem);
             ChangeProductionDisplay();
         }
+    }
+
+    // From DEBUG.TXT (@FREEBIE) of the original game, it isn't in game.txt or labels.txt
+    private const string CheatBuiltText = ">Pouf!< Construction complete.";
+
+    /// <summary>
+    /// Cheat mode: builds the item at once. The city's production and shields stay as they were.
+    /// </summary>
+    private void CheatBuild(IProductionOrder item)
+    {
+        var screen = _cityWindow.CurrentGameScreen;
+        if (!item.CompleteProduction(_city, screen.Game.Rules))
+        {
+            return;
+        }
+
+        _cityWindow.Controls.OfType<ImprovementsBox>().FirstOrDefault()?.Refresh();
+        _cityWindow.Controls.OfType<CityInfoArea>().FirstOrDefault()?.RefreshUnits();
+        _cityWindow.UpdateProduction();
+        _cityWindow.RefreshHeader();
+        screen.StatusPanel.Update();
+
+        var elements = new DialogElements(new PopupBox
+        {
+            Title = " ",
+            Width = 443,
+            Text = [CheatBuiltText],
+            LineStyles = [TextStyles.Left],
+            Button = [Labels.Ok]
+        });
+        CivDialog? dialog = null;
+        dialog = new CivDialog(screen.Main, elements, (_, _, _, _) => screen.CloseDialog(dialog));
+        screen.ShowDialog(dialog, stack: true);
     }
 
     /// <summary>

@@ -487,7 +487,7 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
             {
                 new("&Cheat", Shortcut.None, Key.C),
                 new("Toggle Cheat Mode|Ctrl+K", new Shortcut(Key.K, ctrl: true),
-                    Key.None),
+                    Key.None, CheatToggleMode),
                 new("-", Shortcut.None, Key.None),
                 new("Create &Unit|Shift+F1", new Shortcut(Key.F1, shift: true),
                     Key.U, CheatCreateUnit),
@@ -541,7 +541,7 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
             {
                 new("&Map", Shortcut.None, Key.M),
                 new("Toggle Cheat Mode|Ctrl+K", new Shortcut(Key.K, ctrl: true),
-                    Key.None),
+                    Key.None, CheatToggleMode),
                 new("-", Shortcut.None, Key.None),
                 new("&Select Map|Ctrl+Shift+1",
                     new Shortcut(Key.D1, ctrl: true, shift: true), Key.S),

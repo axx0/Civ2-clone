@@ -6,7 +6,7 @@ using Model.Core.Units;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class DestroyUnitsAtCursor(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatDestroyAllUnitsAtCursor, [new Shortcut(Key.D, ctrl: true, shift: true)])
+public class DestroyUnitsAtCursor(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatDestroyAllUnitsAtCursor, [new Shortcut(Key.D, ctrl: true, shift: true)])
 {
     public override void Action()
     {

@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class TechologyAdvance(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatTechAdvance, [new Shortcut(Key.F6, shift: true)])
+public class TechologyAdvance(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatTechAdvance, [new Shortcut(Key.F6, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 

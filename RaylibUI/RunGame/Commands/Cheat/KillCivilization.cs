@@ -5,7 +5,7 @@ using Model.Controls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-public class KillCivilization(GameScreen gameScreen) : AlwaysOnCommand(gameScreen, CommandIds.CheatKillCiv, [new Shortcut(Key.F5, shift: true)])
+public class KillCivilization(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatKillCiv, [new Shortcut(Key.F5, shift: true)])
 {
     private CivDialog? _placeholderDialog;
 
