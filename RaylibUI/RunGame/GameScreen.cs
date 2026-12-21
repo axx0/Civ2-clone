@@ -285,7 +285,7 @@ public class GameScreen : BaseScreen
     {
         replaceStrings ??= new List<string>
             { city.Name, city.ItemInProduction.GetDescription(), city.Owner.Adjective, Labels.For(LabelIndex.builds) };
-        ShowPopup(dialog,
+        QueueTurnDialog(() => ShowPopup(dialog,
             handleButtonClick: (s, i, arg3, arg4) =>
             {
                 if (i == 0)
@@ -296,7 +296,46 @@ public class GameScreen : BaseScreen
             replaceNumbers: replaceNumbers,
             options: [Labels.For(LabelIndex.ZoomToCity), Labels.For(LabelIndex.Continue)],
             replaceStrings: replaceStrings,
-            dialogImage: dialogImage);
+            dialogImage: dialogImage));
+    }
+
+    /// <summary>
+    /// Dialogs about the cities (and research) that come up while the player's cities are processed, in order
+    /// </summary>
+    private readonly Queue<Action> _turnDialogs = new();
+
+    /// <summary>
+    /// Holds the turn steps, so the next city isn't processed until the dialogs of this one have been dealt with
+    /// </summary>
+    private Action? _releaseTurnSteps;
+
+    /// <summary>
+    /// Show a dialog of the city processing once every dialog before it has been closed (never on top of another).
+    /// The game waits for it: the next city is only processed after all of these dialogs are closed.
+    /// </summary>
+    public void QueueTurnDialog(Action show)
+    {
+        _turnDialogs.Enqueue(show);
+        _releaseTurnSteps ??= Game.Scheduler.Hold();
+    }
+
+    /// <summary>
+    /// Shows the next queued dialog when nothing else is open, and lets the game go on when there are none left
+    /// </summary>
+    private void ShowQueuedTurnDialogs()
+    {
+        if (IsAnimating || HasDialogs || _waitingDialogs.Count > 0) return;
+
+        if (_turnDialogs.Count > 0)
+        {
+            _turnDialogs.Dequeue()();
+        }
+        else if (_releaseTurnSteps != null)
+        {
+            var release = _releaseTurnSteps;
+            _releaseTurnSteps = null;
+            release();
+        }
     }
 
     private readonly Dictionary<IControlLayout, Action> _dialogClosedActions = new();
@@ -497,7 +536,7 @@ public class GameScreen : BaseScreen
     /// The map, menu bar and panels don't respond while a move or attack plays and during other players' turns
     /// (dialogs still do)
     /// </summary>
-    public override bool IsInputBlocked => IsAnimating || ActiveMode == Processing;
+    public override bool IsInputBlocked => IsAnimating || ActiveMode == Processing || Game.Scheduler.HasPendingSteps;
 
     /// <summary>
     /// The menu bar can't be used while input is blocked or a dialog is open.
@@ -675,6 +714,7 @@ public class GameScreen : BaseScreen
             }
         }
 
+        ShowQueuedTurnDialogs();
         RunTurnSteps();
         PlayQueuedMove();
 

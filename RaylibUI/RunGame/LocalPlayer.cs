@@ -90,7 +90,7 @@ public class LocalPlayer : IPlayer
     public void SelectNewAdvance(List<Advance> researchPossibilities)
     {
         var activeInterface = _gameScreen.Main.ActiveInterface;
-        _gameScreen.ShowPopup("RESEARCH", (s, i, arg3, arg4) =>
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("RESEARCH", (s, i, arg3, arg4) =>
             {
                 Civilization.ReseachingAdvance = researchPossibilities[i].Index;
             }, replaceStrings: [activeInterface.GetScientistName(Civilization.Epoch)],
@@ -106,7 +106,7 @@ public class LocalPlayer : IPlayer
                                 new() { Text = a.Name, Xoffset = 2 * 36 + 2 } ],
                     Height = 23
                 }).ToList()
-            });
+            }));
     }
 
     public void CantProduce(City city, IProductionOrder? newItem)
@@ -146,7 +146,8 @@ public class LocalPlayer : IPlayer
                 break;
             case 48:  // Caravan
             case 49:  // Freight
-                _gameScreen.ShowPopup("CARAVANBUILT", replaceStrings: [city.Name, unit.Name]);
+                _gameScreen.QueueTurnDialog(() =>
+                    _gameScreen.ShowPopup("CARAVANBUILT", replaceStrings: [city.Name, unit.Name]));
                 break;
         }
     }
@@ -193,12 +194,12 @@ public class LocalPlayer : IPlayer
     public void NotifyAdvanceResearched(int advance)
     {
         var activeInterface = _gameScreen.Main.ActiveInterface;
-        _gameScreen.ShowPopup("CIVADVANCE",
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("CIVADVANCE",
             replaceStrings: new[]
             {
                 Civilization.Adjective, activeInterface.GetScientistName(Civilization.Epoch),
                 _gameScreen.Game.Rules.Advances[advance].Name
-            });
+            }));
     }
 
     public void FoodShortage(City city)

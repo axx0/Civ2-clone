@@ -1,5 +1,7 @@
 ﻿using Civ2engine.Advances;
 using Civ2engine.Production;
+using System.Linq;
+using Model.Core.Cities;
 using Model.Core.Player;
 
 namespace Civ2engine
@@ -21,156 +23,165 @@ namespace Civ2engine
         /// </remarks>
         public static void CitiesTurn(this Game game, IPlayer player)
         {
-            var activeCiv = game.GetActiveCiv;
+            foreach (var city in game.GetActiveCiv.Cities.ToList())
+            {
+                game.CityTurn(player, city);
+            }
+        }
+
+        /// <summary>
+        /// Processes one city for the start of its owner's turn (all cities one after the other is
+        /// <see cref="CitiesTurn"/>). The game runs these as separate steps, so what a city shows the player
+        /// (disorder, finished production...) can be dealt with before the next city is processed.
+        /// </summary>
+        public static void CityTurn(this Game game, IPlayer player, City city)
+        {
+            var activeCiv = city.Owner;
             var currentScienceCost = AdvanceFunctions.CalculateScienceCost(game, activeCiv);
 
             var rules = game.Rules;
-            
+
             var foodRows = rules.Cosmic.RowsFoodBox;
             var shieldRows = rules.Cosmic.RowsShieldBox;
 
-            foreach (var city in activeCiv.Cities)
+            city.ImprovementSold = false;
+
+            // Change food in storage
+            city.FoodInStorage += city.SurplusHunger;
+
+            var shields = city.Production;
+
+            //TODO: Combine these calls
+            var tax = city.GetTax();
+            var science = city.GetScience();
+
+            // Change city size
+            if (city.FoodInStorage < 0)
             {
-                city.ImprovementSold = false;
+                city.FoodInStorage = 0;
+                city.ShrinkCity(game);
 
-                // Change food in storage
-                city.FoodInStorage += city.SurplusHunger;
-
-                var shields = city.Production;
-
-                //TODO: Combine these calls
-                var tax = city.GetTax();
-                var science = city.GetScience();
-
-                // Change city size
-                if (city.FoodInStorage < 0)
+                game.UpdateTiles([city.Location]);
+                player.CityDecrease(city);
+            }
+            else if (city.SurplusHunger < 0 && city.FoodInStorage + city.SurplusHunger < 0)
+            {
+                player.FoodShortage(city);
+            }
+            else
+            {
+                var maxFood = (city.Size + 1) * foodRows;
+                if (city.FoodInStorage > maxFood)
                 {
-                    city.FoodInStorage = 0;
-                    city.ShrinkCity(game);
-
-                    game.UpdateTiles([city.Location]);
-                    player.CityDecrease(city);
+                    city.GrowCity(game);
+                    city.ResetFoodStorage(foodRows);
                 }
-                else if (city.SurplusHunger < 0 && city.FoodInStorage + city.SurplusHunger < 0)
+            }
+
+            // The mood of the city is worked out when it is the city's turn to be processed
+            var moods = city.GetMoods(game);
+            city.HappyCitizens = moods.Happy;
+            city.UnhappyCitizens = moods.Unhappy + moods.Angry;
+            city.AngryCitizens = moods.Angry;
+
+            if (city.UnhappyCitizens > 0)
+            {
+                if (city.WeLoveKingDay)
                 {
-                    player.FoodShortage(city);
-                }
-                else
-                {
-                    var maxFood = (city.Size + 1) * foodRows;
-                    if (city.FoodInStorage > maxFood)
-                    {
-                        city.GrowCity(game);
-                        city.ResetFoodStorage(foodRows);
-                    }
-                }
-
-                // The mood of the city is worked out when it is the city's turn to be processed
-                var moods = city.GetMoods(game);
-                city.HappyCitizens = moods.Happy;
-                city.UnhappyCitizens = moods.Unhappy + moods.Angry;
-                city.AngryCitizens = moods.Angry;
-
-                if (city.UnhappyCitizens > 0)
-                {
-                    if (city.WeLoveKingDay)
-                    {
-                        player.WeLoveTheKingCanceled(city);
-                        city.WeLoveKingDay = false;
-                    }
-
-                    if (moods.IsDisorder)
-                    {
-                        player.CivilDisorder(city);
-                        city.CivilDisorder = true;
-                        continue;
-                    }
-
-                    if (city.CivilDisorder)
-                    {
-                        city.CivilDisorder = false;
-                        player.OrderRestored(city);
-                    }
-
-                }
-                else
-                {
-                    if (city.CivilDisorder)
-                    {
-                        city.CivilDisorder = false;
-                        player.OrderRestored(city);
-                    }
-
-                    if (moods.IsCelebrating)
-                    {
-                        if (!city.WeLoveKingDay)
-                        {
-                            player.WeLoveTheKingStarted(city);
-                        }
-
-                        city.WeLoveKingDay = true;
-                    }
+                    player.WeLoveTheKingCanceled(city);
+                    city.WeLoveKingDay = false;
                 }
 
-                if (!ProductionPossibilities.ProductionValid(city))
+                if (moods.IsDisorder)
                 {
-                    var newItem = ProductionPossibilities.AutoNext(city);
-
-                    player.CantProduce(city, newItem);
-
-                    if (newItem != null)
-                    {
-                        city.ItemInProduction = newItem;
-                    }
+                    player.CivilDisorder(city);
+                    city.CivilDisorder = true;
+                    return;
                 }
 
-                city.ShieldsProgress += shields;
-
-
-                if (city.ShieldsProgress >= city.ItemInProduction.Cost * shieldRows)
+                if (city.CivilDisorder)
                 {
-                    if (city.ItemInProduction.CompleteProduction(city, rules))
-                    {
-                        city.ShieldsProgress = 0;
-                        player.CityProductionComplete(city);
-                    }
+                    city.CivilDisorder = false;
+                    player.OrderRestored(city);
                 }
 
-                activeCiv.Money += tax;
-
-                foreach (var cityImprovement in city.Improvements)
+            }
+            else
+            {
+                if (city.CivilDisorder)
                 {
-                    if (cityImprovement.Upkeep > 0)
-                    {
-                        if (activeCiv.Money >= cityImprovement.Upkeep)
-                        {
-                            activeCiv.Money -= cityImprovement.Upkeep;
-                        }
-                        else
-                        {
-                            //Sell it !!
-                            city.SellImprovement(cityImprovement);
-                            activeCiv.Money += cityImprovement.Cost;
-                            player.CantMaintain(city, cityImprovement);
-                        }
-                    }
+                    city.CivilDisorder = false;
+                    player.OrderRestored(city);
                 }
 
-                if (science > 0)
+                if (moods.IsCelebrating)
                 {
-                    activeCiv.Science += science;
-                    if (activeCiv.ReseachingAdvance < 0)
+                    if (!city.WeLoveKingDay)
                     {
-                        var researchPossibilities = AdvanceFunctions.CalculateAvailableResearch(game, activeCiv);
-                        player.SelectNewAdvance(researchPossibilities);
-                        currentScienceCost = AdvanceFunctions.CalculateScienceCost(game, activeCiv);
+                        player.WeLoveTheKingStarted(city);
                     }
-                    else if (currentScienceCost <= activeCiv.Science)
+
+                    city.WeLoveKingDay = true;
+                }
+            }
+
+            if (!ProductionPossibilities.ProductionValid(city))
+            {
+                var newItem = ProductionPossibilities.AutoNext(city);
+
+                player.CantProduce(city, newItem);
+
+                if (newItem != null)
+                {
+                    city.ItemInProduction = newItem;
+                }
+            }
+
+            city.ShieldsProgress += shields;
+
+
+            if (city.ShieldsProgress >= city.ItemInProduction.Cost * shieldRows)
+            {
+                if (city.ItemInProduction.CompleteProduction(city, rules))
+                {
+                    city.ShieldsProgress = 0;
+                    player.CityProductionComplete(city);
+                }
+            }
+
+            activeCiv.Money += tax;
+
+            foreach (var cityImprovement in city.Improvements)
+            {
+                if (cityImprovement.Upkeep > 0)
+                {
+                    if (activeCiv.Money >= cityImprovement.Upkeep)
                     {
-                        player.NotifyAdvanceResearched(activeCiv.ReseachingAdvance);
-                        game.GiveAdvance(activeCiv.ReseachingAdvance, activeCiv);
-                        activeCiv.Science -= currentScienceCost;
+                        activeCiv.Money -= cityImprovement.Upkeep;
                     }
+                    else
+                    {
+                        //Sell it !!
+                        city.SellImprovement(cityImprovement);
+                        activeCiv.Money += cityImprovement.Cost;
+                        player.CantMaintain(city, cityImprovement);
+                    }
+                }
+            }
+
+            if (science > 0)
+            {
+                activeCiv.Science += science;
+                if (activeCiv.ReseachingAdvance < 0)
+                {
+                    var researchPossibilities = AdvanceFunctions.CalculateAvailableResearch(game, activeCiv);
+                    player.SelectNewAdvance(researchPossibilities);
+                }
+                else if (currentScienceCost <= activeCiv.Science)
+                {
+                    player.NotifyAdvanceResearched(activeCiv.ReseachingAdvance);
+                    game.GiveAdvance(activeCiv.ReseachingAdvance, activeCiv);
+                    activeCiv.Science -= currentScienceCost;
                 }
             }
         }

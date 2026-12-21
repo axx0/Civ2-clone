@@ -49,8 +49,20 @@ namespace Civ2engine
             if (_activeCiv.Alive)
             {
                 var activePlayer = Players[_activeCiv.Id];
-                TurnBeginning(_activeCiv, activePlayer);
-                StartPlayerTurn(activePlayer);
+                var civ = _activeCiv;
+                TurnBeginning(civ, activePlayer);
+
+                // One step per city, so that what a city shows the player (disorder, finished production...)
+                // is dealt with before the next city is processed. The player's turn starts after the last city.
+                foreach (var city in civ.Cities.ToList())
+                {
+                    Scheduler.Schedule(() =>
+                    {
+                        if (city.Owner == civ) this.CityTurn(activePlayer, city);
+                    });
+                }
+
+                Scheduler.Schedule(() => StartPlayerTurn(activePlayer));
             }
             else
             {
@@ -204,9 +216,6 @@ namespace Civ2engine
             {
                 unit.MovePointsLost = 0;
             }
-
-            // Update all cities
-            this.CitiesTurn(player);
         }
     }
 }
