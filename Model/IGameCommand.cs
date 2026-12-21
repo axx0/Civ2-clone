@@ -17,6 +17,9 @@ public interface IGameCommand
     
     string ErrorDialog { get; }
     IList<DialogImage>? ErrorImage { get; }
+
+    /// <summary>Numbers for the %NUMBER0... placeholders of the error dialog</summary>
+    IList<int>? ErrorNumbers => null;
     string? Name { get; }
 }
 

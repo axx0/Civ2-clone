@@ -75,6 +75,7 @@ public static class SoundEvents
     public const string CityButton = "CityButton";
     public const string SellImprovement = "SellImprovement";
     public const string SellRefused = "SellRefused";
+    public const string CivilDisorder = "CivilDisorder";
 
     // Unit events
     public const string Attack = "Attack";

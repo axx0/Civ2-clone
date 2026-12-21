@@ -196,25 +196,32 @@ public class ViewPiece : IGameMode
         controls.Add(label1);
         currentY += labelHeight;
 
-        // Tile name
-        var terrainName = activeTile.Name;
-        if (activeTile.River)
+        // Only what the civ knows about the tile is shown, unless the map is revealed
+        var known = KnownTile.For(activeTile, _gameScreen.VisibleCivId);
+
+        // Tile name (nothing for a tile that has never been seen)
+        float tileLabelWidth = 0;
+        if (known.TerrainName != null)
         {
-            terrainName = string.Join(", ", terrainName, Labels.For(LabelIndex.River));
+            var terrainName = known.TerrainName;
+            if (known.River)
+            {
+                terrainName = string.Join(", ", terrainName, Labels.For(LabelIndex.River));
+            }
+            var tileLabel = new StatusLabel(_gameScreen, $"({terrainName})", fontSize: fontSize);
+            tileLabelWidth = tileLabel.TextSize.X;
+            tileLabel.Location = new(currentX, currentY);
+            tileLabel.Width = (int)tileLabel.TextSize.X;
+            tileLabel.Height = (int)labelHeight;
+            controls.Add(tileLabel);
+            currentY += labelHeight;
         }
-        var tileLabel = new StatusLabel(_gameScreen, $"({terrainName})", fontSize: fontSize);
-        var tileLabelWidth = tileLabel.TextSize.X;
-        tileLabel.Location = new(currentX, currentY);
-        tileLabel.Width = (int)tileLabel.TextSize.X;
-        tileLabel.Height = (int)labelHeight;
-        controls.Add(tileLabel);
-        currentY += labelHeight;
 
         // Specials on tile?
         float specialsLabelWidth = 0;
-        if (_gameScreen.Player.ActiveTile.SpecialsName is not null)
+        if (known.SpecialsName is not null)
         {
-            var specialsLabel = new StatusLabel(_gameScreen, $"({_gameScreen.Player.ActiveTile.SpecialsName})", fontSize: fontSize);
+            var specialsLabel = new StatusLabel(_gameScreen, $"({known.SpecialsName})", fontSize: fontSize);
             specialsLabel.Location = new(currentX, currentY);
             specialsLabel.Width = (int)specialsLabel.TextSize.X;
             specialsLabel.Height = (int)labelHeight;
@@ -223,13 +230,13 @@ public class ViewPiece : IGameMode
         }
 
         // If road/railroad/irrigation/farmland/mine present
-        var improvements = activeTile.Improvements.Select(c => new
+        var improvements = known.Improvements.Select(c => new
         { Imp = _gameScreen.Game.TerrainImprovements[c.Improvement], Const = c }).ToList();
         var improvementText = string.Join(", ",
             improvements.Where(i => i.Imp.ExclusiveGroup != ImprovementTypes.DefenceGroup && !i.Imp.Negative)
                 .Select(i => i.Imp.Levels[i.Const.Level].Name));
         float improvLabelWidth = 0;
-        if (!string.IsNullOrWhiteSpace(improvementText) && activeTile.CityHere == null)
+        if (!string.IsNullOrWhiteSpace(improvementText) && !known.HasCity)
         {
             var improvLabel = new StatusLabel(_gameScreen, $"({improvementText})", fontSize: fontSize);
             improvLabel.Location = new(currentX, currentY);

@@ -203,7 +203,7 @@ public class GameScreen : BaseScreen
         }
         else
         {
-            ShowPopup(activeCommand.ErrorDialog, dialogImage: activeCommand.ErrorImage);
+            ShowPopup(activeCommand.ErrorDialog, replaceNumbers: activeCommand.ErrorNumbers, dialogImage: activeCommand.ErrorImage);
         }
     }
 

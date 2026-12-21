@@ -24,12 +24,13 @@ local cheers = { "cheers1", "cheers2", "cheers3" }
 local events = {
   Move = "MOVPIECE",
   IllegalMove = "NEG1",           -- unit with 0 attack attacking, zone of control, can't attack air units
-  CityBuilt = "BLDCITY",          -- a new city is founded (name dialog closed with OK)
-  CityCaptured = "BARRACKS",      -- a city is captured or lost (when the capture dialog opens)
-  CityWindowClosed = "MOVPIECE",  -- the city window is closed (X or Escape)
-  CityButton = "MOVPIECE",        -- a button in the city window: Info, Map, Happy and Exit
-  SellImprovement = "SELL",       -- an improvement is sold in the city window
-  SellRefused = "NEG1",           -- selling refused: already sold this turn, or a palace
+  CityBuilt = "BLDCITY",          -- a new city is founded
+  CityCaptured = "BARRACKS",      -- a city is captured or lost
+  CityWindowClosed = "MOVPIECE",  -- the city window is closed
+  CityButton = "MOVPIECE",        -- a button in the city window
+  SellImprovement = "SELL",       -- an improvement is sold in the city
+  SellRefused = "NEG1",           -- selling refused
+  CivilDisorder = "CIVDISOR",     -- a city falls into civil disorder
 }
 
 -- Improvement sounds by ID (the position in @IMPROVE in RULES.TXT), MGE rules.

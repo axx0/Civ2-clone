@@ -57,6 +57,8 @@ public class BuildCity(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
 
             if (activeTile.CityHere != null)
             {
+                // The size from rules.txt that cities can't be joined beyond
+                ErrorNumbers = [GameScreen.Game.Rules.Cosmic.ToExceedCitySizeAqueductNeeded];
                 return SetCommandState(
                     activeTile.CityHere.Size < GameScreen.Game.Rules.Cosmic.ToExceedCitySizeAqueductNeeded
                         ? CommandStatus.Normal

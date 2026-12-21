@@ -58,7 +58,12 @@ public class LocalPlayer : IPlayer
 
     public void CivilDisorder(City city)
     {
-        _gameScreen.ShowCityDialog("DISORDER", city);
+        // TODO: research which tech actually switches the disorder picture to the modern one
+        var pictureKey = city.Owner.Epoch >= (int)EpochType.Modern ? "disorder,modern" : "disorder,ancient";
+        var picSources = _gameScreen.MainWindow.ActiveInterface.PicSources;
+        _gameScreen.Sounds.Play(SoundEvents.CivilDisorder);
+        _gameScreen.ShowCityDialog("DISORDER", city,
+            dialogImage: picSources.ContainsKey(pictureKey) ? [new DialogPicture(pictureKey)] : null);
     }
 
     public void OrderRestored(City city)

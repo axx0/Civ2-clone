@@ -170,6 +170,8 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("tradeAdvisor", [new BinaryStorage("Tiles.dll", 0x59938, 0xD878, new Rectangle(0, 0, 600, 400))]);
         PicSources.Add("scienceAdvisor", [new BinaryStorage("Tiles.dll", 0x671B0, 0xCFD2, new Rectangle(0, 0, 600, 400))]);
         PicSources.Add("worldWonders", [new BinaryStorage("Tiles.dll", 0x74184, 0x77E6, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("disorder,ancient", [new BinaryStorage("Tiles.dll", 0xC278C, 0x6C05)]);
+        PicSources.Add("disorder,modern", [new BinaryStorage("Tiles.dll", 0xC9394, 0x5A6B)]);
         PicSources.Add("sinaiPic", [new BinaryStorage("Intro.dll", 0x1E630, 0x9F78)]);
         PicSources.Add("stPeterburgPic", [new BinaryStorage("Intro.dll", 0x285A8, 0x15D04)]);
         PicSources.Add("desertPic", [new BinaryStorage("Intro.dll", 0xD0140, 0xA35A)]);

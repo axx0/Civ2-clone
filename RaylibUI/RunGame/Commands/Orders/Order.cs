@@ -12,6 +12,7 @@ public abstract class Order(GameScreen gameScreen, Shortcut keyCombo, string id,
     public string ErrorDialog { get; set; } = "CANTDO";
     public string? Name { get; } = name;
     public IList<DialogImage>? ErrorImage { get; private set; }
+    public IList<int>? ErrorNumbers { get; protected set; }
 
     public MenuCommand? Command { get; set; }
     
