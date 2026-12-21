@@ -68,7 +68,7 @@ public sealed class DialogImageLayout
                     var city = dialogCity.City;
                     ImageUtils.GetCityElements(active, ImageUtils.GetCityImage(active, city.Owner, city, city.Size),
                         city.OwnerId, city.Name, city.Size, city.Location, Vector2.Zero, pieces,
-                        showFlag: dialogCity.ShowFlag, showSize: dialogCity.ShowSize);
+                        showFlag: dialogCity.ShowFlag, showSize: dialogCity.ShowSize, disorder: city.CivilDisorder);
                     break;
             }
 

@@ -1081,6 +1081,7 @@ public class Read
             foreach (var known in city.Location.PlayerKnowledge?.Select(k => k?.CityHere).OfType<CityInfo>() ?? [])
             {
                 known.Occupied = city.Location.UnitsHere.Count > 0;
+                known.Disorder = city.CivilDisorder;
             }
         }
 

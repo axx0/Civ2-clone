@@ -211,10 +211,11 @@ public abstract class BaseGameView : IGameView
             if (tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId))
             {
                 knownCity.Occupied = tile.UnitsHere.Count > 0;
+                knownCity.Disorder = tile.CityHere?.CivilDisorder ?? knownCity.Disorder;
             }
 
             ImageUtils.GetCityElements(activeInterface, cityImage, knownCity.OwnerId, knownCity.Name, knownCity.Size,
-                tile, cityPos, elements, showFlag: knownCity.Occupied);
+                tile, cityPos, elements, showFlag: knownCity.Occupied, disorder: knownCity.Disorder);
         }
         else if ((tile.Map.MapRevealed || tile.Map.IsCurrentlyVisible(tile, civilizationId)) && tile.UnitsHere.Count > 0)
         {

@@ -40,7 +40,8 @@ public static class PlayerTileExtensions
                 Name = real.CityHere.Name,
                 Size = real.CityHere.Size,
                 OwnerId = real.CityHere.OwnerId,
-                Occupied = real.UnitsHere.Count > 0
+                Occupied = real.UnitsHere.Count > 0,
+                Disorder = real.CityHere.CivilDisorder
             };
         }
         else

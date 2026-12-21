@@ -147,6 +147,7 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
             new BitmapStorage("ICONS", new Rectangle(49 + 15 * col, 305, 14, 14))).ToArray<IImageSource>());
         PicSources.Add("advanceCategories", Enumerable.Range(0, 5 * 4).Select(i =>
             new BitmapStorage("ICONS", new Rectangle(343 + 37 * (i % 5), 211 + 21 * (i / 5), 36, 20))).ToArray<IImageSource>());
+        PicSources.Add("disorder", [new BitmapStorage("ICONS", new Rectangle(166, 223, 32, 32))]);
         PicSources.Add("close", [new BitmapStorage("ICONS", new Rectangle(1, 389, 16, 16))]);
         PicSources.Add("zoomIn", [new BitmapStorage("ICONS", new Rectangle(18, 389, 16, 16))]);
         PicSources.Add("zoomOut", [new BitmapStorage("ICONS", new Rectangle(35, 389, 16, 16))]);

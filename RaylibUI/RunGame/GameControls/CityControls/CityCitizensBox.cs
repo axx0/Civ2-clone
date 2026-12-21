@@ -18,10 +18,7 @@ public class CityCitizensBox : BaseControl
     /// <summary>Distance from the start of one icon to the start of the next, until the box gets too full</summary>
     private const int MaxIconSpacing = 28;
 
-    // Icons of the "people" picture set, per epoch 11 of them: happy 0-1, content 2-3, unhappy 4-5, angry 6-7,
-    // entertainer 8, taxman 9, scientist 10
-    private const int IconsPerEpoch = 11;
-    private const int FirstSpecialistIcon = 8;
+    private const int IconsPerEpoch = CitizenIcons.IconsPerEpoch;
 
     private readonly CityWindow _cityWindow;
     private readonly CityWindowLayout _props;
@@ -64,34 +61,7 @@ public class CityCitizensBox : BaseControl
     /// </summary>
     private void Refresh()
     {
-        var moods = _city.GetMoods(_cityWindow.CurrentGameScreen.Game);
-        var specialists = _city.GetSpecialists();
-
-        _specialistsStart = _city.Size - specialists.Count;
-        _citizenIcon = new int[_city.Size];
-
-        // Happy, content, unhappy, angry: the first icon of each pair
-        var moodIcons = new[] { 0, 2, 4, 6 };
-        var moodCounts = new[] { moods.Happy, moods.Content, moods.Unhappy, moods.Angry };
-        var mood = 0;
-        var shown = 0;
-        for (var i = 0; i < _city.Size; i++)
-        {
-            if (i >= _specialistsStart)
-            {
-                _citizenIcon[i] = FirstSpecialistIcon + (int)specialists[i - _specialistsStart] - 1;
-                continue;
-            }
-
-            while (mood < moodCounts.Length - 1 && shown >= moodCounts[mood])
-            {
-                mood++;
-                shown = 0;
-            }
-
-            shown++;
-            _citizenIcon[i] = moodIcons[mood] + i % 2; // alternate men and women
-        }
+        _citizenIcon = CitizenIcons.For(_city, _cityWindow.CurrentGameScreen.Game, out _specialistsStart);
     }
 
     public override void Draw(bool pulse)

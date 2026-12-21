@@ -32,7 +32,8 @@ public class CityStatusWindow : AdvisorWindow
             var group = new ListboxGroup()
             {
                 Elements = [new ListboxGroupElement { Image = new DialogCity(city), Xoffset = (i % 2 == 0) ? cityImgWidth : 0 },
-                            new ListboxGroupElement { Text = city.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center },
+                            new ListboxGroupElement { Text = city.Name, Xoffset = 138, VerticalAlignment = VerticalAlignment.Center,
+                                FrontColorOverride = city.CivilDisorder ? new Color(243, 0, 0, 255) : null },
                             new ListboxGroupElement { Text = city.Food.ToString(), Xoffset = 243, VerticalAlignment = VerticalAlignment.Center },
                             new ListboxGroupElement { Icon = Active.ResourceImages.First(i => i.Name == "Food").LargeImage, Xoffset = 259 },
                             new ListboxGroupElement { Text = city.Production.ToString(), VerticalAlignment = VerticalAlignment.Center },

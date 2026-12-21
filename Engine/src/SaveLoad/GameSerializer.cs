@@ -228,7 +228,7 @@ public class GameSerializer
             {
                 if (playerTile != null && playerTile.CityHere == DummyCityHere)
                 {
-                    playerTile.CityHere = new CityInfo { Name = city.Name, Size = city.Size, OwnerId = city.OwnerId };
+                    playerTile.CityHere = new CityInfo { Name = city.Name, Size = city.Size, OwnerId = city.OwnerId, Disorder = city.CivilDisorder };
                 }
             }
         }

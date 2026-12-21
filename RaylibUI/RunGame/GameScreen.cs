@@ -328,6 +328,8 @@ public class GameScreen : BaseScreen
 
         if (_turnDialogs.Count > 0)
         {
+            // The map shows the state of the cities (e.g. disorder) as it is now
+            MapControl.ForceRedraw = true;
             _turnDialogs.Dequeue()();
         }
         else if (_releaseTurnSteps != null)
@@ -749,5 +751,6 @@ public class GameScreen : BaseScreen
     public void TurnStarting(int turnNumber)
     {
         _statusPanel.Update();
+        MapControl.ForceRedraw = true;
     }
 }

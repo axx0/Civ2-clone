@@ -8,6 +8,9 @@ using Model;
 using Model.Core.GameRules;
 using Model.Core.Mapping;
 using Model.ImageSets;
+using Model.Images;
+using Raylib_CSharp.Colors;
+using Raylib_CSharp.Images;
 using Raylib_CSharp.Transformations;
 using RaylibUI;
 using RaylibUtils;
@@ -36,6 +39,13 @@ public static class CityLoader
             }
 
             cities.Sets.Add(sets);
+        }
+
+        // Disorder icon with its red replaced by the civ's colour
+        if (active.PicSources.TryGetValue("disorder", out var disorder))
+        {
+            var icon = Image.FromImage(Images.ExtractBitmap(disorder[0], active), new Rectangle(7, 2, 17, 27));
+            cities.Disorder = new MemoryStorage(icon, "City-Disorder", new Color(255, 0, 0, 255));
         }
 
         // Colours

@@ -364,7 +364,8 @@ public static class ImageUtils
     /// the size box and the flag. Returns the size of the city picture.
     /// </summary>
     public static Vector2 GetCityElements(IUserInterface active, CityImage cityImage, int ownerId, string name, int size,
-        Tile tile, Vector2 loc, List<IViewElement> viewElements, bool showFlag = true, bool showSize = true)
+        Tile tile, Vector2 loc, List<IViewElement> viewElements, bool showFlag = true, bool showSize = true,
+        bool disorder = false)
     {
         var colours = active.PlayerColours[ownerId];
         var cityTexture = TextureCache.GetImage(cityImage.Image);
@@ -373,7 +374,16 @@ public static class ImageUtils
 
         if (showSize)
         {
-            viewElements.Add(new CitySizeBox(size, colours.TextColour, loc, tile, cityImage.SizeLoc));
+            if (disorder && active.CityImages.Disorder != null)
+            {
+                // A city in disorder has no size box: the disorder icon is in the upper-left corner instead
+                viewElements.Add(new TextureElement(texture: TextureCache.GetImage(active.CityImages.Disorder, active, ownerId),
+                    location: loc, tile: tile));
+            }
+            else
+            {
+                viewElements.Add(new CitySizeBox(size, colours.TextColour, loc, tile, cityImage.SizeLoc));
+            }
         }
 
         if (showFlag)

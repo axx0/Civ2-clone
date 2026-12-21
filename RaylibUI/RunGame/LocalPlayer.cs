@@ -58,6 +58,8 @@ public class LocalPlayer : IPlayer
 
     public void CivilDisorder(City city)
     {
+        if (!_gameScreen.Game.Options.AnnounceCitiesInDisorder) return;
+
         // TODO: research which tech actually switches the disorder picture to the modern one
         var pictureKey = city.Owner.Epoch >= (int)EpochType.Modern ? "disorder,modern" : "disorder,ancient";
         var picSources = _gameScreen.MainWindow.ActiveInterface.PicSources;
@@ -68,16 +70,23 @@ public class LocalPlayer : IPlayer
 
     public void OrderRestored(City city)
     {
+        if (!_gameScreen.Game.Options.AnnounceOrderRestored) return;
+
         _gameScreen.ShowCityDialog("RESTORED", city);
     }
 
     public void WeLoveTheKingStarted(City city)
     {
+        if (!_gameScreen.Game.Options.AnnounceWeLoveKingDay) return;
+
         _gameScreen.ShowCityDialog("WELOVEKING", city);
     }
 
     public void WeLoveTheKingCanceled(City city)
     {
+        // Only announced when the start of the day is announced too
+        if (!_gameScreen.Game.Options.AnnounceWeLoveKingDay) return;
+
         _gameScreen.ShowCityDialog("WEDONTLOVEKING", city);
     }
 
