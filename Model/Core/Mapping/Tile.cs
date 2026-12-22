@@ -119,9 +119,9 @@ namespace Model.Core.Mapping
             }
         }
         
-        public GoodyHutOutcomeResult ConsumeGoodyHut(Unit unit)
+        public GoodyHutOutcomeResult ConsumeGoodyHut(Unit unit, FastRandom random)
         {
-            var outcome = _goodyHut?.Trigger(unit);
+            var outcome = _goodyHut?.Trigger(unit, random);
             _goodyHut = null; // Consume / remove the goody hut from the game.
             return outcome;
         }

@@ -526,12 +526,24 @@ public class MapControl : BaseControl
         if (tiles.Count == 0) return;
 
         // Tile positions differ by whole half tiles, so their 1:1 positions relative to the top-left tile are exact
-        var origin = new Vector2(tiles.Min(t => t.Location.X), tiles.Min(t => t.Location.Y));
+        var minX = float.MaxValue;
+        var minY = float.MaxValue;
+        var maxX = float.MinValue;
+        var maxY = float.MinValue;
+        foreach (var tile in tiles)
+        {
+            minX = Math.Min(minX, tile.Location.X);
+            minY = Math.Min(minY, tile.Location.Y);
+            maxX = Math.Max(maxX, tile.Location.X);
+            maxY = Math.Max(maxY, tile.Location.Y);
+        }
+
+        var origin = new Vector2(minX, minY);
 
         // Just big enough for the visible tiles; zoomed far out that is the map itself, not the view divided by zoom.
         // Rounded up so small changes (e.g. near map edges) don't recreate it.
-        var usedWidth = (int)MathF.Round((tiles.Max(t => t.Location.X) - origin.X) / scale) + baseDim.TileWidth;
-        var usedHeight = (int)MathF.Round((tiles.Max(t => t.Location.Y) - origin.Y) / scale) + baseDim.TileHeight;
+        var usedWidth = (int)MathF.Round((maxX - origin.X) / scale) + baseDim.TileWidth;
+        var usedHeight = (int)MathF.Round((maxY - origin.Y) / scale) + baseDim.TileHeight;
         var targetWidth = RoundUp(usedWidth, TargetSizeStep);
         var targetHeight = RoundUp(usedHeight, TargetSizeStep);
         if (_terrainTarget is not { } existing || existing.Texture.Width != targetWidth ||

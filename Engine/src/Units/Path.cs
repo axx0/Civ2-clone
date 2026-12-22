@@ -13,11 +13,8 @@ namespace Civ2engine.Units;
 
 public class Path
 {
-    public Dictionary<Tile, Route> RouteDebugData { get; }
-
-    private Path(Route candidate, Dictionary<Tile, Route> routeDebugData)
+    private Path(Route candidate)
     {
-        RouteDebugData = routeDebugData;
         var tiles = new Tile[candidate.Steps];
         var cur = candidate;
         for (var i = tiles.Length - 1; i >= 0; i--)
@@ -63,35 +60,33 @@ public class Path
 
         var visited = new HashSet<Tile> { startTile };
         var initialRoute = new Route { Cost = 0, Previous = null, Steps = 0, Tile = startTile, Distance = Utilities.DistanceTo(startTile, endTile) };
-        var candidates = new LinkedList<Route>(
-            GetInitialCandidates(startTile, ignoreZoc, owner, domain)
-                .Select(t => new Route
-                {
-                    Tile = t, Cost = costFunction(startTile, t), Previous = initialRoute, Steps = 1,
-                    Distance = Utilities.DistanceTo(t, endTile)
-                })
-                .Where(r => r.Cost != NotPossible)
-                .OrderBy(r => r.Cost)
-                .ThenBy(r => r.Steps)
-                .ThenBy(r=>r.Distance)
-            );
 
+        // Cheapest first, then fewest steps, then closest to the target. The running number keeps routes
+        // that are equal in all of those in the order they were added.
+        var candidates = new PriorityQueue<Route, (decimal Cost, int Steps, double Distance, long Order)>();
+        long order = 0;
 
-        var debug = new Dictionary<Tile, Route> { { startTile, initialRoute } };
-
-        while (candidates.First != null)
+        foreach (var t in GetInitialCandidates(startTile, ignoreZoc, owner, domain))
         {
-            var candidate = candidates.First.Value;
-            candidates.RemoveFirst();
+            var cost = costFunction(startTile, t);
+            if (cost == NotPossible) continue;
+
+            var route = new Route
+            {
+                Tile = t, Cost = cost, Previous = initialRoute, Steps = 1,
+                Distance = Utilities.DistanceTo(t, endTile)
+            };
+            candidates.Enqueue(route, (route.Cost, route.Steps, route.Distance, order++));
+        }
+
+        while (candidates.TryDequeue(out var candidate, out _))
+        {
             if (candidate.Tile == endTile)
             {
-                debug.Add(candidate.Tile, candidate);
-                return new Path(candidate, debug);
+                return new Path(candidate);
             }
 
-            if (visited.Contains(candidate.Tile)) continue;
-            debug.Add(candidate.Tile, candidate);
-            visited.Add(candidate.Tile);
+            if (!visited.Add(candidate.Tile)) continue;
 
             foreach (var neighbour in candidate.Tile.Neighbours())
             {
@@ -104,29 +99,7 @@ public class Path
                 {
                     Cost = candidate.Cost + cost, Previous = candidate, Steps = candidate.Steps + 1, Tile = neighbour, Distance = Utilities.DistanceTo(candidate.Tile, endTile)
                 };
-                var nextBest = candidates.First;
-                while (nextBest != null && nextBest.Value.Cost < route.Cost)
-                {
-                    nextBest = nextBest.Next;
-                }
-
-                while (nextBest != null && nextBest.Value.Cost == route.Cost && nextBest.Value.Steps < route.Steps)
-                {
-                    nextBest = nextBest.Next;
-                }
-                while (nextBest != null && nextBest.Value.Cost == route.Cost && nextBest.Value.Steps == route.Steps && nextBest.Value.Distance <= route.Distance)
-                {
-                    nextBest = nextBest.Next;
-                }
-
-                if (nextBest == null)
-                {
-                    candidates.AddLast(route);
-                }
-                else
-                {
-                    candidates.AddBefore(nextBest, route);
-                }
+                candidates.Enqueue(route, (route.Cost, route.Steps, route.Distance, order++));
             }
         }
 

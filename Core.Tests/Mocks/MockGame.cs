@@ -11,7 +11,7 @@ namespace Core.Tests.Mocks;
 
 internal class MockGame : IGame
 {
-    public FastRandom Random => throw new NotImplementedException();
+    public FastRandom Random { get; } = new(42);
     public Civilization GetPlayerCiv => throw new NotImplementedException();
     public IDictionary<int, TerrainImprovement> TerrainImprovements => throw new NotImplementedException();
     public IImprovementEncoder ImprovementEncoder { get; }

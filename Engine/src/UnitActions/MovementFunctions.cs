@@ -396,7 +396,7 @@ namespace Civ2engine.UnitActions
             var probAttackerWins = defenseFactor >= attackFactor ? (attackFactor * 8 - 1) / (2 * defenseFactor * 8) : 1 - (defenseFactor * 8 + 1) / (2 * attackFactor * 8);
 
             // Battle -> Loop through combat rounds until a unit loses its HP
-            var random = new Random();
+            var random = game.Random;
             var combatRoundsAttackerWins = new List<bool>();  // Register combat outcomes
             var attackerHitpoints = new List<int>();  // Register attacker hitpoints in each round
             var defenderHitpoints = new List<int>();  // Register defender hitpoints in each round
@@ -772,7 +772,7 @@ namespace Civ2engine.UnitActions
                     mapUpdates.Add(tileTo);
                 }else if (tileTo.HasGoodyHut)
                 {
-                    var outcome = tileTo.ConsumeGoodyHut(unit);
+                    var outcome = tileTo.ConsumeGoodyHut(unit, game.Random);
                     game.Players[unit.Owner.Id].GoodyHutTriggered(unit, outcome);
 
                     mapUpdates.Add(tileTo);
