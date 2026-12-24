@@ -30,6 +30,8 @@ public interface IGame
     IHistory History { get; }
     Dictionary<string, List<string>?> CityNames { get; }
     Dictionary<Civilization, int> CitiesBuiltSoFar { get; }
+    /// <summary>Improvement ids of the wonders that were destroyed with their city. A destroyed wonder can't be built again.</summary>
+    HashSet<int> DestroyedWonders { get; }
 
     void ConnectPlayer(IPlayer player);
     string Order2String(int unitOrder);

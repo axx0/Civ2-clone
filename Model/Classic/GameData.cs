@@ -41,6 +41,7 @@ namespace Civ2engine
         public short[] WonderCity { get; set; }
         public bool[] WonderBuilt { get; set; }
         public bool[] WonderDestroyed { get; set; }
+        public int[]? DestroyedWonders { get; set; }
 
         // Other
         public Dictionary<string, string> ExtendedMetadata { get; } = new();

@@ -91,7 +91,7 @@ public class SoundDefinitions
         }
         catch (Exception e)
         {
-            Console.WriteLine($"Sound definitions could not be read from {path}: {e.Message}");
+            Console.WriteLine($"Sound definitions could not be read from {path}: {e}");
             return false;
         }
     }
@@ -134,7 +134,14 @@ public class SoundDefinitions
             return Text(value) is { } single ? new[] { single } : Array.Empty<string>();
         }
 
-        return Pairs(value)
+        // The entries are copied with foreach: LINQ would copy them with LuaTable.CopyTo, which throws
+        var entries = new List<KeyValuePair<object, object>>();
+        foreach (var pair in Pairs(value))
+        {
+            entries.Add(pair);
+        }
+
+        return entries
             .OrderBy(v => TryInt(v.Key, out var index) ? index : int.MaxValue)
             .Select(v => Text(v.Value))
             .OfType<string>()

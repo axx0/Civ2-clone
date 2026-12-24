@@ -22,5 +22,6 @@ public class Improvement
     public Dictionary<Effects,int> Effects { get; } = new ();
     public List<CityTerrainEffect> TerrainEffects { get; set; } = new();
     public List<HappinessEffect> HappinessEffects { get; } = new();
+    public List<ProvidedImprovement> ProvidedImprovements { get; } = new();
     public IImageSource? Icon { get; set; }
 }

@@ -68,12 +68,18 @@ public class ImprovementsBox : Listbox
             var iconScale = 0.5f * cityWindow.Scale;
             var iconWidth = Images.GetImageWidth(icon, active, iconScale);
 
+            List<ListboxGroupElement> elements =
+                [new ListboxGroupElement { Icon = icon, ScaleIcon = iconScale, Xoffset = (int)(3 * cityWindow.Scale) },
+                 new ListboxGroupElement { Text = improvement.Name, Xoffset = iconWidth + (int)(8 * cityWindow.Scale) }];
+            if (!improvement.IsWonder)   // Wonders can't be sold, so they have no gold icon
+            {
+                elements.Add(new ListboxGroupElement { Icon = active.PicSources["gold,large"][0],
+                                                       ScaleIcon = 12f / 14f * cityWindow.Scale, Xoffset = (int)(149 * cityWindow.Scale) });
+            }
+
             var group = new ListboxGroup()
             {
-                Elements = [new ListboxGroupElement { Icon = icon, ScaleIcon = iconScale, Xoffset = (int)(3 * cityWindow.Scale) },
-                            new ListboxGroupElement { Text = improvement.Name, Xoffset = iconWidth + (int)(8 * cityWindow.Scale) },
-                            new ListboxGroupElement { Icon = active.PicSources["gold,large"][0],
-                                                      ScaleIcon = 12f / 14f * cityWindow.Scale, Xoffset = (int)(149 * cityWindow.Scale) }],
+                Elements = elements,
                 Height = (int)(12 * cityWindow.Scale)
             };
             groups.Add(group);
@@ -87,6 +93,8 @@ public class ImprovementsBox : Listbox
         var screen = _cityWindow.CurrentGameScreen;
         var active = _cityWindow.MainWindow.ActiveInterface;
         var improvement = city.Improvements[args.Index];
+
+        if (improvement.IsWonder) return;   // Wonders can't be sold
 
         if (city.ImprovementSold)
         {

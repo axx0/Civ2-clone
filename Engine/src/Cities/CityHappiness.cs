@@ -23,7 +23,7 @@ public static class CityHappiness
         var owner = city.Owner;
         var rules = game.Rules;
 
-        var activeWonders = GetActiveWonders(owner).ToList();
+        var activeWonders = game.GetActiveWonders();
 
         var (buildingContent, buildingHappy) = GetBuildingEffects(city, owner, rules, activeWonders);
 
@@ -34,7 +34,7 @@ public static class CityHappiness
         {
             foreach (var effect in wonder.HappinessEffects)
             {
-                if (!Applies(effect, owner) || !(effect.AllCities || host == city)) continue;
+                if (!Applies(effect, owner) || !effect.Scope.Reaches(host, city)) continue;
                 switch (effect.Effect)
                 {
                     case Effects.HappyFace: wonderHappy += effect.Value; break;
@@ -69,33 +69,19 @@ public static class CityHappiness
     }
 
     /// <summary>
-    /// The wonders of the owner's cities that haven't become obsolete, with the city that has each.
-    /// </summary>
-    private static IEnumerable<(Improvement wonder, City host)> GetActiveWonders(Civilization owner)
-    {
-        foreach (var host in owner.Cities)
-        {
-            foreach (var improvement in host.Improvements.Where(i => i.IsWonder))
-            {
-                if (improvement.ExpiresAt >= 0 && Knows(owner, improvement.ExpiresAt)) continue;
-                yield return (improvement, host);
-            }
-        }
-    }
-
-    /// <summary>
     /// Content and happy citizens from the buildings of the city (and those a wonder gives every city).
     /// Each building's value is never below 0 and is doubled by wonders like the Oracle.
     /// </summary>
     private static (int content, int happy) GetBuildingEffects(City city, Civilization owner,
-        Model.Core.GameRules.Rules rules, List<(Improvement wonder, City host)> activeWonders)
+        Model.Core.GameRules.Rules rules, List<(Improvement Wonder, City Host)> activeWonders)
     {
         var buildings = city.Improvements.Where(i => !i.IsWonder).ToList();
-        foreach (var (wonder, _) in activeWonders)
+        foreach (var (wonder, host) in activeWonders)
         {
             foreach (var effect in wonder.HappinessEffects)
             {
-                if (effect.Provides < 0 || effect.Provides >= rules.Improvements.Length || !Applies(effect, owner)) continue;
+                if (effect.Provides < 0 || effect.Provides >= rules.Improvements.Length || !Applies(effect, owner) ||
+                    !effect.Scope.Reaches(host, city)) continue;
                 var provided = rules.Improvements[effect.Provides];
                 if (!buildings.Contains(provided)) buildings.Add(provided);
             }
@@ -107,7 +93,7 @@ public static class CityHappiness
         {
             var index = Array.IndexOf(rules.Improvements, building);
             var buildingContent = SumEffects(building, Effects.ContentFace, owner);
-            if (buildingContent > 0 && activeWonders.Any(w => w.wonder.HappinessEffects.Any(e => e.Doubles == index && Applies(e, owner))))
+            if (buildingContent > 0 && activeWonders.Any(w => w.Wonder.HappinessEffects.Any(e => e.Doubles == index && Applies(e, owner) && e.Scope.Reaches(w.Host, city))))
             {
                 buildingContent *= 2;
             }

@@ -102,7 +102,7 @@ public class FoodStorageBox : BaseControl
         }
 
         // 3rd horizontal line (granary effect)
-        var storage = _city.GetFoodStorage();
+        var storage = _city.GetFoodStorage(_cityWindow.CurrentGameScreen.Game);
         if (storage > 0)
         {
             var lineWidth = boxWidth - 10 * _cityWindow.Scale;

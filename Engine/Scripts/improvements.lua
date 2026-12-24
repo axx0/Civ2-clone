@@ -92,16 +92,19 @@ civ.getImprovement(34).Effects.Add(civ.core.Effects.OceanRequired, 1)
 --Beyond this number TOT and MPG have different improvements!!! need to check which we're in before continuing
 
 -- Wonders (indexes of the original Civ2 / Civ2 Gold rules; Test of Time and scenarios with other wonders need their own values)
+-- Scope says which cities an effect reaches: City (default, only the city with the wonder), Continent, Civilization or Global
+--Pyramids, act as a granary in every city of the owner (no granary is added to the cities, and none can be built there)
+civ.getImprovement(39).addProvidedImprovement({ Improvement = 3, Scope = civ.core.Scope.Civilization })
 --Hanging Gardens, +1 happy in all cities, +2 more in the city that has it; obsolete with Railroad (rules)
-civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, AllCities = true })
+civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })
 civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 2 })
 --Oracle, doubles the effect of temples in all cities
-civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, AllCities = true })
+civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, Scope = civ.core.Scope.Civilization })
 --Michelangelo's Chapel, acts as a cathedral in every city
-civ.getImprovement(49).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Provides = 11, AllCities = true })
+civ.getImprovement(49).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Provides = 11, Scope = civ.core.Scope.Civilization })
 --Shakespeare's Theatre, nobody in its city is unhappy
 civ.getImprovement(52).addHappinessEffect({ Effect = civ.core.Effects.NoUnhappy, Value = 1 })
---J. S. Bach's Cathedral, 2 unhappy citizens content in every city
-civ.getImprovement(54).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 2, AllCities = true })
+--J. S. Bach's Cathedral, 2 unhappy citizens content in every city on the same continent
+civ.getImprovement(54).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 2, Scope = civ.core.Scope.Continent })
 --Cure for Cancer, 1 more happy citizen in every city
-civ.getImprovement(66).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, AllCities = true })
+civ.getImprovement(66).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })

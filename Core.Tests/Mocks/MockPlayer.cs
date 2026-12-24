@@ -60,6 +60,14 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void ForeignWonderBuilt(City city, Improvement wonder)
+    {
+    }
+
+    public void ForeignWonderAlmostBuilt(City city, Improvement wonder)
+    {
+    }
+
     public IInterfaceCommands Ui { get; set; }
 
     public void NotifyImprovementEnabled(TerrainImprovement improvement, int level)

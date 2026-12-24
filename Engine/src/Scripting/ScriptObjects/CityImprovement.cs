@@ -45,7 +45,7 @@ public class CityImprovement
     /// <summary>
     /// Adds a happiness effect, e.g.
     /// <c>addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 56 })</c>.
-    /// Optional: Tech, Government, AllCities, Doubles, Provides.
+    /// Optional: Tech, Government, Scope (civ.core.Scope), Doubles, Provides.
     /// </summary>
     public void addHappinessEffect(LuaTable values)
     {
@@ -57,10 +57,25 @@ public class CityImprovement
         };
         if (table.TryGetValue(nameof(HappinessEffect.Tech), out var tech)) effect.Tech = System.Convert.ToInt32(tech);
         if (table.TryGetValue(nameof(HappinessEffect.Government), out var government)) effect.Government = System.Convert.ToInt32(government);
-        if (table.TryGetValue(nameof(HappinessEffect.AllCities), out var allCities)) effect.AllCities = System.Convert.ToBoolean(allCities);
+        if (table.TryGetValue(nameof(HappinessEffect.Scope), out var scope)) effect.Scope = (WonderEffectScope)System.Convert.ToInt32(scope);
         if (table.TryGetValue(nameof(HappinessEffect.Doubles), out var doubles)) effect.Doubles = System.Convert.ToInt32(doubles);
         if (table.TryGetValue(nameof(HappinessEffect.Provides), out var provides)) effect.Provides = System.Convert.ToInt32(provides);
         _improvement.HappinessEffects.Add(effect);
+    }
+
+    /// <summary>
+    /// A wonder acts as if the cities it reaches had an improvement, e.g.
+    /// <c>addProvidedImprovement({ Improvement = 3, Scope = civ.core.Scope.Civilization })</c>.
+    /// </summary>
+    public void addProvidedImprovement(LuaTable values)
+    {
+        var table = (IDictionary<object, object>)values;
+        var provided = new ProvidedImprovement
+        {
+            Improvement = System.Convert.ToInt32(values[nameof(ProvidedImprovement.Improvement)])
+        };
+        if (table.TryGetValue(nameof(ProvidedImprovement.Scope), out var scope)) provided.Scope = (WonderEffectScope)System.Convert.ToInt32(scope);
+        _improvement.ProvidedImprovements.Add(provided);
     }
 
     public Dictionary<Effects, int> Effects => _improvement.Effects;

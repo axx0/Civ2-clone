@@ -27,7 +27,7 @@ public class ProductionBox : BaseControl
     private readonly CityButton _buyButton, _changeButton;
     private float _shieldWidth, _shieldHeight;
     private readonly City _city;
-    private readonly IList<IProductionOrder> _canProduce;
+    private IList<IProductionOrder> _canProduce;
     private readonly ImageBox _icon;
 
     // Production as it was when the window opened. Switching back to its category restores this progress.
@@ -59,6 +59,8 @@ public class ProductionBox : BaseControl
         _changeButton = new CityButton(cityWindow, "Change");
         _changeButton.Click += (_, _) =>
         {
+            // The city may have built or sold something since the window opened
+            _canProduce = ProductionPossibilities.GetAllowedProductionOrders(_city);
             cityWindow.CurrentGameScreen.ShowPopup(
                 "PRODUCTION", handleButtonClick: BuildDialogClosed, replaceStrings: [_city.Name], listBox: new ListboxDefinition
                 {
@@ -161,6 +163,7 @@ public class ProductionBox : BaseControl
         }
 
         _city.Owner.Money -= cost;
+        _cityWindow.CurrentGameScreen.Sounds.Play(SoundEvents.Purchase);
         // Completion itself happens in the next turn change (GameTurn), like normal production
         _city.ShieldsProgress = totalShields;
         // A purchase is the new baseline: switching back later restores this, not the earlier progress

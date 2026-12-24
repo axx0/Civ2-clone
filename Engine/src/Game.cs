@@ -46,6 +46,7 @@ namespace Civ2engine
         public int PollutionSkulls { get; set; }
         public int GlobalTempRiseOccured { get; set; }
         public int NoOfTurnsOfPeace { get; set; }
+        public HashSet<int> DestroyedWonders { get; } = new();
 
         public Tile ActiveTile
         {

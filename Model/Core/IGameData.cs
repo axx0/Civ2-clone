@@ -11,4 +11,6 @@ public interface IGameData
     int GlobalTempRiseOccured { get; }
     int NoOfTurnsOfPeace { get; }
     int[] CitiesBuiltSoFar { get; set; }
+    /// <summary>Improvement ids of the wonders that were destroyed with their city. A destroyed wonder can't be built again.</summary>
+    int[]? DestroyedWonders { get; }
 }

@@ -39,7 +39,7 @@ namespace Civ2engine.Advances
                 }
             }
             
-            ProductionPossibilities.InitializeProductionLists(game.AllCivilizations, ProductionOrder.GetAll( game.Rules));
+            ProductionPossibilities.InitializeProductionLists(game.AllCivilizations, ProductionOrder.GetAll( game.Rules), game.DestroyedWonders);
         }
         
         public static bool HasAdvanceBeenDiscovered(this Game game, int advanceIndex, int byCiv = -1)

@@ -81,6 +81,7 @@ namespace Civ2engine
             
             GlobalTempRiseOccured = gameData.GlobalTempRiseOccured;
             NoOfTurnsOfPeace = gameData.NoOfTurnsOfPeace;
+            if (gameData.DestroyedWonders != null) DestroyedWonders.UnionWith(gameData.DestroyedWonders);
 
             var playerCiv = GetPlayerCiv;
             var activePlayer = Players[playerCiv.Id];

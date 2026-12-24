@@ -74,7 +74,7 @@ namespace Civ2engine
                 if (city.FoodInStorage > maxFood)
                 {
                     city.GrowCity(game);
-                    city.ResetFoodStorage(foodRows);
+                    city.ResetFoodStorage(foodRows, game);
                 }
             }
 
@@ -146,6 +146,24 @@ namespace Civ2engine
                 {
                     city.ShieldsProgress = 0;
                     player.CityProductionComplete(city);
+
+                    // The other civilizations are told about a wonder that was built
+                    if (city.ItemInProduction is BuildingProductionOrder { Improvement.IsWonder: true } wonderOrder)
+                    {
+                        foreach (var other in game.Players.Where(p => p != null && p != player))
+                        {
+                            other.ForeignWonderBuilt(city, wonderOrder.Improvement);
+                        }
+                    }
+                }
+            }
+            else if (city.ItemInProduction is BuildingProductionOrder { Improvement.IsWonder: true } almostOrder &&
+                     city.ShieldsProgress + shields >= city.ItemInProduction.Cost * shieldRows)
+            {
+                // The wonder is completed at the next turn change: the other civilizations are told it is nearly done
+                foreach (var other in game.Players.Where(p => p != null && p != player))
+                {
+                    other.ForeignWonderAlmostBuilt(city, almostOrder.Improvement);
                 }
             }
 

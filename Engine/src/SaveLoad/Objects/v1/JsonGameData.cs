@@ -1,3 +1,4 @@
+using System.Linq;
 using Model.Core;
 
 namespace Civ2engine.SaveLoad;
@@ -30,6 +31,8 @@ public class JsonGameData : IGameData
         GlobalTempRiseOccured = game.GlobalTempRiseOccured;
         NoOfTurnsOfPeace = game.NoOfTurnsOfPeace;
 
+        DestroyedWonders = game.DestroyedWonders.Count > 0 ? game.DestroyedWonders.Order().ToArray() : null;
+
         CitiesBuiltSoFar = new int[21];
         foreach (var civAndCityCount in game.CitiesBuiltSoFar)
         {
@@ -47,4 +50,5 @@ public class JsonGameData : IGameData
     public int GlobalTempRiseOccured { set; get; }
     public int NoOfTurnsOfPeace { set; get; }
     public int[] CitiesBuiltSoFar { set; get; }
+    public int[]? DestroyedWonders { set; get; }
 }

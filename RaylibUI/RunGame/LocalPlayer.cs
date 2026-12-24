@@ -123,12 +123,39 @@ public class LocalPlayer : IPlayer
         _gameScreen.ShowCityDialog("BADBUILD", city);
     }
 
+    public void ForeignWonderBuilt(City city, Improvement wonder)
+    {
+        _gameScreen.Sounds.PlayImprovement(wonder.Type);
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("BUILT2",
+            replaceStrings: [city.Name, wonder.Name, city.Owner.Adjective, Labels.For(LabelIndex.builds), wonder.Name],
+            dialogImage:
+            [
+                new DialogSourceImage(wonder.Icon ?? _gameScreen.MainWindow.ActiveInterface
+                    .GetImprovementImage(wonder, _gameScreen.Game.Rules.FirstWonderIndex)) { Scale = 2f }
+            ]));
+    }
+
+    public void ForeignWonderAlmostBuilt(City city, Improvement wonder)
+    {
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("ALMOSTWONDER",
+            replaceStrings: ["", city.Owner.TribeName, wonder.Name],
+            dialogImage:
+            [
+                new DialogSourceImage(wonder.Icon ?? _gameScreen.MainWindow.ActiveInterface
+                    .GetImprovementImage(wonder, _gameScreen.Game.Rules.FirstWonderIndex)) { Scale = 2f }
+            ]));
+    }
+
     public void CityProductionComplete(City city)
     {
         if (city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder order)
         {
             _gameScreen.Sounds.PlayImprovement(Convert.ToInt32(order.Improvement.Type));
-            _gameScreen.ShowCityDialog("BUILT", city);
+            _gameScreen.ShowCityDialog("BUILT", city, dialogImage:
+            [
+                new DialogSourceImage(order.Improvement.Icon ?? _gameScreen.MainWindow.ActiveInterface
+                    .GetImprovementImage(order.Improvement, _gameScreen.Game.Rules.FirstWonderIndex)) { Scale = 2f }
+            ]);
             return;
         }
 

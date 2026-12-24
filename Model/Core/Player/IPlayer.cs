@@ -29,6 +29,16 @@ namespace Model.Core.Player
         void CantProduce(City city, IProductionOrder? newItem);
         
         void CityProductionComplete(City city);
+
+        /// <summary>
+        /// Another civilization has completed a wonder in one of its cities
+        /// </summary>
+        void ForeignWonderBuilt(City city, Improvement wonder);
+
+        /// <summary>
+        /// Another civilization will complete a wonder at the next turn change
+        /// </summary>
+        void ForeignWonderAlmostBuilt(City city, Improvement wonder);
         IInterfaceCommands Ui { get; }
         
         void NotifyImprovementEnabled(TerrainImprovement improvement, int level);

@@ -1054,6 +1054,22 @@ public class Read
             }
         }
 
+        // Wonders are saved in the order of the rules, each with the position (in the save's city list) of the city that has it
+        var destroyedWonders = new List<int>();
+        for (var wonderNo = 0; wonderNo < wonderCity.Length && rules.FirstWonderIndex + wonderNo < rules.Improvements.Length; wonderNo++)
+        {
+            var wonder = rules.Improvements[rules.FirstWonderIndex + wonderNo];
+            if (wonderDestroyed[wonderNo])
+            {
+                destroyedWonders.Add(wonder.Type);
+            }
+            else if (wonderBuilt[wonderNo] && wonderCity[wonderNo] >= 0 && wonderCity[wonderNo] < allCities.Count &&
+                     !allCities[wonderCity[wonderNo]].ImprovementExists(wonder.Type))
+            {
+                allCities[wonderCity[wonderNo]].AddImprovement(wonder);
+            }
+        }
+
         // Trade route partners are saved as positions in the save's city list; the game looks cities up in
         // civilization order (Game.AllCities), so convert them (-1 = empty route)
         var citiesByCiv = objects.Civilizations.SelectMany(civ => civ.Cities).ToList();
@@ -1383,6 +1399,7 @@ public class Read
             GlobalTempRiseOccured = globalTempRiseOccured,
             NoOfTurnsOfPeace = noOfTurnsOfPeace,
             CitiesBuiltSoFar = citiesBuiltSoFar,
+            DestroyedWonders = destroyedWonders.ToArray(),
         };
 
         objects.Options = options;

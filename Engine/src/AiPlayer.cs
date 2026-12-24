@@ -91,6 +91,14 @@ namespace Civ2engine
             Ai.Call(AiEvent.CityProductionComplete, new LuaTable { { "city", city }, { "productionOrders", productionOrders } });
         }
 
+        public void ForeignWonderBuilt(City city, Improvement wonder)
+        {
+        }
+
+        public void ForeignWonderAlmostBuilt(City city, Improvement wonder)
+        {
+        }
+
         public IInterfaceCommands Ui { get; } = null;
         public string AIScript { get; set; } = civilization.PlayerType == PlayerType.Barbarians ? "barbarian.ai" : "default.ai";
 

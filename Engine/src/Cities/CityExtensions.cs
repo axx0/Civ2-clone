@@ -244,6 +244,12 @@ namespace Civ2engine
         /// </summary>
         public static void DestroyCity(this City city, IGame game, Unit? survivor = null)
         {
+            // A wonder that is destroyed with its city is gone for good and can't be built again
+            foreach (var wonder in city.OrderedImprovements.Values.Where(i => i.IsWonder))
+            {
+                game.DestroyedWonders.Add(wonder.Type);
+            }
+
             var tile = city.Location;
             tile.CityHere = null;
             tile.Improvements.Clear();
@@ -328,12 +334,12 @@ namespace Civ2engine
             game.UpdateTiles(new List<Tile> { city.Location });
         }
 
-        public static void ResetFoodStorage(this City city, int foodRows)
+        public static void ResetFoodStorage(this City city, int foodRows, IGame game)
         {
             city.FoodInStorage = 0;
 
 
-            var totalStorage = city.GetFoodStorage();
+            var totalStorage = city.GetFoodStorage(game);
 
             if (totalStorage == 0) return;
 
@@ -341,9 +347,20 @@ namespace Civ2engine
             city.FoodInStorage += maxFood * totalStorage / 100;
         }
 
-        public static int GetFoodStorage(this City city)
+        /// <summary>
+        /// The share of the food box that stays after the city grows, from the improvements of the city
+        /// </summary>
+        public static int GetFoodStorage(this City city) => GetFoodStorage(city.Improvements);
+
+        /// <summary>
+        /// As above, with the granary effect that wonders (the Pyramids) give the city
+        /// </summary>
+        public static int GetFoodStorage(this City city, IGame game) =>
+            GetFoodStorage(city.Improvements.Concat(city.GetProvidedImprovements(game)));
+
+        private static int GetFoodStorage(IEnumerable<Improvement> improvements)
         {
-            var storageBuildings = city.Improvements
+            var storageBuildings = improvements
                 .Where(i => i.Effects.ContainsKey(Effects.FoodStorage))
                 .Select(b => b.Effects[Effects.FoodStorage]).ToList();
 

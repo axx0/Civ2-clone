@@ -18,8 +18,15 @@ namespace Civ2engine.Production
         /// </summary>
         private static Dictionary<IProductionOrder, int> _rulesOrder = new();
 
-        public static void InitializeProductionLists(IEnumerable<Civilization> civs, IProductionOrder[] possibleOrders)
+        // Wonders can be built once per game: the cities and advances of these civilizations and the destroyed wonders tell which can't be built
+        private static List<Civilization> _civilizations = [];
+        private static ISet<int> _destroyedWonders = new HashSet<int>();
+
+        public static void InitializeProductionLists(IEnumerable<Civilization> civs, IProductionOrder[] possibleOrders,
+            ISet<int>? destroyedWonders = null)
         {
+            _civilizations = civs.ToList();
+            _destroyedWonders = destroyedWonders ?? new HashSet<int>();
             _rulesOrder = possibleOrders.Select((o, index) => (o, index)).ToDictionary(p => p.o, p => p.index);
 
             var orders = possibleOrders
@@ -52,7 +59,9 @@ namespace Civ2engine.Production
 
         public static bool ProductionValid(City city)
         {
-            return _availableProducts[city.OwnerId].Contains(city.ItemInProduction) && city.ItemInProduction.IsValidBuild(city);
+            return _availableProducts[city.OwnerId].Contains(city.ItemInProduction) && city.ItemInProduction.IsValidBuild(city) &&
+                   !IsWonderUnavailable(city.ItemInProduction) &&
+                   !IsProvidedByWonder(city.ItemInProduction, WonderFunctions.ProvidedImprovementTypes(_civilizations, city));
         }
 
         public static IProductionOrder? AutoNext(City city)
@@ -70,7 +79,20 @@ namespace Civ2engine.Production
 
         public static IList<IProductionOrder> GetAllowedProductionOrders(City thisCity)
         {
-            return _availableProducts[thisCity.OwnerId].Where(i => i.IsValidBuild(thisCity)).ToList();
+            // A building that a wonder provides (a granary with the Pyramids) can't be built
+            var provided = WonderFunctions.ProvidedImprovementTypes(_civilizations, thisCity);
+            return _availableProducts[thisCity.OwnerId]
+                .Where(i => i.IsValidBuild(thisCity) && !IsWonderUnavailable(i) && !IsProvidedByWonder(i, provided)).ToList();
         }
+
+        private static bool IsProvidedByWonder(IProductionOrder order, HashSet<int> provided) =>
+            order is BuildingProductionOrder building && provided.Contains(building.Improvement.Type);
+
+        /// <summary>
+        /// A wonder that was destroyed, is obsolete or is already built somewhere can't be built
+        /// </summary>
+        private static bool IsWonderUnavailable(IProductionOrder order) =>
+            order is BuildingProductionOrder { Improvement.IsWonder: true } building &&
+            !WonderFunctions.IsWonderAvailable(_civilizations, _destroyedWonders, building.Improvement);
     }
 }

@@ -24,12 +24,12 @@ public class HappinessEffect
     /// <summary>Only under this government, -1 for any</summary>
     public int Government { get; set; } = -1;
 
-    /// <summary>For wonders: applies to every city of the owner, not only to the city that has it</summary>
-    public bool AllCities { get; set; }
+    /// <summary>For wonders: which cities the effect reaches (default: only the city that has the wonder)</summary>
+    public WonderEffectScope Scope { get; set; } = WonderEffectScope.City;
 
-    /// <summary>Doubles the content effect of this improvement (index) in every city of the owner (Oracle)</summary>
+    /// <summary>Doubles the content effect of this improvement (index) in the cities the effect reaches (Oracle)</summary>
     public int Doubles { get; set; } = -1;
 
-    /// <summary>Acts as if every city of the owner had this improvement (index) (Michelangelo's Chapel)</summary>
+    /// <summary>Acts as if the cities the effect reaches had this improvement (index) (Michelangelo's Chapel)</summary>
     public int Provides { get; set; } = -1;
 }

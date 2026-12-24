@@ -25,6 +25,8 @@ namespace Civ2engine.Scripting
         }
 
         public EffectsMap Effects { get; } = new();
+
+        public WonderEffectScopeMap Scope { get; } = new();
         
         public UnitEffectMap UnitEffects { get; } = new();
         
@@ -73,6 +75,14 @@ namespace Civ2engine.Scripting
         public int Trade = ImprovementConstants.Trade;
     }
 
+
+    public class WonderEffectScopeMap
+    {
+        public int City = (int)Model.Core.Cities.WonderEffectScope.City;
+        public int Continent = (int)Model.Core.Cities.WonderEffectScope.Continent;
+        public int Civilization = (int)Model.Core.Cities.WonderEffectScope.Civilization;
+        public int Global = (int)Model.Core.Cities.WonderEffectScope.Global;
+    }
 
     public class UnitDomainMap
     {
