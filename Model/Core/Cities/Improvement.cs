@@ -18,6 +18,12 @@ public class Improvement
     public int ExpiresAt { get; set; } = -1;
     
     public bool IsWonder { get; set; }
+
+    /// <summary>
+    /// Runtime state, not saved: a wonder is obsolete once any civilization knows the advance in <see cref="ExpiresAt"/>.
+    /// Kept up to date by <c>WonderFunctions.UpdateObsolescence</c>, so tile and city calculations don't need the game.
+    /// </summary>
+    public bool IsObsolete { get; set; }
         
     public Dictionary<Effects,int> Effects { get; } = new ();
     public List<CityTerrainEffect> TerrainEffects { get; set; } = new();

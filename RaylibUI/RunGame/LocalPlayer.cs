@@ -1,3 +1,4 @@
+using System.Numerics;
 using Civ2engine;
 using Civ2engine.Advances;
 using Civ2engine.Enums;
@@ -146,6 +147,42 @@ public class LocalPlayer : IPlayer
             ]));
     }
 
+    public void WonderObsolete(Improvement wonder, int advance)
+    {
+        _gameScreen.QueueTurnDialog(() =>
+        {
+            var active = _gameScreen.MainWindow.ActiveInterface;
+            var game = _gameScreen.Game;
+            var advanceSource = active.GetAdvanceImage(game.Rules.Advances[advance]);
+            var wonderSource = wonder.Icon ?? active.GetImprovementImage(wonder, game.Rules.FirstWonderIndex);
+
+            // Tech icon on top, wonder icon under it (both 2x, 3 px apart), centred on each other
+            const float scale = 2f;
+            const float gap = 3f;
+            var images = new List<DialogImage>();
+            if (advanceSource != null)
+            {
+                var tech = TextureCache.GetImage(advanceSource);
+                var icon = TextureCache.GetImage(wonderSource!);
+                var width = Math.Max(tech.Width, icon.Width) * scale;
+                images.Add(new DialogSourceImage(advanceSource)
+                    { Scale = scale, Offset = new Vector2((width - tech.Width * scale) / 2f, 0) });
+                images.Add(new DialogSourceImage(wonderSource!)
+                {
+                    Scale = scale,
+                    Offset = new Vector2((width - icon.Width * scale) / 2f, tech.Height * scale + gap)
+                });
+            }
+            else
+            {
+                images.Add(new DialogSourceImage(wonderSource!) { Scale = scale });
+            }
+
+            _gameScreen.ShowPopup("ENDWONDER", replaceStrings: [game.Rules.Advances[advance].Name, wonder.Name],
+                dialogImage: images);
+        });
+    }
+
     public void CityProductionComplete(City city)
     {
         if (city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder order)
@@ -267,6 +304,13 @@ public class LocalPlayer : IPlayer
     public void UnitLost(Unit unit, Unit? killedBy)
     {
         //TODO: How do we use this
+    }
+
+    public void UnitLostAtSea(Unit unit)
+    {
+        _gameScreen.Sounds.PlayUnit(unit.Type, SoundEvents.LostAtSea);
+        _gameScreen.ShowPopup("TRIREME",
+            dialogImage: [new DialogUnit(unit) { Scale = 2f, Stacked = false, ShowShield = true }]);
     }
 
     public void UnitPromoted(Unit unit)

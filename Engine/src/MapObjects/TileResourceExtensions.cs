@@ -20,7 +20,7 @@ public static class TileResourceExtensions
             var cityIrrigable = tile.CityHere != null && tile.Terrain.CanIrrigate == -1 &&
                 !tile.Improvements.Any(i => i.Improvement == ImprovementTypes.Mining);
 
-            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.SelectMany(ci =>
+            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.Where(i => !i.IsObsolete).SelectMany(ci =>
                 ci.TerrainEffects?.Where(ef =>ef.Resource == ImprovementConstants.Food &&
                     (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type ) && 
                     (!ef.Improvement.HasValue 
@@ -93,6 +93,32 @@ public static class TileResourceExtensions
             var tradeEffects = tile.EffectsList.Where(e => e.Target == ImprovementConstants.Trade).ToList();
 
             trade += tradeEffects.Where(e => e.Action == ImprovementActions.Add).Sum(e => e.Value);
+
+            // City improvements and wonders can add trade to the tiles the city works (e.g. Colossus: +1 where there already is trade)
+            var cityTradeEffects = (tile.WorkedBy ?? tile.CityHere)?.Improvements.Where(i => !i.IsObsolete).SelectMany(ci =>
+                ci.TerrainEffects?.Where(ef => ef.Resource == ImprovementConstants.Trade &&
+                    (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type) &&
+                    (!ef.Improvement.HasValue
+                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level))
+                    ) ?? Array.Empty<CityTerrainEffect>()) ?? Array.Empty<CityTerrainEffect>();
+            foreach (var cityTerrainEffect in cityTradeEffects.OrderBy(i => i.Action).ToList())
+            {
+                switch (cityTerrainEffect.Action)
+                {
+                    case CityTerrainEffect.Add:
+                        trade += cityTerrainEffect.Value;
+                        break;
+                    case CityTerrainEffect.AddExtra:
+                        if (trade > 0)
+                        {
+                            trade += cityTerrainEffect.Value;
+                        }
+                        break;
+                    case CityTerrainEffect.Multiply:
+                        trade *= cityTerrainEffect.Value / 100m;
+                        break;
+                }
+            }
             if (organizationLevel > 1 && trade > 0)
             {
                 trade += 1;
@@ -137,7 +163,7 @@ public static class TileResourceExtensions
             }
 
             // City improvements can add shields to the tiles the city works (e.g. Offshore Platform on ocean)
-            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.SelectMany(ci =>
+            var cityImprovements = (tile.WorkedBy ?? tile.CityHere)?.Improvements.Where(i => !i.IsObsolete).SelectMany(ci =>
                 ci.TerrainEffects?.Where(ef => ef.Resource == ImprovementConstants.Shields &&
                     (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type) &&
                     (!ef.Improvement.HasValue

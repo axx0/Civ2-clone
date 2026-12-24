@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using Model;
 using Model.Controls;
+using Civ2engine.UnitActions;
 using Model.Input;
 
 namespace RaylibUI.RunGame.Commands.Orders;
@@ -15,7 +16,13 @@ public class SkipOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcut(K
 
     public override void Action()
     {
-        GameScreen.Game.ActivePlayer.ActiveUnit?.SkipTurn();
+        var unit = GameScreen.Game.ActivePlayer.ActiveUnit;
+        unit?.SkipTurn();
+        // Skipping uses up the movement, which ends the unit's turn: a trireme at sea may be lost
+        if (unit != null)
+        {
+            MovementFunctions.CheckTriremeLostAtSea(GameScreen.Game, unit);
+        }
         GameScreen.Game.ChooseNextUnit();
     }
 }

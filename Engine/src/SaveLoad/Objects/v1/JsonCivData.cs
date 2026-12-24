@@ -19,6 +19,7 @@ public class JsonCivData
         GovernmentId = civilization.Government;
         Money = civilization.Money;
         ResearchingAdvance = civilization.ReseachingAdvance;
+        Science = civilization.Science;
         Advances = civilization.Advances.Clamp();
         SciRate = civilization.ScienceRate;
         TaxRate = civilization.TaxRate;
@@ -60,6 +61,7 @@ public class JsonCivData
     public string? TribeName { get; set; }
     public int Money { get; set; }
     public int ResearchingAdvance { get; set; }
+    public int Science { get; set; }
     public bool[]? Advances { get; set; }
     public int SciRate { get; set; }
 }

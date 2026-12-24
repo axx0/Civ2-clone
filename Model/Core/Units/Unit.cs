@@ -29,8 +29,9 @@ namespace Model.Core.Units
 
         public int UntilTech => TypeDefinition.Until;
         public UnitGas Domain => TypeDefinition.Domain;
-        public int MaxMovePoints => MovementAllowance(TypeDefinition.Move, HitpointsBase, RemainingHitpoints,
-            TypeDefinition.MovementMultiplier, Domain);
+        public int MaxMovePoints => MovementAllowance(
+            TypeDefinition.Move + (Domain == UnitGas.Sea ? (Owner?.WonderEffect(Effects.SeaMovement) ?? 0) * TypeDefinition.MovementMultiplier : 0),
+            HitpointsBase, RemainingHitpoints, TypeDefinition.MovementMultiplier, Domain);
 
         /// <summary>
         /// Movement allowance for the given hit points. Land and sea units with fewer hit points than their base

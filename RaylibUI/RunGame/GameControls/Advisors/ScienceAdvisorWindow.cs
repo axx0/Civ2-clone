@@ -1,9 +1,12 @@
-﻿using Civ2engine;
+﻿using System.Numerics;
+using Civ2engine;
+using Civ2engine.Advances;
 using Civ2engine.IO;
 using Model;
 using Model.Controls;
 using Raylib_CSharp.Colors;
 using Raylib_CSharp.Rendering;
+using Raylib_CSharp.Transformations;
 using RaylibUI.BasicTypes;
 using RaylibUI.RunGame.GameControls.Civilopedia;
 
@@ -72,7 +75,32 @@ public class ScienceAdvisorWindow : AdvisorWindow
     {
         base.Draw(pulse);
 
-        Graphics.DrawRectangleLinesEx(new(Location.X + 2 + LayoutPadding.Left, Location.Y + 71 + LayoutPadding.Top,
-            Width - 4 - PaddingSide, 51), 2f, Color.White);
+        var frame = new Rectangle(Location.X + 2 + LayoutPadding.Left, Location.Y + 71 + LayoutPadding.Top,
+            Width - 4 - PaddingSide, 51);
+        Graphics.DrawRectangleLinesEx(frame, 2f, Color.White);
+
+        DrawResearchProgress(frame);
+    }
+
+    // Icon position inside the frame, and the edge gap, in pixels
+    private const int IconLeft = 2;
+    private const int IconTop = 29;
+    private const int IconEdgeGap = 2;
+    private const float MaxIconSpacing = 14f;
+
+    private void DrawResearchProgress(Rectangle frame)
+    {
+        var count = Civ.ReseachingAdvance == -1 ? 0 : Civ.Science;
+        if (count <= 0) return;
+
+        var texture = TextureCache.GetImage(Active.PicSources["science,large"][0]);
+        var room = frame.Width - IconLeft - IconEdgeGap - texture.Width;
+        var total = Math.Max(count, AdvanceFunctions.CalculateScienceCost(Game, Civ));
+        var spacing = total <= 1 ? MaxIconSpacing : Math.Min(MaxIconSpacing, room / (float)(total - 1));
+        for (var i = 0; i < count; i++)
+        {
+            Graphics.DrawTextureEx(texture,
+                new Vector2(frame.X + IconLeft + (float)Math.Round(i * spacing), frame.Y + IconTop), 0, 1f, Color.White);
+        }
     }
 }

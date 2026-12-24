@@ -99,6 +99,10 @@ namespace Civ2engine
         {
         }
 
+        public void WonderObsolete(Improvement wonder, int advance)
+        {
+        }
+
         public IInterfaceCommands Ui { get; } = null;
         public string AIScript { get; set; } = civilization.PlayerType == PlayerType.Barbarians ? "barbarian.ai" : "default.ai";
 
@@ -220,6 +224,10 @@ namespace Civ2engine
             }
 
             Ai.Call(AiEvent.UnitsLost, args);
+        }
+
+        public void UnitLostAtSea(Unit unit)
+        {
         }
 
         public void UnitPromoted(Unit unit)

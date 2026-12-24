@@ -106,6 +106,11 @@ public class DynamicSizingDialog : BaseDialog
         _buttons = buttons;
     }
 
+    protected IList<string> ButtonTexts()
+    {
+        return _buttons?.Controls?.OfType<Button>().Select(b => b.Text).ToList() ?? [];
+    }
+
     protected bool ButtonExists(string text)
     {
         return _buttons?.Controls?.OfType<Button>().Any(b => b.Text == text) ?? false;

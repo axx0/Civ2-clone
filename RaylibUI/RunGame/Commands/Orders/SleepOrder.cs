@@ -10,7 +10,14 @@ public class SleepOrder(GameScreen gameScreen) : Order(gameScreen, new Shortcut(
 {
     public override bool Update()
     {
-        return SetCommandState(GameScreen.Player.ActiveUnit != null ? CommandStatus.Normal : CommandStatus.Invalid);
+        var unit = GameScreen.Player.ActiveUnit;
+        if (unit == null)
+        {
+            return SetCommandState(CommandStatus.Invalid);
+        }
+
+        // A trireme can't sentry, it would sit at sea (the can't-do dialog is shown)
+        return SetCommandState(unit.ShipMustStayNearLand ? CommandStatus.Disabled : CommandStatus.Normal);
     }
 
     public override void Action()

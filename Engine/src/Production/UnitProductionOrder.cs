@@ -26,9 +26,10 @@ namespace Civ2engine.Production
                 return false;
             }
 
-            var veteran = city.Improvements.Any(i =>
+            var veteran = city.Improvements.Any(i => !i.IsObsolete &&
                 i.Effects.ContainsKey(Effects.Veteran) &&
-                i.Effects[Effects.Veteran] == (int)unitDefinition.Domain);
+                i.Effects[Effects.Veteran] == (int)unitDefinition.Domain) ||
+                city.Owner.WonderMakesVeterans((int)unitDefinition.Domain);
 
             var unit = new Unit
             {

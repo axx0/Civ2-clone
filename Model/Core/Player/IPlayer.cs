@@ -39,6 +39,11 @@ namespace Model.Core.Player
         /// Another civilization will complete a wonder at the next turn change
         /// </summary>
         void ForeignWonderAlmostBuilt(City city, Improvement wonder);
+
+        /// <summary>
+        /// A wonder lost its effect because an advance was learned (told to every player, once)
+        /// </summary>
+        void WonderObsolete(Improvement wonder, int advance);
         IInterfaceCommands Ui { get; }
         
         void NotifyImprovementEnabled(TerrainImprovement improvement, int level);
@@ -58,6 +63,11 @@ namespace Model.Core.Player
         /// <returns></returns>
         void SetUnitActive(Unit? unit, bool move);
         void UnitLost(Unit unit, Unit? killedBy);
+
+        /// <summary>
+        /// A trireme (and what it carried) was lost because its turn ended at sea, not next to land
+        /// </summary>
+        void UnitLostAtSea(Unit unit);
         
         void UnitsLost(List<Unit> deadUnits, Unit? killedBy = null);
 

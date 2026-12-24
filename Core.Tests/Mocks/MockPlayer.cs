@@ -68,6 +68,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void WonderObsolete(Improvement wonder, int advance)
+    {
+    }
+
     public IInterfaceCommands Ui { get; set; }
 
     public void NotifyImprovementEnabled(TerrainImprovement improvement, int level)
@@ -101,6 +105,10 @@ public class MockPlayer : IPlayer
     public void SetUnitActive(Unit? unit, bool move)
     {
         ActiveUnit = unit;
+    }
+
+    public void UnitLostAtSea(Unit unit)
+    {
     }
 
     public void UnitPromoted(Unit unit)

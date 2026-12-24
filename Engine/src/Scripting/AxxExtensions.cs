@@ -117,6 +117,8 @@ namespace Civ2engine.Scripting
         public Effects EliminateIndustrialPollution = Effects.EliminateIndustrialPollution;
         public Effects IndustrialPollutionModifier = Effects.IndustrialPollutionModifier;
         public Effects EliminatePopulationPollution = Effects.EliminatePopulationPollution;
+        public Effects SeaMovement = Effects.SeaMovement;
+        public Effects SafeTriremes = Effects.SafeTriremes;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;

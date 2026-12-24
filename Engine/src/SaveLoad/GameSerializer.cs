@@ -290,6 +290,7 @@ public class GameSerializer
             Adjective = string.IsNullOrWhiteSpace(jsonCivData.Adjective) ? tribe.Adjective : jsonCivData.Adjective,
             Money = jsonCivData.Money,
             ReseachingAdvance = jsonCivData.ResearchingAdvance,
+            Science = jsonCivData.Science,
             Advances = jsonCivData.Advances ?? [],
             ScienceRate = jsonCivData.SciRate,
             PlayerType = jsonCivData.PlayerType,

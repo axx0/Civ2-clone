@@ -49,6 +49,35 @@ namespace Model.Core
         /// </summary>
         public IReadOnlyList<City> Cities => _cities;
 
+        /// <summary>
+        /// New units of this domain are veterans because of a wonder the civilization owns that isn't obsolete
+        /// (a Veteran effect on a wonder reaches every city, like the Lighthouse for sea units).
+        /// </summary>
+        public bool WonderMakesVeterans(int unitDomain) =>
+            _cities.Any(city => city.OrderedImprovements.Values.Any(i => i.IsWonder && !i.IsObsolete &&
+                i.Effects.TryGetValue(Effects.Veteran, out var domain) && domain == unitDomain));
+
+        /// <summary>
+        /// Sum of an effect of the wonders this civilization owns that haven't become obsolete
+        /// (effects that reach the whole civilization, like the Lighthouse's extra sea movement).
+        /// </summary>
+        public int WonderEffect(Effects effect)
+        {
+            var total = 0;
+            foreach (var city in _cities)
+            {
+                foreach (var improvement in city.OrderedImprovements.Values)
+                {
+                    if (improvement.IsWonder && !improvement.IsObsolete &&
+                        improvement.Effects.TryGetValue(effect, out var value))
+                    {
+                        total += value;
+                    }
+                }
+            }
+            return total;
+        }
+
         internal void AttachUnit(Unit unit) => _units.Add(unit);
         internal void DetachUnit(Unit unit) => _units.Remove(unit);
         internal void AttachCity(City city) => _cities.Add(city);

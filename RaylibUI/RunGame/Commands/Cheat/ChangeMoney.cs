@@ -16,13 +16,14 @@ public class ChangeMoney(GameScreen gameScreen) : CheatCommand(gameScreen, Comma
 
     public override void Action()
     {
+        var civs = GameScreen.Game.AllCivilizations.FindAll(c => c.PlayerType != PlayerType.Barbarians);
+        // The civilization being played is preselected
+        var ownIndex = civs.FindIndex(c => c.Id == GameScreen.Game.GetPlayerCiv.Id);
         _selectTribeDialog = new CivDialog(GameScreen.Main, new DialogElements(new PopupBox
         {
             Title = "Pick A Player",
-            Options = GameScreen.Game.AllCivilizations
-                .FindAll(c => c.PlayerType != PlayerType.Barbarians)
-                .Select(c => c.Adjective)
-                .ToArray(),
+            Options = civs.Select(c => c.Adjective).ToArray(),
+            Default = ownIndex >= 0 ? ownIndex : null,
             Button = [Labels.Ok, Labels.Cancel]
         }), HandleClickSelectTribe);
 

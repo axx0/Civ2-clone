@@ -405,6 +405,7 @@ public class Read
                 Adjective = adjective,
                 Money = money,
                 ReseachingAdvance = researchingAdvance == 0xFF ? -1 : researchingAdvance,    // FF = no research
+                Science = science,
                 Advances = advances,
                 ScienceRate = scienceRate * 10,
                 TaxRate = taxRate * 10,

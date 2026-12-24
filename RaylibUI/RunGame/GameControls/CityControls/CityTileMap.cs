@@ -30,7 +30,7 @@ public class CityTileMap : BaseControl
     private Vector2 _offset;
     private readonly string _text;
     private readonly IUserInterface _active;
-    private readonly int _organizationLevel;
+    private int _organizationLevel;
     private readonly CityLabel _label;
     private readonly CityWindowLayout _props;
     // Tile sizes the map was drawn with (set in Redraw); clicks must use the same ones
@@ -47,6 +47,8 @@ public class CityTileMap : BaseControl
         _label = new CityLabel(_cityWindow, _props.Labels["ResourceMap"]);
         Controls.Add(_label);
         _organizationLevel = cityWindow.City.GetOrganizationLevel(game.Rules);
+        // Builds, sales and cheats change what the tiles produce, so redraw the resource icons at once
+        _cityWindow.ResourceProductionChanged += (_, _) => Redraw();
     }
 
     private void OnClick(object? sender, MouseEventArgs e)
@@ -375,6 +377,7 @@ public class CityTileMap : BaseControl
             gameScreen.Main.ActiveInterface.ResourceImages.ToDictionary(k => k.Name,
                 v => TextureCache.GetImage(v.SmallImage, _active));
 
+        _organizationLevel = city.GetOrganizationLevel(gameScreen.Game.Rules);
         var lowOrganisation = _organizationLevel == 0;
         var resourceSprites = new List<CityMapSprite>();
         var resourceXOffset = 10;

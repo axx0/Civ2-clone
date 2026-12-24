@@ -22,6 +22,10 @@ namespace Model.Constants
         PowerPlantMultiplier = 17,
         /// <summary>Nobody in the city is unhappy (Shakespeare's Theatre)</summary>
         NoUnhappy = 18,
+        /// <summary>Extra movement (in whole moves) for all sea units of the owner (Lighthouse)</summary>
+        SeaMovement = 19,
+        /// <summary>Triremes of the owner can't be lost at sea (Lighthouse)</summary>
+        SafeTriremes = 24,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

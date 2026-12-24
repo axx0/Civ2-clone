@@ -30,6 +30,17 @@ namespace Civ2engine
                 civ.Advances != null && wonder.ExpiresAt < civ.Advances.Length && civ.Advances[wonder.ExpiresAt]);
 
         /// <summary>
+        /// Refreshes <see cref="Improvement.IsObsolete"/> on every wonder. Call after any advance is learned or lost and after loading.
+        /// </summary>
+        public static void UpdateObsolescence(this IGame game)
+        {
+            foreach (var improvement in game.Rules.Improvements)
+            {
+                if (improvement.IsWonder) improvement.IsObsolete = IsObsolete(game.AllCivilizations, improvement);
+            }
+        }
+
+        /// <summary>
         /// The wonders that are built and haven't become obsolete, with the city that has each.
         /// </summary>
         public static List<(Improvement Wonder, City Host)> GetActiveWonders(this IGame game)

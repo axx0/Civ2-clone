@@ -40,6 +40,7 @@ namespace Civ2engine.Advances
             }
             
             ProductionPossibilities.InitializeProductionLists(game.AllCivilizations, ProductionOrder.GetAll( game.Rules), game.DestroyedWonders);
+            game.UpdateObsolescence();
         }
         
         public static bool HasAdvanceBeenDiscovered(this Game game, int advanceIndex, int byCiv = -1)
@@ -76,6 +77,7 @@ namespace Civ2engine.Advances
                 allOrders.Where(i => i.RequiredTech == advanceIndex));
             ProductionPossibilities.AddItems(civilization.Id,
                 allOrders.Where(o => o.ExpiresTech == advanceIndex && o.CanBuild(civilization)));
+            game.UpdateObsolescence();
         }
 
         private static void SetEpoch(Game game, Civilization civilization)
@@ -163,15 +165,27 @@ namespace Civ2engine.Advances
                 Array.Copy(civilization.Advances, advances.Length, advances, 0, advances.Length);
                 civilization.Advances = advances;
             }
+            // Wonders that are built and still active when this advance is learned lose their effect with it
+            var endingWonders = game.GetActiveWonders().Select(w => w.Wonder)
+                .Where(w => w.ExpiresAt == advanceIndex).Distinct().ToList();
             civilization.Advances[advanceIndex] = true;
 
             var orders = ProductionOrder.GetAll(game.Rules);
             ProductionPossibilities.AddItems(targetCiv,
                 orders.Where(i => i.RequiredTech == advanceIndex && i.CanBuild(civilization)));
             ProductionPossibilities.RemoveItems(targetCiv, orders.Where(o => o.ExpiresTech == advanceIndex));
+            game.UpdateObsolescence();
+
+            foreach (var wonder in endingWonders)
+            {
+                foreach (var player in game.Players.Where(p => p != null))
+                {
+                    player.WonderObsolete(wonder, advanceIndex);
+                }
+            }
         }
 
-        public static int TotalAdvances(this Game game, int targetCiv)
+        public static int TotalAdvances(this IGame game, int targetCiv)
         {
             return game.AllCivilizations[targetCiv].Advances.Count(a => a);
         }
@@ -182,7 +196,7 @@ namespace Civ2engine.Advances
         /// <param name="game"></param>
         /// <param name="civ"></param>
         /// <returns></returns>
-        public static int CalculateScienceCost(Game game, Civilization civ)
+        public static int CalculateScienceCost(IGame game, Civilization civ)
         {
             if (civ.ReseachingAdvance < 0) return -1;
             var techParadigm = game.Rules.Cosmic.TechParadigm;

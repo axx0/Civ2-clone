@@ -228,9 +228,25 @@ public class CivDialog : DynamicSizingDialog
                 _playButtonSound?.Invoke();
                 CloseDialog(Labels.Cancel);
                 return;
+            // A dialog without a cancel button: Esc does what Enter does (the OK button, or the only button there is)
+            case KeyboardKey.Escape when !ButtonExists(Labels.Cancel) && DefaultButtonText() is { } defaultButton:
+                _playButtonSound?.Invoke();
+                CloseDialog(defaultButton);
+                return;
         }
 
         base.OnKeyPress(key);
+    }
+
+    /// <summary>
+    /// The button that Esc presses when there is no Cancel: OK when there is one, otherwise the only button.
+    /// Dialogs with several other buttons (e.g. choices) are left alone, as a guess could be a wrong decision.
+    /// </summary>
+    private string? DefaultButtonText()
+    {
+        if (ButtonExists(Labels.Ok)) return Labels.Ok;
+        var texts = ButtonTexts();
+        return texts.Count == 1 ? texts[0] : null;
     }
 
     private void OnActionButtonOnClick(object? sender, MouseEventArgs mouseEventArgs)

@@ -782,7 +782,47 @@ namespace Civ2engine.UnitActions
                 {
                     game.UpdateTiles(mapUpdates);
                 }
+
+                CheckTriremeLostAtSea(game, unit);
             }
+        }
+
+        /// <summary>
+        /// A trireme whose turn ends (all its movement is used) at sea, not in a city and not next to land, may be lost
+        /// with everything it carries: a 1 in <see cref="CosmicRules.ChanceTriremeLost"/> chance, for the human player only.
+        /// </summary>
+        public static void CheckTriremeLostAtSea(IGame game, Unit unit)
+        {
+            if (unit.Dead || !unit.ShipMustStayNearLand || unit.MovePoints > 0 ||
+                unit.Owner.PlayerType != PlayerType.Local || unit.Owner.WonderEffect(Effects.SafeTriremes) > 0)
+            {
+                return;
+            }
+
+            var tile = unit.CurrentLocation;
+            if (tile.CityHere != null || tile.Neighbours().Any(n => n.Type != TerrainType.Ocean))
+            {
+                return;
+            }
+
+            var chance = Math.Max(1, game.Rules.Cosmic.ChanceTriremeLost);
+            if (game.Random.Next(chance) != 0)
+            {
+                return;
+            }
+
+            var lost = new List<Unit> { unit };
+            lost.AddRange(unit.CarriedUnits);
+            foreach (var deadUnit in lost)
+            {
+                deadUnit.Dead = true;
+                tile.UnitsHere.Remove(deadUnit);
+                deadUnit.InShip?.CarriedUnits.Remove(deadUnit);
+            }
+            unit.CarriedUnits.Clear();
+
+            game.UpdateTiles([tile]);
+            game.Players[unit.Owner.Id].UnitLostAtSea(unit);
         }
 
         internal static int MoveCost(Tile tileTo, Tile tileFrom, int moveCost, CosmicRules cosmicRules)

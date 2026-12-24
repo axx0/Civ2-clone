@@ -197,8 +197,17 @@ namespace Civ2engine
                 }
                 else if (currentScienceCost <= activeCiv.Science)
                 {
-                    player.NotifyAdvanceResearched(activeCiv.ReseachingAdvance);
-                    game.GiveAdvance(activeCiv.ReseachingAdvance, activeCiv);
+                    // Giving the advance first lets wonders it makes obsolete announce that before the new advance is
+                    var researched = activeCiv.ReseachingAdvance;
+                    game.GiveAdvance(researched, activeCiv);
+                    player.NotifyAdvanceResearched(researched);
+
+                    // Ask what to research next straight away, after the "advance researched" notice
+                    var nextResearch = AdvanceFunctions.CalculateAvailableResearch(game, activeCiv);
+                    if (nextResearch.Count > 0)
+                    {
+                        player.SelectNewAdvance(nextResearch);
+                    }
                     activeCiv.Science -= currentScienceCost;
                 }
             }
