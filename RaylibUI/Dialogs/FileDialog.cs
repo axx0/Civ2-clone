@@ -100,7 +100,7 @@ public class FileDialog : DynamicSizingDialog
                 GameVersionType.CiC => 1,
                 GameVersionType.Fw => 2,
                 GameVersionType.Mge => 3,
-                GameVersionType.ToT10 => 4,
+                GameVersionType.ToT10 or GameVersionType.ToT11 => 4,
                 GameVersionType.Json => 5,
                 _ => 1
             };
@@ -227,21 +227,36 @@ public class FileDialog : DynamicSizingDialog
 
         var files = Directory.EnumerateFiles(_currentDirectory).Where(file => _isValidSelectionCallback(file)).Select(Path.GetFileName)!;
 
-        // Get civ2 version of files
-        for (int i = 0; i < files.Count(); i++)
+        // Get civ2 version of files, files whose version can't be determined are left out of the list
+        foreach (var file in files)
         {
-            _fileList.Add(files.ElementAt(i), GetCiv2Version(Path.Combine(_currentDirectory, files.ElementAt(i))));
+            var version = GetCiv2Version(Path.Combine(_currentDirectory, file));
+            if (version == null) continue;
+
+            _fileList.Add(file, version);
         }
     }
 
-    private GameVersionType GetCiv2Version(string filePath)
+    /// <summary>
+    /// Version of the game file, or null if it can't be determined (file too short or unreadable)
+    /// </summary>
+    private GameVersionType? GetCiv2Version(string filePath)
     {
         var buffer = new byte[11];
-        using FileStream fs = new(filePath, FileMode.Open, FileAccess.Read);
-        int bytesRead = fs.Read(buffer, 0, 11);
+        int bytesRead;
+        try
+        {
+            using FileStream fs = new(filePath, FileMode.Open, FileAccess.Read);
+            bytesRead = fs.Read(buffer, 0, 11);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+
         if (bytesRead < 11)
         {
-            throw new Exception($"Cannot determine civ2 version for file {filePath}!");
+            return null;
         }
         return buffer[0] == 123 ? GameVersionType.Json : (GameVersionType)buffer[10];  // json always starts with {
     }

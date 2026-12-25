@@ -11,7 +11,15 @@ namespace Civ2engine
 {
     public class Settings
     {
+        /// <summary>
+        /// Per-user settings file, used when there is none next to the exe or it can't be written to
+        /// </summary>
         private static string SettingsFilePath => Path.Combine(ApplicationDataFolder, SettingsFileName);
+
+        /// <summary>
+        /// Settings file in the same folder as the exe. It takes priority over the per-user file.
+        /// </summary>
+        private static string PortableSettingsFilePath => Path.Combine(BasePath, SettingsFileName);
         
         private static string ApplicationDataFolder => Path.Combine(GetLocalAppDataFolder(), "AxxCiv");
         
@@ -39,19 +47,18 @@ namespace Civ2engine
 
         public static bool LoadConfigSettings()
         {
-            if (File.Exists(SettingsFilePath))
+            foreach (var path in new[] { PortableSettingsFilePath, SettingsFilePath })
             {
-                LoadSettings(SettingsFilePath);
+                if (!File.Exists(path)) continue;
+
+                LoadSettings(path);
                 if (!string.IsNullOrWhiteSpace(Civ2Path) && IsValidRoot(Civ2Path))
                 {
                     return true;
                 }
             }
-            var alternativePath = Path.Combine(BasePath, SettingsFileName);
 
-            LoadSettings(alternativePath);
-
-            return !string.IsNullOrWhiteSpace(Civ2Path) && IsValidRoot(Civ2Path);
+            return false;
         }
 
         public static string BasePath => AppDomain.CurrentDomain.BaseDirectory;
@@ -150,11 +157,26 @@ namespace Civ2engine
 
         public static void Save()
         {
+            try
+            {
+                Write(PortableSettingsFilePath);
+                return;
+            }
+            catch (Exception e) when (e is UnauthorizedAccessException or IOException)
+            {
+                // The folder with the exe isn't writable (e.g. Program Files), use the per-user file instead
+            }
+
             if (!Directory.Exists(ApplicationDataFolder))
             {
                 Directory.CreateDirectory(ApplicationDataFolder);
             }
-            using var stream = File.Create(SettingsFilePath);
+            Write(SettingsFilePath);
+        }
+
+        private static void Write(string path)
+        {
+            using var stream = File.Create(path);
             using var writer = new Utf8JsonWriter(stream);
             writer.WriteStartObject();
             writer.WriteString(nameof(Civ2Path),Civ2Path);

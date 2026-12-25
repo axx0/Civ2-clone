@@ -17,6 +17,11 @@ public class DynamicSizingDialog : BaseDialog
     private int _contentWidth;
     private int _maxHeight;
 
+    /// <summary>
+    /// Space the button row needs inside the inner panel (only when the interface keeps the buttons there, e.g. Test of Time)
+    /// </summary>
+    private int _buttonsInInnerPanelHeight;
+
     private ControlGroup? _buttons;
 
     private IUserInterface _active;
@@ -74,6 +79,9 @@ public class DynamicSizingDialog : BaseDialog
             menu.Measure(new Size(_contentWidth, int.MaxValue));
             menu.Arrange(new Rectangle(LayoutPadding.Left, LayoutPadding.Top + _maxHeight + 3,
                 _contentWidth, menu.DesiredSize.Height));
+
+            // With the buttons in the outer panel the bottom padding has room for them, otherwise the dialog grows
+            _buttonsInInnerPanelHeight = (_active?.IsButtonInOuterPanel ?? true) ? 0 : 3 + menu.DesiredSize.Height;
         }
 
         // Header spans the whole dialog width; its text is centered within it
@@ -84,7 +92,7 @@ public class DynamicSizingDialog : BaseDialog
     }
 
     public override int Width => _contentWidth + PaddingSide;
-    public override int Height => _maxHeight + LayoutPadding.Top + LayoutPadding.Bottom;
+    public override int Height => _maxHeight + _buttonsInInnerPanelHeight + LayoutPadding.Top + LayoutPadding.Bottom;
 
     /// <summary>
     /// Image shown left of the content table.

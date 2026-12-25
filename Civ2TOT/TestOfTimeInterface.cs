@@ -64,6 +64,9 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
             new BitmapStorage("dialog", 805, 94, 29, 29),
           new BitmapStorage("dialog", 775, 94, 29, 29)
         ],
+        DiskIcons = [new BitmapStorage("explorer_icons.png", 0, 0, 32), new BitmapStorage("explorer_icons.png", 32, 0, 32),
+          new BitmapStorage("explorer_icons.png", 64, 0, 32), new BitmapStorage("explorer_icons.png", 0, 32, 32),
+          new BitmapStorage("explorer_icons.png", 32, 32, 32), new BitmapStorage("explorer_icons.png", 64, 32, 32)],
 
         DefaultFont = Fonts.Arial,
         ButtonFont = Fonts.Arial,
@@ -238,9 +241,17 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
             new BitmapStorage("ICONS", new Rectangle(49 + 15 * col, 290, 14, 14), true)).ToArray<IImageSource>());
         PicSources.Add("globalWarming", Enumerable.Range(0, 4).Select(col =>
             new BitmapStorage("ICONS", new Rectangle(49 + 15 * col, 305, 14, 14), true)).ToArray<IImageSource>());
+        PicSources.Add("advanceCategories", Enumerable.Range(0, 5 * 4).Select(i =>
+            new BitmapStorage("ICONS", new Rectangle(343 + 37 * (i % 5), 211 + 21 * (i / 5), 36, 20))).ToArray<IImageSource>());
+        PicSources.Add("disorder", [new BitmapStorage("ICONS", new Rectangle(166, 223, 32, 32))]);
         PicSources.Add("close", [new BitmapStorage("ICONS", new Rectangle(1, 389, 16, 16))]);
         PicSources.Add("zoomIn", [new BitmapStorage("ICONS", new Rectangle(18, 389, 16, 16))]);
         PicSources.Add("zoomOut", [new BitmapStorage("ICONS", new Rectangle(35, 389, 16, 16))]);
+        PicSources.Add("gold,large", [new BitmapStorage("ICONS", new Rectangle(22, 245, 20, 20))]);
+        PicSources.Add("science,large", [new BitmapStorage("ICONS", new Rectangle(43, 245, 20, 20))]);
+        PicSources.Add("trade,small", [ new BitmapStorage("ICONS", new Rectangle(71, 334, 10, 10))]);
+        PicSources.Add("cityWindow,next", [new BitmapStorage("ICONS", new Rectangle(227, 389, 18, 24))]);
+        PicSources.Add("cityWindow,prev", [new BitmapStorage("ICONS", new Rectangle(246, 389, 18, 24))]);
         PicSources.Add("backgroundImage", [new BinaryStorage("Tiles.dll", 0x100740, 0x12702)]);
         PicSources.Add("backgroundImageSmall1", [
             new BinaryStorage("Tiles.dll", 0xF5C44, 0xAAFC, new Rectangle(332, 134, 64, 64))
@@ -248,8 +259,32 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("backgroundImageSmall2", [
             new BinaryStorage("Tiles.dll", 0xF5C44, 0xAAFC, new Rectangle(398, 134, 64, 64))
         ]);
+        PicSources.Add("statueEagle", [new BinaryStorage("Tiles.dll", 0xF5C44, 0xAAFC, new Rectangle(2, 398, 64, 64))]);
+        PicSources.Add("cityCapturedAncient", [new BinaryStorage("Tiles.dll", 0xC0270, 0x4413)]);
+        PicSources.Add("cityCapturedModern", [new BinaryStorage("Tiles.dll", 0xC4684, 0x6EA4)]);
         PicSources.Add("cityBuiltAncient", [new BinaryStorage("Tiles.dll", 0xE3D1C, 0x5A34)]);
         PicSources.Add("cityBuiltModern", [new BinaryStorage("Tiles.dll", 0xE9750, 0x5C2D)]);
+        PicSources.Add("taxRateBack", [new BinaryStorage("Tiles.dll", 0xB28F8, 0xD975)]);
+        PicSources.Add("cityReport", [new BinaryStorage("Tiles.dll", 0x1E8B0, 0x14B9A, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("defenseMinister", [new BinaryStorage("Tiles.dll", 0x3344C, 0x117E9, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("attitudeAdvisor", [new BinaryStorage("Tiles.dll", 0x4E544, 0x98B2, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("tradeAdvisor", [new BinaryStorage("Tiles.dll", 0x57DF8, 0x13E08, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("scienceAdvisor", [new BinaryStorage("Tiles.dll", 0x6BC00, 0x71D3, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("worldWonders", [new BinaryStorage("Tiles.dll", 0x72DD4, 0xD017, new Rectangle(0, 0, 600, 400))]);
+        PicSources.Add("disorder,ancient", [new BinaryStorage("Tiles.dll", 0xCB528, 0x4C9E)]);
+        PicSources.Add("disorder,modern", [new BinaryStorage("Tiles.dll", 0xD01C8, 0x6548)]);
+        PicSources.Add("sinaiPic", [new BinaryStorage("Intro.dll", 0x1E630, 0xACDC)]);
+        PicSources.Add("stPeterburgPic", [new BinaryStorage("Intro.dll", 0x2930C, 0x58A5)]);
+        PicSources.Add("desertPic", [new BinaryStorage("Intro.dll", 0xBD5BC, 0xBF78)]);
+        PicSources.Add("snowPic", [new BinaryStorage("Intro.dll", 0xCEF38, 0x9130)]);
+        PicSources.Add("canyonPic", [new BinaryStorage("Intro.dll", 0xB3D2C, 0x988D)]);
+        PicSources.Add("mingGeneralPic", [new BinaryStorage("Intro.dll", 0x2EBB4, 0x14600)]);
+        PicSources.Add("islandPic", [new BinaryStorage("Intro.dll", 0xC9534, 0x5A03)]);
+        PicSources.Add("ancientPersonsPic", [new BinaryStorage("Intro.dll", 0x431B4, 0x177AF)]);
+        PicSources.Add("barbariansPic", [new BinaryStorage("Intro.dll", 0x5A964, 0xEB67)]);
+        PicSources.Add("galleyPic", [new BinaryStorage("Intro.dll", 0x9DA7C, 0x162AE)]);
+        PicSources.Add("peoplePic1", [new BinaryStorage("Intro.dll", 0x694CC, 0xFC4B)]);
+        PicSources.Add("peoplePic2", [new BinaryStorage("Intro.dll", 0x79118, 0x10EBB)]);
         PicSources.Add("observatoryPic", [new BinaryStorage("Intro.dll", 0x1E630, 0xACDC)]);
         PicSources.Add("horzionPic", [new BinaryStorage("Intro.dll", 0x1E630, 0xACDC)]);
         PicSources.Add("creaturePic", [new BinaryStorage("Intro.dll", 0x2EBB4, 0x14600)]);
@@ -257,6 +292,8 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("knightsPic", [new BinaryStorage("Intro.dll", 0x5A964, 0xEB67)]);
         PicSources.Add("labPic", [new BinaryStorage("Intro.dll", 0x694CC, 0xFC4B)]);
         PicSources.Add("templePic", [new BinaryStorage("Intro.dll", 0x79118, 0x10EBB)]);
+        PicSources.Add("people", Enumerable.Range(0, 11 * 4).Select(i =>
+                        new BitmapStorage("PEOPLE", new Rectangle(3 + 28 * (i % 11), 5 + 31 * (i / 11), 27, 30))).ToArray<IImageSource>());
         PicSources.Add("manorPic", [new BinaryStorage("Intro.dll", 0x89FD4, 0x13AA8)]);
         PicSources.Add("bookPic", [new BinaryStorage("Intro.dll", 0x9DA7C, 0x162AE)]);
         PicSources.Add("alienplanetPic", [new BinaryStorage("Intro.dll", 0xB3D2C, 0x988D)]);
@@ -289,6 +326,22 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
         }
 
         PicSources.Add("coastline", src);
+        PicSources.Add("cvOcean", [
+            new BinaryStorage("cv.dll", 0x9D250, 0x45423),
+            new BinaryStorage("cv.dll", 0xE2674, 0x46642),
+            new BinaryStorage("cv.dll", 0x128CB8, 0x44E6A),
+            new BinaryStorage("cv.dll", 0x16DB24, 0x44B23)]);
+        PicSources.Add("cvRiver", [
+            new BinaryStorage("cv.dll", 0x1B2648, 0x47B68),
+            new BinaryStorage("cv.dll", 0x1FA1B0, 0x48F7A),
+            new BinaryStorage("cv.dll", 0x24312C, 0x472FA),
+            new BinaryStorage("cv.dll", 0x28A428, 0x473B0)]);
+        PicSources.Add("cvContinent", [
+            new BinaryStorage("cv.dll", 0x2D17D8, 0x48D0A),
+            new BinaryStorage("cv.dll", 0x31A4E4, 0x4A859),
+            new BinaryStorage("cv.dll", 0x364D40, 0x483D5),
+            new BinaryStorage("cv.dll", 0x3AD118, 0x48FFE)]);
+        PicSources.Add("cvImprovements", [new BinaryStorage("cv.dll", 0x432F0, 0x35C79)]);
 
 
         DialogHandlers["STARTMENU"].Dialog.Decorations

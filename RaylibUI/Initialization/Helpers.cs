@@ -40,12 +40,25 @@ public static class Helpers
     {
         foreach (var ruleSet in ruleSets)
         {
-            if (ruleSet.Paths.Contains(path))
+            if (ruleSet.Paths.Any(p => IsSameOrInside(p, path)))
             {
                 return interfaces[ruleSet.InterfaceIndex];
             }
         }
         return ruleSets.Length > 0 ? interfaces[ruleSets[0].InterfaceIndex] : interfaces[0];
+    }
+
+    /// <summary>
+    /// True if <paramref name="candidate"/> is the folder <paramref name="root"/> or lies inside it.
+    /// Test of Time rulesets are registered with sub folders (e.g. "Original"), not with the game folder itself.
+    /// </summary>
+    private static bool IsSameOrInside(string candidate, string root)
+    {
+        var rootPath = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var candidatePath = candidate.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return candidatePath.Equals(rootPath, StringComparison.OrdinalIgnoreCase) ||
+               candidatePath.StartsWith(rootPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+               candidatePath.StartsWith(rootPath + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     }
 
     public static void LoadFonts()
