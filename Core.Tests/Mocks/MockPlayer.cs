@@ -119,6 +119,14 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void UnitsUpgraded(IReadOnlyList<Unit> units, UnitDefinition from, Improvement wonder)
+    {
+    }
+
+    public void CityProductionUpgraded(City city, UnitDefinition from, UnitDefinition to)
+    {
+    }
+
     public void UnitPromoted(Unit unit)
     {
     }

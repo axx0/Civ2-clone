@@ -54,6 +54,18 @@ namespace Model.Core.Player
         /// A wonder lost its effect because an advance was learned (told to every player, once)
         /// </summary>
         void WonderObsolete(Improvement wonder, int advance);
+
+        /// <summary>
+        /// A wonder (Leonardo's Workshop) replaced all the obsolete units of one type of this player with a newer type.
+        /// The units already have the new type.
+        /// </summary>
+        void UnitsUpgraded(IReadOnlyList<Unit> units, UnitDefinition from, Improvement wonder);
+
+        /// <summary>
+        /// The city was building a unit type that became obsolete: its production was changed to the type that replaces it
+        /// (the shields stay).
+        /// </summary>
+        void CityProductionUpgraded(City city, UnitDefinition from, UnitDefinition to);
         IInterfaceCommands Ui { get; }
         
         void NotifyImprovementEnabled(TerrainImprovement improvement, int level);

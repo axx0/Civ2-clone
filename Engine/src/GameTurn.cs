@@ -189,6 +189,22 @@ namespace Civ2engine
                 }
             }
 
+            // A unit type that became obsolete is replaced in production by the type that succeeds it (the shields stay)
+            if (city.ItemInProduction is UnitProductionOrder { UnitDefinition: var obsoleteType })
+            {
+                var replacement = WonderFunctions.ReplacementType(activeCiv, rules.UnitTypes, obsoleteType);
+                if (replacement != obsoleteType)
+                {
+                    var replacementOrder = ProductionPossibilities.GetAllowedProductionOrders(city)
+                        .OfType<UnitProductionOrder>().FirstOrDefault(o => o.UnitDefinition == replacement);
+                    if (replacementOrder != null)
+                    {
+                        city.ItemInProduction = replacementOrder;
+                        player.CityProductionUpgraded(city, obsoleteType, replacement);
+                    }
+                }
+            }
+
             if (!ProductionPossibilities.ProductionValid(city))
             {
                 var newItem = ProductionPossibilities.AutoNext(city);
@@ -218,6 +234,9 @@ namespace Civ2engine
                         {
                             other.ForeignWonderBuilt(city, wonderOrder.Improvement);
                         }
+
+                        // Leonardo's Workshop upgrades the obsolete units as soon as it is built
+                        game.UpgradeObsoleteUnits(city.Owner);
                     }
                 }
             }

@@ -70,3 +70,30 @@ civ.getUnitType(44).Effects.Add(civ.core.UnitEffects.SdiVulnerable, 1)
 --Test Unit 6,  nil, 0,  1.,0,  0a,1d,  2h,1f,  4,0,  5, no,  000000000000000
 --60 Test Unit 7,  nil, 0,  1.,0,  0a,1d,  2h,1f,  4,0,  5, no,  000000000000000
 --Test Unit 8,  nil, 0,  1.,0,  0a,1d,  2h,1f,  4,0,  5, no,  000000000000000
+
+--Unit types that replace obsolete ones (Leonardo's Workshop). A unit is obsolete when its owner knows the advance in 'expires'
+--and goes straight to the newest type of the chain whose advance the owner knows (e.g. Phalanx -> Pikemen -> Musketeers -> Riflemen).
+--Chains follow the Civ2 wiki; units that are not listed (Explorer, Fighter, Bomber, Frigate, Cavalry, Howitzer...) are never upgraded.
+local function upgrade(from, to) civ.getUnitType(from).upgradeTo = civ.getUnitType(to) end
+upgrade(0, 1)    -- Settlers -> Engineers
+upgrade(2, 6)    -- Warriors -> Pikemen
+upgrade(3, 6)    -- Phalanx -> Pikemen
+upgrade(4, 7)    -- Archers -> Musketeers
+upgrade(5, 7)    -- Legion -> Musketeers
+upgrade(6, 7)    -- Pikemen -> Musketeers
+upgrade(7, 11)   -- Musketeers -> Riflemen
+upgrade(15, 19)  -- Horsemen -> Knights
+upgrade(16, 17)  -- Chariot -> Elephant
+upgrade(17, 18)  -- Elephant -> Crusaders
+upgrade(18, 20)  -- Crusaders -> Dragoons
+upgrade(19, 20)  -- Knights -> Dragoons
+upgrade(20, 21)  -- Dragoons -> Cavalry
+upgrade(23, 24)  -- Catapult -> Cannon
+upgrade(24, 25)  -- Cannon -> Artillery
+upgrade(32, 33)  -- Trireme -> Caravel
+upgrade(33, 34)  -- Caravel -> Galleon
+upgrade(34, 43)  -- Galleon -> Transport
+upgrade(36, 37)  -- Ironclad -> Destroyer
+upgrade(38, 39)  -- Cruiser -> AEGIS Cruiser
+upgrade(46, 47)  -- Diplomat -> Spy
+upgrade(48, 49)  -- Caravan -> Freight

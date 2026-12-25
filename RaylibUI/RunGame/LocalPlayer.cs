@@ -354,6 +354,20 @@ public class LocalPlayer : IPlayer
             dialogImage: [new DialogUnit(unit) { Scale = 2f, Stacked = false, ShowShield = true }]);
     }
 
+    public void UnitsUpgraded(IReadOnlyList<Unit> units, UnitDefinition from, Improvement wonder)
+    {
+        var upgradedType = units[0].TypeDefinition;
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("UPGRADE",
+            replaceStrings: [from.Name, upgradedType.Name, wonder.Name],
+            dialogImage: [new DialogUnitType(upgradedType) { Scale = 2f, ShowShield = false }]));
+    }
+
+    public void CityProductionUpgraded(City city, UnitDefinition from, UnitDefinition to)
+    {
+        _gameScreen.ShowCityDialog("UPGRADED", city, replaceStrings: [city.Name, from.Name, to.Name],
+            dialogImage: [new DialogUnitType(to) { Scale = 2f, ShowShield = false }], selectedOption: 1);
+    }
+
     public void UnitPromoted(Unit unit)
     {
         _gameScreen.ShowPopup("PROMOTED",

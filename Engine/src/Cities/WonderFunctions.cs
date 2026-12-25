@@ -1,7 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Model.Constants;
 using Model.Core;
+using Model.Core.Advances;
 using Model.Core.Cities;
+using Model.Core.Mapping;
+using Model.Core.Units;
 
 namespace Civ2engine
 {
@@ -149,5 +154,82 @@ namespace Civ2engine
         /// </summary>
         public static City? FindWonderCity(this IGame game, Improvement wonder) =>
             game.AllCities.FirstOrDefault(city => city.ImprovementExists(wonder.Type));
+
+        /// <summary>
+        /// Leonardo's Workshop (the wonder effect <see cref="Effects.UnitUpgrade"/>): every unit of the civilization whose type
+        /// is obsolete (it knows the advance that ends the type) is replaced by the type it upgrades to, provided it knows
+        /// the advance that allows that type. A replacement that is obsolete itself is replaced in turn, so a unit goes
+        /// straight to the newest type it can have. Upgraded units lose their veteran status and keep their share of
+        /// hit points. One dialog is shown for each kind of upgrade.
+        /// Run whenever the civilization learns an advance and when the wonder is built.
+        /// TODO: also run when a city is acquired by bribery (there is no bribery in the engine yet).
+        /// </summary>
+        public static void UpgradeObsoleteUnits(this IGame game, Civilization civ)
+        {
+            var wonder = civ.Cities.SelectMany(c => c.OrderedImprovements.Values)
+                .FirstOrDefault(i => i.IsWonder && !i.IsObsolete && i.Effects.ContainsKey(Effects.UnitUpgrade));
+            if (wonder == null) return;
+
+            var types = game.Rules.UnitTypes;
+            var upgraded = new Dictionary<(int From, int To), List<Unit>>();
+            var changedTiles = new HashSet<Tile>();
+            foreach (var unit in civ.Units.ToList())
+            {
+                if (unit.Dead) continue;
+                var oldType = unit.TypeDefinition;
+                var target = ReplacementType(civ, types, oldType);
+                if (target == oldType) continue;
+
+                var oldHitpoints = unit.HitpointsBase;
+                unit.TypeDefinition = target;
+                unit.Veteran = false;
+                if (oldHitpoints > 0)
+                {
+                    unit.HitPointsLost = Math.Clamp((int)Math.Round(unit.HitPointsLost * (double)unit.HitpointsBase / oldHitpoints),
+                        0, Math.Max(0, unit.HitpointsBase - 1));
+                }
+
+                var key = (oldType.Type, target.Type);
+                if (!upgraded.TryGetValue(key, out var list))
+                {
+                    upgraded[key] = list = [];
+                }
+
+                list.Add(unit);
+                changedTiles.Add(unit.CurrentLocation);
+            }
+
+            if (upgraded.Count == 0) return;
+
+            game.UpdateTiles(changedTiles.ToList());
+            var player = game.Players[civ.Id];
+            foreach (var ((fromType, _), units) in upgraded)
+            {
+                player?.UnitsUpgraded(units, types[fromType], wonder);
+            }
+        }
+
+        /// <summary>
+        /// The unit type that replaces an obsolete one (it knows the advance that ends the type) for the civilization:
+        /// the end of the <see cref="UnitDefinition.UpgradeTo"/> chain while the civilization knows the advance that
+        /// allows each type of it. The type itself when it isn't obsolete or has no replacement it can have.
+        /// </summary>
+        public static UnitDefinition ReplacementType(Civilization civ, UnitDefinition[] types, UnitDefinition type)
+        {
+            var target = type;
+            for (var steps = 0; steps < types.Length; steps++)
+            {
+                if (!KnowsAdvance(civ, target.Until) || target.UpgradeTo < 0 || target.UpgradeTo >= types.Length) break;
+                var next = types[target.UpgradeTo];
+                if (next.Prereq == AdvancesConstants.No ||
+                    next.Prereq != AdvancesConstants.Nil && !KnowsAdvance(civ, next.Prereq)) break;
+                target = next;
+            }
+
+            return target;
+        }
+
+        private static bool KnowsAdvance(Civilization civ, int advance) =>
+            advance >= 0 && civ.Advances != null && advance < civ.Advances.Length && civ.Advances[advance];
     }
 }

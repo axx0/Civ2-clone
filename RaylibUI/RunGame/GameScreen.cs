@@ -281,7 +281,7 @@ public class GameScreen : BaseScreen
     }
 
     public void ShowCityDialog(string dialog, City city, IList<string>? replaceStrings = null,
-        IList<int>? replaceNumbers = null, IList<DialogImage>? dialogImage = null)
+        IList<int>? replaceNumbers = null, IList<DialogImage>? dialogImage = null, int? selectedOption = null)
     {
         replaceStrings ??= new List<string>
             { city.Name, city.ItemInProduction.GetDescription(), city.Owner.Adjective, Labels.For(LabelIndex.builds) };
@@ -296,7 +296,8 @@ public class GameScreen : BaseScreen
             replaceNumbers: replaceNumbers,
             options: [Labels.For(LabelIndex.ZoomToCity), Labels.For(LabelIndex.Continue)],
             replaceStrings: replaceStrings,
-            dialogImage: dialogImage));
+            dialogImage: dialogImage,
+            selectedOption: selectedOption));
     }
 
     /// <summary>

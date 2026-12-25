@@ -32,6 +32,8 @@ namespace Model.Constants
         BarbarianDefence = 26,
         /// <summary>Units of this domain (value) that win a battle always become veterans (Sun Tzu's War Academy)</summary>
         VeteranOnWin = 27,
+        /// <summary>Obsolete units of the owner are replaced by newer types (Leonardo's Workshop)</summary>
+        UnitUpgrade = 28,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

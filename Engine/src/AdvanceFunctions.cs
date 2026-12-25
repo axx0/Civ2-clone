@@ -183,6 +183,9 @@ namespace Civ2engine.Advances
                     player.WonderObsolete(wonder, advanceIndex);
                 }
             }
+
+            // Leonardo's Workshop replaces the units that this advance made obsolete
+            game.UpgradeObsoleteUnits(civilization);
         }
 
         public static int TotalAdvances(this IGame game, int targetCiv)

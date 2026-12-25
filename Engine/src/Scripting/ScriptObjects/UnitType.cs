@@ -121,6 +121,17 @@ public class UnitType(UnitDefinition unitDefinition, Game game)
     }
 
     /// <summary>
+    /// Returns the unit type that replaces this one when it is obsolete (Leonardo's Workshop), or `nil` if there isn't any.
+    /// </summary>
+    public UnitType? upgradeTo
+    {
+        get => unitDefinition.UpgradeTo >= 0 && unitDefinition.UpgradeTo < game.Rules.UnitTypes.Length
+            ? new UnitType(game.Rules.UnitTypes[unitDefinition.UpgradeTo], game)
+            : null;
+        set => unitDefinition.UpgradeTo = value?.BaseDefinition.Type ?? -1;
+    }
+
+    /// <summary>
     /// Returns the firepower of the unit type.
     /// </summary>
     public int firepower

@@ -8,6 +8,11 @@ namespace Model.Core.Units
     {
         public string Name { get; set; }
         public int Until { get; set; }
+
+        /// <summary>
+        /// Index of the unit type that replaces this one once it is obsolete (Leonardo's Workshop), -1 for none
+        /// </summary>
+        public int UpgradeTo { get; set; } = -1;
         public UnitGas Domain { get; set; }
         public int Move { get; set; }
 

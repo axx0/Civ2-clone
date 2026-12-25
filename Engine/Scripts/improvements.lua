@@ -119,6 +119,8 @@ civ.getImprovement(47).addTerrainEffect({ Resource = civ.core.Resources.Shields,
 civ.getImprovement(50).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 --Magellan's Expedition, +2 movement for all sea units of the owner, adds to the Lighthouse (never obsolete, per the rules)
 civ.getImprovement(51).Effects.Add(civ.core.Effects.SeaMovement, 2)
+--Leonardo's Workshop, replaces the owner's obsolete units with newer types (upgradeTo in units.lua) each time an advance is learned; obsolete with Automobile (rules)
+civ.getImprovement(53).Effects.Add(civ.core.Effects.UnitUpgrade, 1)
 --Oracle, doubles the effect of temples in all cities
 civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, Scope = civ.core.Scope.Civilization })
 --Michelangelo's Chapel, acts as a cathedral in every city
