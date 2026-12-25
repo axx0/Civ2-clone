@@ -24,6 +24,7 @@ public class JsonCivData
         SciRate = civilization.ScienceRate;
         TaxRate = civilization.TaxRate;
         PlayerType = civilization.PlayerType;
+        PopulationMilestone = civilization.PopulationMilestone;
 
         if ((Gender == 1 && civilization.LeaderName != tribe.NameFemale) ||
             (civilization.LeaderName != tribe.NameMale && Gender == 0))
@@ -64,4 +65,7 @@ public class JsonCivData
     public int Science { get; set; }
     public bool[]? Advances { get; set; }
     public int SciRate { get; set; }
+
+    /// <summary>Highest population milestone announced</summary>
+    public int? PopulationMilestone { get; set; }
 }

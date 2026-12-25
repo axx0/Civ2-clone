@@ -1,5 +1,6 @@
 ﻿using Civ2engine.Advances;
 using Civ2engine.Production;
+using System;
 using System.Linq;
 using Model.Constants;
 using Model.Core.Cities;
@@ -27,6 +28,39 @@ namespace Civ2engine
             foreach (var city in game.GetActiveCiv.Cities.ToList())
             {
                 game.CityTurn(player, city);
+            }
+        }
+
+        /// <summary>
+        /// The highest population milestone (100,000 to 900,000 in steps of 100,000, then every million) that a
+        /// population has reached (exactly the amount counts), or 0 if it hasn't reached the first one.
+        /// </summary>
+        public static int PopulationMilestoneFor(int population)
+        {
+            return population >= 1_000_000 ? population / 1_000_000 * 1_000_000 : population / 100_000 * 100_000;
+        }
+
+        /// <summary>
+        /// Announces to the active civilization that its population passed a new milestone. Each milestone is
+        /// announced once per game (the civilization keeps the highest one announced), and if several were
+        /// passed at once only the highest is announced.
+        /// </summary>
+        public static void PopulationMilestoneTurn(this Game game, IPlayer player)
+        {
+            var civ = game.GetActiveCiv;
+            var milestone = PopulationMilestoneFor(civ.Cities.Sum(city => city.GetPopulation()));
+
+            if (civ.PopulationMilestone < 0)
+            {
+                // Not known yet (e.g. a classic save): what was passed before is not announced now
+                civ.PopulationMilestone = milestone;
+                return;
+            }
+
+            if (milestone > civ.PopulationMilestone)
+            {
+                civ.PopulationMilestone = milestone;
+                player.PopulationMilestone(milestone);
             }
         }
 

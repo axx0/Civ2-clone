@@ -145,6 +145,7 @@ public class FileDialog : DynamicSizingDialog
         switch (key)
         {
             case KeyboardKey.Enter:
+            case KeyboardKey.KpEnter:
                 _listbox.EnterPressed();
                 var path = Path.Combine(_currentDirectory, _textBox.Text);
                 if (_isValidSelectionCallback(path))

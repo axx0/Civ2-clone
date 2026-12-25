@@ -293,6 +293,7 @@ public class GameSerializer
             Science = jsonCivData.Science,
             Advances = jsonCivData.Advances ?? [],
             ScienceRate = jsonCivData.SciRate,
+            PopulationMilestone = jsonCivData.PopulationMilestone ?? -1,
             PlayerType = jsonCivData.PlayerType,
             TaxRate = jsonCivData.TaxRate,
             Government = jsonCivData.GovernmentId,

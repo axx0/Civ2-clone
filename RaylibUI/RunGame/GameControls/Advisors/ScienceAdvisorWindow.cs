@@ -4,6 +4,7 @@ using Civ2engine.Advances;
 using Civ2engine.IO;
 using Model;
 using Model.Controls;
+using Model.Core.Advances;
 using Raylib_CSharp.Colors;
 using Raylib_CSharp.Rendering;
 using Raylib_CSharp.Transformations;
@@ -25,6 +26,7 @@ public class ScienceAdvisorWindow : AdvisorWindow
         }
 
         List<ListboxGroup> groups = [];
+        List<Advance> knownAdvances = [];
         var allAdvances = Game.Rules.Advances;
         for (var i = 0; i < allAdvances.Length; i++)
         {
@@ -40,6 +42,7 @@ public class ScienceAdvisorWindow : AdvisorWindow
                 Height = 22
             };
             groups.Add(group);
+            knownAdvances.Add(advance);
         }
 
         var listbox = new Listbox(this)
@@ -61,9 +64,10 @@ public class ScienceAdvisorWindow : AdvisorWindow
         };
         listbox.ItemSelected += (_, i) =>
         {
-            // fix this because it can chose wrong advance
+            var id = CivilopediaWindow.IdOfAdvance(Game.Rules, knownAdvances[i.Index]);
+            if (id < 0) return;
             GameScreen.ShowDialog(new CivilopediaWindow(GameScreen,
-                new(CivilopediaInfoType.Advances, CivilopediaWindowType.Info, i.Index)));
+                new(CivilopediaInfoType.Advances, CivilopediaWindowType.Info, id)));
         };
         Controls.Add(listbox);
 

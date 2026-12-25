@@ -63,6 +63,7 @@ namespace Civ2engine
                 }
 
                 Scheduler.Schedule(() => this.GreatLibraryTurn(activePlayer));
+                Scheduler.Schedule(() => this.PopulationMilestoneTurn(activePlayer));
                 Scheduler.Schedule(() => StartPlayerTurn(activePlayer));
             }
             else

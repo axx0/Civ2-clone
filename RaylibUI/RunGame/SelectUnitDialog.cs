@@ -108,6 +108,7 @@ public class SelectUnitDialog : DynamicSizingDialog
         switch (key)
         {
             case KeyboardKey.Enter:
+            case KeyboardKey.KpEnter:
                 Finish(true);
                 return;
             case KeyboardKey.Escape:

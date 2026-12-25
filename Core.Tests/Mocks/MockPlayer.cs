@@ -64,6 +64,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void PopulationMilestone(int milestone)
+    {
+    }
+
     public void ForeignWonderBuilt(City city, Improvement wonder)
     {
     }

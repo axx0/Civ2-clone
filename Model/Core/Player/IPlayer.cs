@@ -41,6 +41,11 @@ namespace Model.Core.Player
         void AdvanceFromGreatLibrary(Improvement library, int advance);
 
         /// <summary>
+        /// The population of the player's civilization now exceeds the milestone (100,000, 200,000... 1,000,000...)
+        /// </summary>
+        void PopulationMilestone(int milestone);
+
+        /// <summary>
         /// Another civilization will complete a wonder at the next turn change
         /// </summary>
         void ForeignWonderAlmostBuilt(City city, Improvement wonder);

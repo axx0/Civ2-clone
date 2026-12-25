@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Civ2engine;
 using Civ2engine.Advances;
@@ -6,6 +7,7 @@ using Civ2engine.Events;
 using Civ2engine.IO;
 using Civ2engine.MapObjects;
 using Model.Controls;
+using Model.Controls.Civilopedia;
 using Model.Core;
 using Model.Core.Advances;
 using Model.Core.Cities;
@@ -13,6 +15,7 @@ using Model.Core.GoodyHuts.Outcomes;
 using Model.Core.Mapping;
 using Model.Core.Units;
 using Model.Events;
+using RaylibUI.RunGame.GameControls.Civilopedia;
 using Model.Core.Player;
 using Model.Core.Production;
 
@@ -133,6 +136,17 @@ public class LocalPlayer : IPlayer
             : new List<DialogImage> { new DialogSourceImage(advanceSource) { Scale = 2f } };
         _gameScreen.QueueTurnDialog(() => _gameScreen.ShowTextPopup(" ",
             [$"{Civilization.TribeName} acquire {game.Rules.Advances[advance].Name} from the {library.Name}."], images));
+    }
+
+    public void PopulationMilestone(int milestone)
+    {
+        var picSources = _gameScreen.MainWindow.ActiveInterface.PicSources;
+        // Game.txt numbers its strings from 1 here, so string 0 is not used
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("FERTILE",
+            replaceStrings: ["", Civilization.Adjective, milestone.ToString("N0", CultureInfo.InvariantCulture)],
+            dialogImage: picSources.ContainsKey("statueEagle")
+                ? [new DialogPicture("statueEagle") { RecolourCivId = Civilization.Id }]
+                : null));
     }
 
     public void ForeignWonderBuilt(City city, Improvement wonder)
@@ -278,12 +292,28 @@ public class LocalPlayer : IPlayer
     public void NotifyAdvanceResearched(int advance)
     {
         var activeInterface = _gameScreen.Main.ActiveInterface;
+        var advanceSource = activeInterface.GetAdvanceImage(_gameScreen.Game.Rules.Advances[advance]);
         _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("CIVADVANCE",
             replaceStrings: new[]
             {
                 Civilization.Adjective, activeInterface.GetScientistName(Civilization.Epoch),
                 _gameScreen.Game.Rules.Advances[advance].Name
-            }));
+            },
+            dialogImage: advanceSource == null
+                ? null
+                : new List<DialogImage> { new DialogSourceImage(advanceSource) { Scale = 2f } }));
+
+        // Then the Civilopedia page of the advance (if the option is on), before the next research is chosen
+        if (_gameScreen.Game.Options.CivilopediaForAdvances)
+        {
+            var rules = _gameScreen.Game.Rules;
+            var id = CivilopediaWindow.IdOfAdvance(rules, rules.Advances[advance]);
+            if (id >= 0)
+            {
+                _gameScreen.QueueTurnDialog(() => _gameScreen.ShowDialog(new CivilopediaWindow(_gameScreen,
+                    new(CivilopediaInfoType.Advances, CivilopediaWindowType.Info, id))));
+            }
+        }
     }
 
     public void FoodShortage(City city)

@@ -70,7 +70,15 @@ public class StatusPanel : BaseControl
         turnsLabel.Width = (int)_infoPanelRect.Width;
         turnsLabel.Height = turnsLabel.GetPreferredHeight();
 
-        var iconNo = 0; // TODO: determine one of 4 icons based on current research progress (0...25%, 25...50%, 50...75%, 75...100%)
+        // One of 4 icons for the progress of the current research (0...25%, 25...50%, 50...75%, 75...100%)
+        var iconNo = 0;
+        var playerCiv = _game.GetPlayerCiv;
+        var scienceCost = Civ2engine.Advances.AdvanceFunctions.CalculateScienceCost(_game, playerCiv);
+        if (scienceCost > 0)
+        {
+            iconNo = Math.Clamp(4 * playerCiv.Science / scienceCost, 0, 3);
+        }
+
         var researchIconLoc = new Vector2(_infoPanelRect.X + 119, _infoPanelRect.Y + 20);
         if (_gameScreen.ToTPanelLayout)
             researchIconLoc = new Vector2(_infoPanelRect.X + 7, _infoPanelRect.Y + 72);

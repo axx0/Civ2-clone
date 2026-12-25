@@ -95,6 +95,10 @@ namespace Civ2engine
         {
         }
 
+        public void PopulationMilestone(int milestone)
+        {
+        }
+
         public void ForeignWonderBuilt(City city, Improvement wonder)
         {
         }

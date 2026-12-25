@@ -220,7 +220,7 @@ public class CivDialog : DynamicSizingDialog
     {
         switch (key)
         {
-            case KeyboardKey.Enter when ButtonExists(Labels.Ok):
+            case KeyboardKey.Enter or KeyboardKey.KpEnter when ButtonExists(Labels.Ok):
                 _playButtonSound?.Invoke();
                 CloseDialog(Labels.Ok);
                 return;

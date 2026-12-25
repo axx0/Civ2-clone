@@ -22,6 +22,12 @@ namespace Model.Core
         
         public int Science { get; set; }
         public int ReseachingAdvance { get; set; } = -1;
+
+        /// <summary>
+        /// The highest population milestone (100,000, 200,000... 1,000,000, 2,000,000...) that was announced.
+        /// It only goes up, so each milestone is announced once per game. -1 until first worked out
+        /// </summary>
+        public int PopulationMilestone { get; set; } = -1;
         public bool[] Advances { get; set; }
         public int ScienceRate { get; set; }
         public int TaxRate { get; set; }

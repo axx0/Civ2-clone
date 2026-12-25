@@ -36,6 +36,17 @@ public class CivilopediaWindow : BaseDialog
     private readonly List<CivilopediaEntry> _ctrlHistory = [];
     private readonly List<string> _concepts;
 
+    /// <summary>
+    /// The advances the Civilopedia lists, by name. An advance's entry id is its position in this list.
+    /// </summary>
+    private static List<Advance> AdvanceList(Rules rules) =>
+        rules.Advances.Take(89).Where(a => !a.Unavailable).OrderBy(x => x.Name).ToList();
+
+    /// <summary>
+    /// The Civilopedia entry id of an advance (-1 if the Civilopedia doesn't list it).
+    /// </summary>
+    public static int IdOfAdvance(Rules rules, Advance advance) => AdvanceList(rules).IndexOf(advance);
+
     public CivilopediaWindow(GameScreen gameScreen, CivilopediaEntry civilopediaEntry) : base(gameScreen.Main)
     {
         _gameScreen = gameScreen;
@@ -43,7 +54,7 @@ public class CivilopediaWindow : BaseDialog
         _pedia = civilopediaEntry;
         _rules = _gameScreen.Game.Rules;
 
-        _advances = _rules.Advances.Take(89).Where(a => !a.Unavailable).OrderBy(x => x.Name).ToList();
+        _advances = AdvanceList(_rules);
         _improvements = _rules.Improvements.Skip(1).Take(_rules.FirstWonderIndex - 1).Where(i => i.Prerequisite != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
         _wonders = _rules.Improvements.Skip(_rules.FirstWonderIndex).Where(i => i.Prerequisite != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
         _units = _rules.UnitTypes.Take(62).Where(u => u.Prereq != AdvancesConstants.No).OrderBy(x => x.Name).ToList();
