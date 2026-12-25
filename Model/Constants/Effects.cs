@@ -26,6 +26,12 @@ namespace Model.Constants
         SeaMovement = 19,
         /// <summary>Triremes of the owner can't be lost at sea (Lighthouse)</summary>
         SafeTriremes = 24,
+        /// <summary>Gives the owner an advance known by two other civilizations (Great Library)</summary>
+        GreatLibrary = 25,
+        /// <summary>Extra defense in percent of the owner's units against barbarian attackers (Great Wall)</summary>
+        BarbarianDefence = 26,
+        /// <summary>Units of this domain (value) that win a battle always become veterans (Sun Tzu's War Academy)</summary>
+        VeteranOnWin = 27,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

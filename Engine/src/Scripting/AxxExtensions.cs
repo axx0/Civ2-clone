@@ -119,6 +119,9 @@ namespace Civ2engine.Scripting
         public Effects EliminatePopulationPollution = Effects.EliminatePopulationPollution;
         public Effects SeaMovement = Effects.SeaMovement;
         public Effects SafeTriremes = Effects.SafeTriremes;
+        public Effects GreatLibrary = Effects.GreatLibrary;
+        public Effects BarbarianDefence = Effects.BarbarianDefence;
+        public Effects VeteranOnWin = Effects.VeteranOnWin;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;

@@ -36,6 +36,11 @@ namespace Model.Core.Player
         void ForeignWonderBuilt(City city, Improvement wonder);
 
         /// <summary>
+        /// The owner of the Great Library was given an advance known by two other civilizations
+        /// </summary>
+        void AdvanceFromGreatLibrary(Improvement library, int advance);
+
+        /// <summary>
         /// Another civilization will complete a wonder at the next turn change
         /// </summary>
         void ForeignWonderAlmostBuilt(City city, Improvement wonder);

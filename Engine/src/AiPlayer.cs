@@ -91,6 +91,10 @@ namespace Civ2engine
             Ai.Call(AiEvent.CityProductionComplete, new LuaTable { { "city", city }, { "productionOrders", productionOrders } });
         }
 
+        public void AdvanceFromGreatLibrary(Improvement library, int advance)
+        {
+        }
+
         public void ForeignWonderBuilt(City city, Improvement wonder)
         {
         }

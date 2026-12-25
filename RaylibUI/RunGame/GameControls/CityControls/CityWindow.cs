@@ -35,13 +35,13 @@ public class CityWindow : BaseDialog
     private const float _scaleDelta = 0.5f;
     private Vector2? _startLocation;    // used once, on the first layout (switching cities keeps the window in place)
 
-    /// <param name="scale">Zoom level to open at (0.5, 1 or 1.5).</param>
+    /// <param name="scale">Zoom level to open at (0.5, 1 or 1.5); null = the zoom the last city window was left at.</param>
     /// <param name="location">Where to open the window; null = centred.</param>
-    public CityWindow(GameScreen gameScreen, City city, float scale = 1.0f, Vector2? location = null) : base(gameScreen.Main)
+    public CityWindow(GameScreen gameScreen, City city, float? scale = null, Vector2? location = null) : base(gameScreen.Main)
     {
         CurrentGameScreen = gameScreen;
         City = city;
-        _scale = Math.Clamp(scale, _scaleMin, _scaleMax);
+        _scale = Math.Clamp(scale ?? gameScreen.CityWindowScale, _scaleMin, _scaleMax);
         _startLocation = location;
         _active = gameScreen.MainWindow.ActiveInterface;
 
@@ -134,11 +134,13 @@ public class CityWindow : BaseDialog
         _shrinkIcon.Click += (_, _) =>
         {
             _scale = Math.Max(_scale - _scaleDelta, _scaleMin);
+            CurrentGameScreen.CityWindowScale = _scale;
             Resize(Window.GetScreenWidth(), Window.GetScreenHeight());
         };
         _expandIcon.Click += (_, _) =>
         {
             _scale = Math.Min(_scale + _scaleDelta, _scaleMax);
+            CurrentGameScreen.CityWindowScale = _scale;
             Resize(Window.GetScreenWidth(), Window.GetScreenHeight());
         };
         Controls.Add(_shrinkIcon);

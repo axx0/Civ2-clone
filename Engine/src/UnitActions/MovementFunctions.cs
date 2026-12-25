@@ -444,7 +444,7 @@ namespace Civ2engine.UnitActions
                     game.Players[defender.Owner.Id].UnitLost(defender, attacker);
                     defender.Dead = true;
                     if (tile.CityHere != null &&
-                        !tile.CityHere.Improvements.Any(i => i.Effects.ContainsKey(Effects.Walled)))
+                        !tile.CityHere.ImprovementsWithProvided().Any(i => i.Effects.ContainsKey(Effects.Walled)))
                     {
                         if (tile.CityHere.Size == 1)
                         {
@@ -487,7 +487,9 @@ namespace Civ2engine.UnitActions
 
             // The unit that survived the battle (attacker or defender) has a 50% chance of becoming a veteran
             var survivor = attackerWinsBattle ? attacker : defender;
-            if (!survivor.Veteran && random.Next(2) == 0)
+            // A 50% chance to become a veteran, a certain one for units of a domain a wonder (Sun Tzu's) takes care of
+            if (!survivor.Veteran && (survivor.Owner.WonderEffectForDomain(Effects.VeteranOnWin, (int)survivor.Domain) ||
+                                      random.Next(2) == 0))
             {
                 survivor.Veteran = true;
                 game.Players[survivor.Owner.Id].UnitPromoted(survivor);

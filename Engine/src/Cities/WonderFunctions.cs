@@ -36,8 +36,41 @@ namespace Civ2engine
         {
             foreach (var improvement in game.Rules.Improvements)
             {
-                if (improvement.IsWonder) improvement.IsObsolete = IsObsolete(game.AllCivilizations, improvement);
+                if (!improvement.IsWonder) continue;
+                improvement.IsObsolete = IsObsolete(game.AllCivilizations, improvement);
+                foreach (var provided in improvement.ProvidedImprovements)
+                {
+                    provided.Resolved ??= provided.Improvement >= 0 && provided.Improvement < game.Rules.Improvements.Length
+                        ? game.Rules.Improvements[provided.Improvement] : null;
+                }
             }
+        }
+
+        /// <summary>
+        /// The improvements of the city plus the ones active wonders of its owner provide (the Great Wall: City Walls),
+        /// for code that needs their effects, e.g. in combat. Wonders reaching other civilizations' cities (Global scope)
+        /// are not looked at here.
+        /// </summary>
+        public static List<Improvement> ImprovementsWithProvided(this City city)
+        {
+            var all = city.Improvements.ToList();
+            foreach (var host in city.Owner.Cities)
+            {
+                foreach (var wonder in host.OrderedImprovements.Values)
+                {
+                    if (!wonder.IsWonder || wonder.IsObsolete) continue;
+                    foreach (var provided in wonder.ProvidedImprovements)
+                    {
+                        if (provided.Resolved != null && provided.Scope.Reaches(host, city) &&
+                            !all.Contains(provided.Resolved))
+                        {
+                            all.Add(provided.Resolved);
+                        }
+                    }
+                }
+            }
+
+            return all;
         }
 
         /// <summary>

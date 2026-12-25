@@ -131,7 +131,8 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
             index++;
         }
 
-        if (city.Improvements.Any(i => i.Effects.ContainsKey(Effects.Walled)))
+        // Walls given by a wonder (the Great Wall) show too
+        if (city.ImprovementsWithProvided().Any(i => i.Effects.ContainsKey(Effects.Walled)))
         {
             index += 4;
         }

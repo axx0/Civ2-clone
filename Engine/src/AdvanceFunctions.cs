@@ -214,6 +214,23 @@ namespace Civ2engine.Advances
 
         }
 
+        /// <summary>
+        /// The advance the Great Library gives its owner now: any advance the owner doesn't have yet (also one it
+        /// couldn't research, prerequisites don't matter) that at least two other civilizations (not the barbarians) know.
+        /// One advance per turn, chosen at random among those that qualify.
+        /// TODO: in the original game the advance doesn't necessarily arrive the turn it becomes possible, it can take
+        /// longer (how long is not known); here it is the same turn. Also unknown: whether the owner must have contact
+        /// with the two civilizations (here they only need to be alive).
+        /// </summary>
+        public static Advance? FindGreatLibraryAdvance(IGame game, Civilization civ)
+        {
+            var others = game.AllCivilizations
+                .Where(c => c != civ && c.Alive && c.PlayerType != PlayerType.Barbarians).ToList();
+            var candidates = game.Rules.Advances.Where(a =>
+                !a.Unavailable && !HasTech(civ, a.Index) && others.Count(c => HasTech(c, a.Index)) >= 2).ToList();
+            return candidates.Count == 0 ? null : game.Random.ChooseFrom(candidates);
+        }
+
         public static bool HasTech(Civilization civ, int tech)
         {
             if (tech < 0)

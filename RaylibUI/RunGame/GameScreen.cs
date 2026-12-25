@@ -522,6 +522,34 @@ public class GameScreen : BaseScreen
     }
 
     /// <summary>
+    /// Zoom (0.5, 1 or 1.5) the city window was last left at, so the next one opens the same size
+    /// </summary>
+    public float CityWindowScale { get; set; } = 1.0f;
+
+    /// <summary>
+    /// Shows a dialog with text of our own (one centred line per entry, an OK button) that isn't in the game's text
+    /// files. The dialog is as wide as its text, so a picture is not far from it.
+    /// </summary>
+    public void ShowTextPopup(string title, IList<string> lines, IList<DialogImage>? dialogImage = null)
+    {
+        var dialog = new DialogElements(new PopupBox
+        {
+            Title = title,
+            // Width 1 means no minimum: the width comes from the longest line (without it the dialog is 660 px wide)
+            Width = 1,
+            Text = lines.ToList(),
+            LineStyles = lines.Select(_ => TextStyles.Centered).ToList(),
+            Button = [Labels.Ok]
+        })
+        {
+            Image = dialogImage
+        };
+        CivDialog? popup = null;
+        popup = new CivDialog(MainWindow, dialog, (_, _, _, _) => CloseDialog(popup));
+        ShowDialog(popup, stack: true);
+    }
+
+    /// <summary>
     /// Show the active mode's map view now (when the map isn't playing a move or attack)
     /// </summary>
     public void RefreshMapView() => _mapControl?.RefreshIdleView();

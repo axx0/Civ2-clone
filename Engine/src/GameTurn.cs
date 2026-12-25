@@ -1,6 +1,7 @@
 ﻿using Civ2engine.Advances;
 using Civ2engine.Production;
 using System.Linq;
+using Model.Constants;
 using Model.Core.Cities;
 using Model.Core.Player;
 
@@ -26,6 +27,35 @@ namespace Civ2engine
             foreach (var city in game.GetActiveCiv.Cities.ToList())
             {
                 game.CityTurn(player, city);
+            }
+        }
+
+        /// <summary>
+        /// Once all cities of the active civilization were processed (so after its science for the turn): the owner of
+        /// an active Great Library is given an advance that two other civilizations know.
+        /// </summary>
+        public static void GreatLibraryTurn(this Game game, IPlayer player)
+        {
+            var civ = game.GetActiveCiv;
+            var library = civ.Cities.SelectMany(c => c.OrderedImprovements.Values)
+                .FirstOrDefault(i => i.IsWonder && !i.IsObsolete && i.Effects.ContainsKey(Effects.GreatLibrary));
+            if (library == null) return;
+
+            var advance = AdvanceFunctions.FindGreatLibraryAdvance(game, civ);
+            if (advance == null) return;
+
+            var wasResearching = civ.ReseachingAdvance == advance.Index;
+            game.GiveAdvance(advance.Index, civ);
+            player.AdvanceFromGreatLibrary(library, advance.Index);
+
+            // The advance being researched came as a gift: choose what to research next
+            if (wasResearching)
+            {
+                var next = AdvanceFunctions.CalculateAvailableResearch(game, civ);
+                if (next.Count > 0)
+                {
+                    player.SelectNewAdvance(next);
+                }
             }
         }
 

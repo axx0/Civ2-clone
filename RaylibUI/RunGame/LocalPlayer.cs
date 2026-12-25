@@ -124,6 +124,17 @@ public class LocalPlayer : IPlayer
         _gameScreen.ShowCityDialog("BADBUILD", city);
     }
 
+    public void AdvanceFromGreatLibrary(Improvement library, int advance)
+    {
+        var game = _gameScreen.Game;
+        var advanceSource = _gameScreen.MainWindow.ActiveInterface.GetAdvanceImage(game.Rules.Advances[advance]);
+        IList<DialogImage>? images = advanceSource == null
+            ? null
+            : new List<DialogImage> { new DialogSourceImage(advanceSource) { Scale = 2f } };
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowTextPopup(" ",
+            [$"{Civilization.TribeName} acquire {game.Rules.Advances[advance].Name} from the {library.Name}."], images));
+    }
+
     public void ForeignWonderBuilt(City city, Improvement wonder)
     {
         _gameScreen.Sounds.PlayImprovement(wonder.Type);

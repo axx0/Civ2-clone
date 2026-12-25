@@ -53,9 +53,15 @@ namespace Model.Core
         /// New units of this domain are veterans because of a wonder the civilization owns that isn't obsolete
         /// (a Veteran effect on a wonder reaches every city, like the Lighthouse for sea units).
         /// </summary>
-        public bool WonderMakesVeterans(int unitDomain) =>
+        public bool WonderMakesVeterans(int unitDomain) => WonderEffectForDomain(Effects.Veteran, unitDomain);
+
+        /// <summary>
+        /// An active wonder of this civilization has the effect with the unit domain as its value
+        /// (e.g. <see cref="Effects.VeteranOnWin"/> for ground units).
+        /// </summary>
+        public bool WonderEffectForDomain(Effects effect, int unitDomain) =>
             _cities.Any(city => city.OrderedImprovements.Values.Any(i => i.IsWonder && !i.IsObsolete &&
-                i.Effects.TryGetValue(Effects.Veteran, out var domain) && domain == unitDomain));
+                i.Effects.TryGetValue(effect, out var domain) && domain == unitDomain));
 
         /// <summary>
         /// Sum of an effect of the wonders this civilization owns that haven't become obsolete

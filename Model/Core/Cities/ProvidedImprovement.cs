@@ -9,6 +9,12 @@ public class ProvidedImprovement
     /// <summary>The improvement (index in the rules) the cities act as if they had</summary>
     public int Improvement { get; set; }
 
+    /// <summary>
+    /// The improvement itself, linked after the rules and scripts are loaded (not saved), so combat and other code
+    /// that has no access to the rules can read its effects.
+    /// </summary>
+    public Improvement? Resolved { get; set; }
+
     /// <summary>Which cities the wonder gives it to</summary>
     public WonderEffectScope Scope { get; set; } = WonderEffectScope.City;
 }

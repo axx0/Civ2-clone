@@ -60,6 +60,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void AdvanceFromGreatLibrary(Improvement library, int advance)
+    {
+    }
+
     public void ForeignWonderBuilt(City city, Improvement wonder)
     {
     }

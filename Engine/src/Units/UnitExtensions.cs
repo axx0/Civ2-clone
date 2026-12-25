@@ -3,6 +3,7 @@ using System.Linq;
 using Civ2engine.Enums;
 using Civ2engine.MapObjects;
 using Model.Constants;
+using Model.Core;
 using Model.Core.Mapping;
 using Model.Core.Units;
 
@@ -39,6 +40,13 @@ public static class UnitExtensions
         // Bonus for veteran units
         if (defendingUnit.Veteran) df *= 1.5;
 
+        // Defense against barbarians raised by a wonder (the Great Wall)
+        if (attackingUnit.Owner.PlayerType == PlayerType.Barbarians)
+        {
+            var barbarianDefence = defendingUnit.Owner.WonderEffect(Effects.BarbarianDefence);
+            if (barbarianDefence > 0) df += df * barbarianDefence / 100.0;
+        }
+
         // City walls bonus (applies only to land units)
         if (defendingUnit.Domain == UnitGas.Ground)
         {
@@ -66,7 +74,7 @@ public static class UnitExtensions
                 attackingUnit.Domain == UnitGas.Ground && !attackingUnit.NegatesCityWalls)
             {
                 var totalWallDefence =
-                    tile.CityHere.Improvements.Sum(i => i.Effects.GetValueOrDefault(Effects.Walled, 0)) / 100.0;
+                    tile.CityHere.ImprovementsWithProvided().Sum(i => i.Effects.GetValueOrDefault(Effects.Walled, 0)) / 100.0;
                 if (totalWallDefence > bestGroundFactor)
                 {
                     bestGroundFactor = totalWallDefence;
