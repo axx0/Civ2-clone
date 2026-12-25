@@ -92,6 +92,24 @@ namespace Model.Core.Mapping
             Terrain = terrain;
         }
 
+        /// <summary>
+        /// Puts a goody hut here if the map's hut pattern has one and the terrain allows it, and takes it away
+        /// if not. Call after the terrain of a new map was decided (the constructor only sees the first terrain).
+        /// </summary>
+        public void RefreshGoodyHut()
+        {
+            if (Terrain.Type != TerrainType.Ocean && !Terrain.Impassable && CalculateGoodyHut(Map.ResourceSeed))
+            {
+                IsGoodyHutTile = true;
+                _goodyHut ??= new GoodyHut();
+            }
+            else
+            {
+                IsGoodyHutTile = false;
+                _goodyHut = null;
+            }
+        }
+
         private bool CalculateGoodyHut(int seed)
         {
             // https://apolyton.net/forum/miscellaneous/archives/civ2-strategy-archive/80739-location-of-huts

@@ -138,10 +138,6 @@ namespace Civ2engine
 
             var landUsed = 0;
 
-            var minIslandSize = 3;
-                    
-            var maxIslandSize = 30;
-
             var grassland = terrains[0][(int) TerrainType.Grassland];
 
             var oceans = new HashSet<Tile>();
@@ -152,6 +148,14 @@ namespace Civ2engine
             {
                 var candidate = config.Random.ChooseFrom(remainingTiles);
                 remainingTiles.Remove(candidate);
+                if (candidate.Type != TerrainType.Ocean)
+                {
+                    // A polar row: stays glacier, land doesn't start there
+                    oceans.Add(candidate);
+                    candidate.Island = 0;
+                    continue;
+                }
+
                 land.Add(candidate);
 
                 var edgeSet = new HashSet<Tile>();
@@ -159,6 +163,7 @@ namespace Civ2engine
                 var island = new IslandDetails {Tiles = {candidate}, Id = islands.Count +1};
                 islands.Add(island);
                         
+                var (minIslandSize, maxIslandSize) = MapGenerationTuning.IslandSize(config.Landform, config.Random);
                 var size = config.Random.Next(minIslandSize, maxIslandSize);
 
                 foreach (var tile in mainMap.DirectNeighbours(candidate))
@@ -215,6 +220,10 @@ namespace Civ2engine
                 }
             }
             
+            // Terrain, hills and mountains, lakes, rivers and goody huts for the land
+            TerrainGenerator.Apply(mainMap, islands, oceans, terrains[0],
+                new WorldSettings(config.Landform, config.Climate, config.Temperature, config.Age), config.Random);
+
             mainMap.Islands = islands;
             mainMap.RenumberIslands();
             mainMap.RenumberOceans(oceans);
