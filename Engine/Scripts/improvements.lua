@@ -121,6 +121,10 @@ civ.getImprovement(50).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 civ.getImprovement(51).Effects.Add(civ.core.Effects.SeaMovement, 2)
 --Leonardo's Workshop, replaces the owner's obsolete units with newer types (upgradeTo in units.lua) each time an advance is learned; obsolete with Automobile (rules)
 civ.getImprovement(53).Effects.Add(civ.core.Effects.UnitUpgrade, 1)
+--Isaac Newton's College, +100% science in its city, adds to Copernicus' Observatory and the other buildings, no University needed (never obsolete, per the rules)
+civ.getImprovement(55).Effects.Add(civ.core.Effects.ScienceMultiplier, 100)
+--Adam Smith's Trading Co., pays the upkeep of all the owner's improvements that cost 1 gold (never obsolete, per the rules)
+civ.getImprovement(56).Effects.Add(civ.core.Effects.FreeUpkeep, 1)
 --Oracle, doubles the effect of temples in all cities
 civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, Scope = civ.core.Scope.Civilization })
 --Michelangelo's Chapel, acts as a cathedral in every city

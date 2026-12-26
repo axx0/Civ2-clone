@@ -40,6 +40,8 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
 
     public virtual void Initialize()
     {
+        // The popup buttons (OK, Cancel) get their texts from labels.txt, so the labels of the active ruleset are needed first
+        Labels.UpdateLabels(MainApp.ActiveRuleSet);
         Dialogs = PopupBoxReader.LoadPopupBoxes(MainApp.ActiveRuleSet.Paths, "game.txt");
         // Add popups not in game.txt
         var extraPopups = new List<string> { "SCENCHOSECIV", "SCENINTRO", "SCENCUSTOMINTRO" };
@@ -51,7 +53,6 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
         //{
         //    value.Width = (int)(value.Width * 1.5m); // update this in CivDialog class so that you don't skip advisor, scenario and other popups
         //}
-        Labels.UpdateLabels(null);
         CivilopediaLoader.UpdateMapping(null);
         
         var handlerInterface = typeof(ICivDialogHandler);

@@ -35,6 +35,10 @@ public class InterfaceStyle
     public Font DefaultFont { get; init; }
     public Font ButtonFont { get; init; }
     public int ButtonFontSize { get; init; }
+    /// <summary>
+    /// Default button height. Interfaces that build buttons from fixed height images (TOT) set the image height.
+    /// </summary>
+    public int ButtonHeight { get; init; } = 36;
     public Color ButtonColour { get; init; }
     public Font HeaderLabelFont { get; init; }
     public int HeaderLabelFontSizeNormal { get; init; }

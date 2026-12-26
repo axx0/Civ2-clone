@@ -1,4 +1,5 @@
 using System.Text;
+using Civ2engine.IO;
 using Model.Core;
 using Model.Core.Player;
 
@@ -27,7 +28,7 @@ namespace Civ2engine.Scripting.UI
         {
             var pop = new PopupBox
             {
-                Button = new[] { "OK" },
+                Button = new[] { Labels.Ok },
                 Text = new[] { text },
                 LineStyles = new[] { TextStyles.Left }
             };

@@ -70,6 +70,13 @@ namespace Model.Core
                 i.Effects.TryGetValue(effect, out var domain) && domain == unitDomain));
 
         /// <summary>
+        /// Gold per turn the improvement costs this civilization: its upkeep, or nothing when a wonder pays it
+        /// (Adam Smith's Trading Co. pays the improvements that cost 1 gold, not the dearer ones).
+        /// </summary>
+        public int UpkeepOf(Improvement improvement) =>
+            improvement.Upkeep <= WonderEffect(Effects.FreeUpkeep) ? 0 : improvement.Upkeep;
+
+        /// <summary>
         /// Sum of an effect of the wonders this civilization owns that haven't become obsolete
         /// (effects that reach the whole civilization, like the Lighthouse's extra sea movement).
         /// </summary>

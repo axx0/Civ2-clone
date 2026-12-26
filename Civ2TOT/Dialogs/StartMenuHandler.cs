@@ -7,9 +7,14 @@ using Model.InterfaceActions;
 
 namespace TOT.Dialogs;
 
-public class StartMenuHandler() : BaseDialogHandler(Title)
+public class StartMenuHandler() : BaseDialogHandler(Title, 0, BottomOffset)
 {
     private const string Title = "STARTMENU";
+
+    /// <summary>
+    /// Vertical dialog position used by Test of Time: bottom edge this far above the bottom of the screen (centred horizontally)
+    /// </summary>
+    public const double BottomOffset = -0.08;
 
     public override IInterfaceAction HandleDialogResult(DialogResult result, Dictionary<string, ICivDialogHandler> civDialogHandlers, Civ2Interface civ2Interface)
     {   

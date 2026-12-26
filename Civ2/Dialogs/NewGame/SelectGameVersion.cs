@@ -19,7 +19,7 @@ public class SelectGameVersionHandler : BaseDialogHandler
         {
             Name = Title,
             Title = "Select game version", 
-            Button = new List<string> {"Quick Start", "OK", Labels.Cancel}
+            Button = new List<string> {"Quick Start", Labels.Ok, Labels.Cancel}
         };
         return base.UpdatePopupData(popups);
     }

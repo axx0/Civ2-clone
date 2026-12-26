@@ -90,11 +90,11 @@ namespace Civ2engine.IO
             }
 
             popupBox.Button ??= new List<string>();
-            popupBox.Button.Add("OK");
+            popupBox.Button.Add(Labels.Ok);
             // Add cancel buttons if @options exist
             if (popupBox.Options != null)
             {
-                popupBox.Button.Add("Cancel");
+                popupBox.Button.Add(Labels.Cancel);
             }
 
 

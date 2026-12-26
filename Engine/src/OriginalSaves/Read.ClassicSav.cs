@@ -772,7 +772,10 @@ public class Read
                 var orientation = BitConverter.ToUInt16(bytes, ofsetU + multipl * i + 32 + totOffset);
             }
 
-            if (mapIndex < 0) mapIndex = 0;   // avoid dead unit errors
+            // TOT stores a dead unit's x, y and map index as negative numbers (e.g. -200), which read as unsigned values come out
+            // as huge numbers (e.g. 65336), so a "< 0" check never catches them. Use map 0 for them, their position is
+            // outside the map anyway, so they are loaded as dead units without a tile.
+            if (mapIndex >= objects.Maps.Count) mapIndex = 0;   // avoid dead unit errors
             var validTile = objects.Maps[mapIndex].IsValidTileC2(x, y);
 
             var civilization = objects.Civilizations[civId];

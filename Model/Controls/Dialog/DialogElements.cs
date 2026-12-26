@@ -35,7 +35,7 @@ public class DialogElements
     /// <summary>
     /// Relative dialog position on screen (use this if X & Y are not defined).
     /// </summary>
-    public Point DialogPos { get; init; } = new Point(0, 0);
+    public Point DialogPos { get; set; } = new Point(0, 0);
 
     /// <summary>
     /// Text in buttons.

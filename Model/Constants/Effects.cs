@@ -34,6 +34,8 @@ namespace Model.Constants
         VeteranOnWin = 27,
         /// <summary>Obsolete units of the owner are replaced by newer types (Leonardo's Workshop)</summary>
         UnitUpgrade = 28,
+        /// <summary>Improvements of the owner whose upkeep is at most this many gold cost nothing (Adam Smith's Trading Co.)</summary>
+        FreeUpkeep = 29,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

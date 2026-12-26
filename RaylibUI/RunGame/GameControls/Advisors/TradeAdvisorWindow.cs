@@ -24,10 +24,12 @@ public class TradeAdvisorWindow : AdvisorWindow
         foreach (var improvement in Game.Rules.Improvements)
         {
             var citiesWithImprovement = Civ.Cities.Count(c => c.Improvements.Any(i => i == improvement));
-            if (improvement.Upkeep > 0 && citiesWithImprovement > 0)
+            // Improvements that a wonder pays for (Adam Smith's) cost nothing and aren't listed
+            var upkeep = Civ.UpkeepOf(improvement);
+            if (upkeep > 0 && citiesWithImprovement > 0)
             {
                 upkeepList.Add((improvement, citiesWithImprovement));
-                totalCost += improvement.Upkeep * citiesWithImprovement;
+                totalCost += upkeep * citiesWithImprovement;
             }
         }
 
@@ -62,7 +64,7 @@ public class TradeAdvisorWindow : AdvisorWindow
             if (i < upkeepList.Count)
             {
                 var (impr, noCities) = upkeepList[i];
-                elements.Add(new() { Text = $"{noCities} {impr.Name} ({Labels.For(LabelIndex.Cost)}: {impr.Upkeep * noCities}", 
+                elements.Add(new() { Text = $"{noCities} {impr.Name} ({Labels.For(LabelIndex.Cost)}: {Civ.UpkeepOf(impr) * noCities}", 
                     Xoffset = 333, VerticalAlignment = VerticalAlignment.Center, FrontColorOverride = new Color(255, 223, 79, 255),
                     ShadowColorOverride = Color.Black});
                 elements.Add(new() { Icon = Active.PicSources["gold,large"][0] });

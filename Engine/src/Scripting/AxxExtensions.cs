@@ -123,6 +123,7 @@ namespace Civ2engine.Scripting
         public Effects BarbarianDefence = Effects.BarbarianDefence;
         public Effects VeteranOnWin = Effects.VeteranOnWin;
         public Effects UnitUpgrade = Effects.UnitUpgrade;
+        public Effects FreeUpkeep = Effects.FreeUpkeep;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;

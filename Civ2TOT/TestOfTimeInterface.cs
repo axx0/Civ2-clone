@@ -71,6 +71,7 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
         DefaultFont = Fonts.Arial,
         ButtonFont = Fonts.Arial,
         ButtonFontSize = 20,
+        ButtonHeight = 30, // height of the button images, the text is centred on this
         ButtonColour = Color.Black,
         HeaderLabelFont = Fonts.Arial,
         HeaderLabelFontSizeNormal = 20,
@@ -170,6 +171,17 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
     public override void Initialize()
     {
         base.Initialize();
+
+        // The shared handlers position the new game dialogs for MGE; in Test of Time they sit at the bottom, horizontally centred
+        foreach (var handler in DialogHandlers.Values)
+        {
+            if (handler.Dialog is null) continue;
+
+            if (handler.Name == MainMenu.Title || handler.GetType().Namespace?.StartsWith("Civ2.Dialogs.NewGame") == true)
+            {
+                handler.Dialog.DialogPos = new Point(0, global::TOT.Dialogs.StartMenuHandler.BottomOffset);
+            }
+        }
 
         if (Dialogs.TryGetValue(MainMenu.Title + "2", out var menu2))
         {
@@ -656,10 +668,15 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
         {
             ListboxType.Default => new ListboxLooks
             {
-                Font = Fonts.Tnr,
-                FontSize = 12,
-                TextColorFront = Color.Black,
-                BoxBackgroundColor = new Color(67, 67, 67, 255)
+                BoxBackgroundColor = new Color(67, 67, 67, 0),
+                BoxLineColor = new Color(67, 67, 67, 0),
+                Font = Fonts.Arial,
+                FontSize = 21,
+                TextColorFront = new Color(227, 227, 227, 255),
+                TextColorShadow = Color.Black,
+                SelectedTextBackgroundColor = new Color(107, 107, 107, 0),
+                SelectedTextColorFront = new Color(123, 165, 247, 255),
+                SelectedTextColorShadow = Color.Black
             },
             _ => new ListboxLooks(),
         };

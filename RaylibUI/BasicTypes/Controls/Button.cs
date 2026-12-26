@@ -69,7 +69,7 @@ public class Button : BaseControl
     // Cached because image buttons have to look up their image size
     private Size? _preferredSize;
     private Size PreferredSize => _preferredSize ??= _backgroundImage == null
-        ? new Size(Math.Max((int)_textSize.X + 10, 160), 36)
+        ? new Size(Math.Max((int)_textSize.X + 10, 160), _active?.Look.ButtonHeight ?? 36)
         : new Size(Math.Max((int)_textSize.X, Images.GetImageWidth(_backgroundImage, _active, Scale)),
             Images.GetImageHeight(_backgroundImage, _active, Scale));
 

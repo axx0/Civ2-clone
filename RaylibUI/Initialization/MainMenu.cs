@@ -1,4 +1,5 @@
 using Civ2engine;
+using Civ2engine.IO;
 using Model;
 using Model.Core;
 using Model.InterfaceActions;
@@ -75,12 +76,12 @@ public class MainMenu : BaseScreen
         DialogResult res;
         if (!string.IsNullOrWhiteSpace(fileName))
         {
-            res = new DialogResult("Ok", 0,
+            res = new DialogResult(Labels.Ok, 0,
                 TextValues: new Dictionary<string, string> { { "FileName", fileName } });
         }
         else
         {
-            res = new DialogResult("Cancel", 1);
+            res = new DialogResult(Labels.Cancel, 1);
         }
 
         ProcessAction(MainWindow.ActiveInterface.ProcessDialog(_currentAction.Name, res));

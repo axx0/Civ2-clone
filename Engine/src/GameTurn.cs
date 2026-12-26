@@ -254,11 +254,12 @@ namespace Civ2engine
 
             foreach (var cityImprovement in city.Improvements)
             {
-                if (cityImprovement.Upkeep > 0)
+                var upkeep = activeCiv.UpkeepOf(cityImprovement);
+                if (upkeep > 0)
                 {
-                    if (activeCiv.Money >= cityImprovement.Upkeep)
+                    if (activeCiv.Money >= upkeep)
                     {
-                        activeCiv.Money -= cityImprovement.Upkeep;
+                        activeCiv.Money -= upkeep;
                     }
                     else
                     {
