@@ -95,6 +95,9 @@ civ.getImprovement(34).Effects.Add(civ.core.Effects.OceanRequired, 1)
 -- Scope says which cities an effect reaches: City (default, only the city with the wonder), Continent, Civilization or Global
 --Pyramids, act as a granary in every city of the owner (no granary is added to the cities, and none can be built there)
 civ.getImprovement(39).addProvidedImprovement({ Improvement = 3, Scope = civ.core.Scope.Civilization })
+--Hanging Gardens, +1 happy in all cities, +2 more in the city that has it; obsolete with Railroad (rules)
+civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })
+civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 2 })
 --Colossus, +1 trade on every worked tile of its city that already produces trade; obsolete with Flight (rules)
 civ.getImprovement(41).addTerrainEffect({ Resource = civ.core.Resources.Trade, Value = 1, Action = 1 })  -- Action 1 = AddExtra (only where the tile already has trade)
 --Lighthouse, +1 move for all sea units of the owner, new sea units are veterans, the owner's triremes can't be lost at sea; obsolete with Magnetism (rules)
@@ -103,9 +106,8 @@ civ.getImprovement(42).Effects.Add(civ.core.Effects.SafeTriremes, 1)
 civ.getImprovement(42).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.Sea)
 --Great Library, the owner gets an advance known by two other civilizations; obsolete with Electricity (rules)
 civ.getImprovement(43).Effects.Add(civ.core.Effects.GreatLibrary, 1)
---Hanging Gardens, +1 happy in all cities, +2 more in the city that has it; obsolete with Railroad (rules)
-civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })
-civ.getImprovement(40).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 2 })
+--Oracle, doubles the effect of temples in all cities
+civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, Scope = civ.core.Scope.Civilization })
 --Great Wall, acts as City Walls in every city of the owner and doubles the owner's defense against barbarians; obsolete with Metallurgy (rules)
 --TODO: the Great Wall also pressures other civilizations to offer peace (needs diplomacy)
 civ.getImprovement(45).addProvidedImprovement({ Improvement = 8, Scope = civ.core.Scope.Civilization })
@@ -115,23 +117,27 @@ civ.getImprovement(46).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain
 civ.getImprovement(46).Effects.Add(civ.core.Effects.VeteranOnWin, civ.core.UnitDomain.Land)
 --King Richard's Crusade, +1 shield on every worked tile of its city (also the city centre); obsolete with Industrialization (rules)
 civ.getImprovement(47).addTerrainEffect({ Resource = civ.core.Resources.Shields, Value = 1 })
+--Michelangelo's Chapel, acts as a cathedral in every city
+civ.getImprovement(49).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Provides = 11, Scope = civ.core.Scope.Civilization })
 --Copernicus' Observatory, +50% science in its city (does not expire)
 civ.getImprovement(50).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 --Magellan's Expedition, +2 movement for all sea units of the owner, adds to the Lighthouse (never obsolete, per the rules)
 civ.getImprovement(51).Effects.Add(civ.core.Effects.SeaMovement, 2)
+--Shakespeare's Theatre, nobody in its city is unhappy
+civ.getImprovement(52).addHappinessEffect({ Effect = civ.core.Effects.NoUnhappy, Value = 1 })
 --Leonardo's Workshop, replaces the owner's obsolete units with newer types (upgradeTo in units.lua) each time an advance is learned; obsolete with Automobile (rules)
 civ.getImprovement(53).Effects.Add(civ.core.Effects.UnitUpgrade, 1)
+--J. S. Bach's Cathedral, 2 unhappy citizens content in every city on the same continent
+civ.getImprovement(54).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 2, Scope = civ.core.Scope.Continent })
 --Isaac Newton's College, +100% science in its city, adds to Copernicus' Observatory and the other buildings, no University needed (never obsolete, per the rules)
 civ.getImprovement(55).Effects.Add(civ.core.Effects.ScienceMultiplier, 100)
 --Adam Smith's Trading Co., pays the upkeep of all the owner's improvements that cost 1 gold (never obsolete, per the rules)
 civ.getImprovement(56).Effects.Add(civ.core.Effects.FreeUpkeep, 1)
---Oracle, doubles the effect of temples in all cities
-civ.getImprovement(44).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Doubles = 4, Scope = civ.core.Scope.Civilization })
---Michelangelo's Chapel, acts as a cathedral in every city
-civ.getImprovement(49).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Provides = 11, Scope = civ.core.Scope.Civilization })
---Shakespeare's Theatre, nobody in its city is unhappy
-civ.getImprovement(52).addHappinessEffect({ Effect = civ.core.Effects.NoUnhappy, Value = 1 })
---J. S. Bach's Cathedral, 2 unhappy citizens content in every city on the same continent
-civ.getImprovement(54).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 2, Scope = civ.core.Scope.Continent })
+--Darwin's Voyage, two advances at once when it is completed: the one being researched and one the owner chooses; research progress goes to 0 (never obsolete, per the rules)
+civ.getImprovement(57).Effects.Add(civ.core.Effects.FreeAdvances, 2)
+--Hoover Dam, acts as a Hydro Plant in every city of the owner (it only helps cities with a Factory; it isn't shown in the cities and a Hydro Plant can't be built there); never obsolete
+civ.getImprovement(61).addProvidedImprovement({ Improvement = 20, Scope = civ.core.Scope.Civilization })
+--Manhattan Project, Nuclear Msl. (unit 45) can only be built by civilizations that know Nuclear Fission while this wonder is built (never obsolete, per the rules)
+civ.getImprovement(62).Effects.Add(civ.core.Effects.EnablesUnit, 45)
 --Cure for Cancer, 1 more happy citizen in every city
 civ.getImprovement(66).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })

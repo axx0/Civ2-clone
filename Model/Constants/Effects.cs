@@ -36,6 +36,10 @@ namespace Model.Constants
         UnitUpgrade = 28,
         /// <summary>Improvements of the owner whose upkeep is at most this many gold cost nothing (Adam Smith's Trading Co.)</summary>
         FreeUpkeep = 29,
+        /// <summary>Number of advances the owner gets at once when the wonder is completed (Darwin's Voyage)</summary>
+        FreeAdvances = 30,
+        /// <summary>Index of a unit type that can only be built while this wonder is built and active, by civilizations that know its advance (Manhattan Project: Nuclear Msl.)</summary>
+        EnablesUnit = 31,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

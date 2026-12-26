@@ -100,12 +100,18 @@ public class LocalPlayer : IPlayer
             [cityImprovement.Cost]);
     }
 
-    public void SelectNewAdvance(List<Advance> researchPossibilities)
+    public void SelectNewAdvance(List<Advance> researchPossibilities) =>
+        ShowResearchChoice(researchPossibilities, advance => Civilization.ReseachingAdvance = advance.Index);
+
+    public void SelectFreeAdvance(List<Advance> possibilities, Action<Advance> chosen) =>
+        ShowResearchChoice(possibilities, chosen);
+
+    private void ShowResearchChoice(List<Advance> researchPossibilities, Action<Advance> chosen)
     {
         var activeInterface = _gameScreen.Main.ActiveInterface;
         _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("RESEARCH", (s, i, arg3, arg4) =>
             {
-                Civilization.ReseachingAdvance = researchPossibilities[i].Index;
+                chosen(researchPossibilities[i]);
             }, replaceStrings: [activeInterface.GetScientistName(Civilization.Epoch)],
             listBox: new ListboxDefinition
             {

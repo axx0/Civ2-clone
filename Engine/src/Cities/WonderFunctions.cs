@@ -28,6 +28,22 @@ namespace Civ2engine
         }
 
         /// <summary>
+        /// A unit type that wonders enable (<see cref="Effects.EnablesUnit"/>: Nuclear Msl. with the Manhattan Project) can be built only
+        /// when one of these wonders is built somewhere, isn't obsolete and the builder knows the advance of the wonder.
+        /// Unit types no wonder enables are not restricted.
+        /// </summary>
+        public static bool IsUnitEnabled(IEnumerable<Civilization> civilizations, IEnumerable<Improvement> wonders,
+            Civilization builder, int unitType)
+        {
+            var civs = civilizations as IList<Civilization> ?? civilizations.ToList();
+            var gates = wonders.Where(w => w.Effects.TryGetValue(Effects.EnablesUnit, out var enabled) && enabled == unitType).ToList();
+            if (gates.Count == 0) return true;
+            return gates.Any(w => !IsObsolete(civs, w) && civs.Any(civ => civ.Cities.Any(city => city.ImprovementExists(w.Type))) &&
+                                  (w.Prerequisite < 0 || (builder.Advances != null && w.Prerequisite < builder.Advances.Length &&
+                                                         builder.Advances[w.Prerequisite])));
+        }
+
+        /// <summary>
         /// A wonder becomes obsolete for everybody as soon as any civilization knows the advance that ends it.
         /// </summary>
         public static bool IsObsolete(IEnumerable<Civilization> civilizations, Improvement wonder) =>

@@ -184,6 +184,15 @@ namespace Civ2engine.Advances
                 }
             }
 
+            // A wonder that became obsolete stops working in the cities it reached
+            if (endingWonders.Count > 0)
+            {
+                foreach (var city in game.AllCities)
+                {
+                    city.CalculateOutput(city.Owner.Government, game);
+                }
+            }
+
             // Leonardo's Workshop replaces the units that this advance made obsolete
             game.UpgradeObsoleteUnits(civilization);
         }

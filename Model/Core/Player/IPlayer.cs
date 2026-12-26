@@ -66,6 +66,12 @@ namespace Model.Core.Player
         /// (the shields stay).
         /// </summary>
         void CityProductionUpgraded(City city, UnitDefinition from, UnitDefinition to);
+
+        /// <summary>
+        /// The player gets an advance of their choice at once (Darwin's Voyage). <paramref name="chosen"/> is called with the
+        /// advance picked from the possibilities, which can be later (when the player has answered a dialog).
+        /// </summary>
+        void SelectFreeAdvance(List<Advance> possibilities, Action<Advance> chosen);
         IInterfaceCommands Ui { get; }
         
         void NotifyImprovementEnabled(TerrainImprovement improvement, int level);

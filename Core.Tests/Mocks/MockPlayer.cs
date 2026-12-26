@@ -127,6 +127,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void SelectFreeAdvance(List<Advance> possibilities, Action<Advance> chosen)
+    {
+    }
+
     public void UnitPromoted(Unit unit)
     {
     }

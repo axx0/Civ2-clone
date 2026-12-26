@@ -60,7 +60,7 @@ namespace Civ2engine.Production
         public static bool ProductionValid(City city)
         {
             return _availableProducts[city.OwnerId].Contains(city.ItemInProduction) && city.ItemInProduction.IsValidBuild(city) &&
-                   !IsWonderUnavailable(city.ItemInProduction) &&
+                   !IsWonderUnavailable(city.ItemInProduction) && !IsUnitDisabled(city.ItemInProduction, city.Owner) &&
                    !IsProvidedByWonder(city.ItemInProduction, WonderFunctions.ProvidedImprovementTypes(_civilizations, city));
         }
 
@@ -82,11 +82,22 @@ namespace Civ2engine.Production
             // A building that a wonder provides (a granary with the Pyramids) can't be built
             var provided = WonderFunctions.ProvidedImprovementTypes(_civilizations, thisCity);
             return _availableProducts[thisCity.OwnerId]
-                .Where(i => i.IsValidBuild(thisCity) && !IsWonderUnavailable(i) && !IsProvidedByWonder(i, provided)).ToList();
+                .Where(i => i.IsValidBuild(thisCity) && !IsWonderUnavailable(i) && !IsUnitDisabled(i, thisCity.Owner) &&
+                            !IsProvidedByWonder(i, provided)).ToList();
         }
 
         private static bool IsProvidedByWonder(IProductionOrder order, HashSet<int> provided) =>
             order is BuildingProductionOrder building && provided.Contains(building.Improvement.Type);
+
+        /// <summary>
+        /// A unit that a wonder enables (Nuclear Msl. with the Manhattan Project) can't be built until that wonder is built
+        /// and the builder knows its advance
+        /// </summary>
+        private static bool IsUnitDisabled(IProductionOrder order, Civilization owner) =>
+            order is UnitProductionOrder unit &&
+            !WonderFunctions.IsUnitEnabled(_civilizations,
+                _rulesOrder.Keys.OfType<BuildingProductionOrder>().Select(o => o.Improvement).Where(i => i.IsWonder),
+                owner, unit.UnitDefinition.Type);
 
         /// <summary>
         /// A wonder that was destroyed, is obsolete or is already built somewhere can't be built

@@ -304,6 +304,12 @@ namespace Civ2engine.UnitActions
         {
             blockedReason = null;
 
+            if (unit.TypeDefinition.Type == (int)UnitType.NuclearMsl)
+            {
+                // TODO: Nuclear attack (its own animation, blast on the target and the 8 tiles around, population and pollution effects). Until it is done a nuclear missile can't attack.
+                return false;
+            }
+
             if (unit.AttackBase == 0)
             {
                 blockedReason = BlockedReason.ZeroAttackStrength;

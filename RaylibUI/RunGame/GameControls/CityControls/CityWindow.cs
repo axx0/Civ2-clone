@@ -41,6 +41,8 @@ public class CityWindow : BaseDialog
     {
         CurrentGameScreen = gameScreen;
         City = city;
+        // What the window shows is as the city is now, whatever was built or lost elsewhere since it was last worked out
+        City.CalculateOutput(City.Owner.Government, gameScreen.Game);
         _scale = Math.Clamp(scale ?? gameScreen.CityWindowScale, _scaleMin, _scaleMax);
         _startLocation = location;
         _active = gameScreen.MainWindow.ActiveInterface;

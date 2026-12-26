@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Civ2engine.Advances;
@@ -244,6 +245,11 @@ namespace Civ2engine
 
         public void CityProductionUpgraded(City city, UnitDefinition from, UnitDefinition to)
         {
+        }
+
+        public void SelectFreeAdvance(List<Advance> possibilities, Action<Advance> chosen)
+        {
+            chosen(ai.Random.ChooseFrom(possibilities));
         }
 
         public void UnitPromoted(Unit unit)

@@ -5,6 +5,8 @@ using System.Linq;
 using Model.Constants;
 using Model.Core.Cities;
 using Model.Core.Player;
+using Model.Core;
+using System.Collections.Generic;
 
 namespace Civ2engine
 {
@@ -101,6 +103,11 @@ namespace Civ2engine
         public static void CityTurn(this Game game, IPlayer player, City city)
         {
             var activeCiv = city.Owner;
+
+            // The output was last worked out when the city was loaded or its citizens changed: bring it up to date, so
+            // improvements and wonders built since (in this or in other cities) count
+            city.CalculateOutput(activeCiv.Government, game);
+
             var currentScienceCost = AdvanceFunctions.CalculateScienceCost(game, activeCiv);
 
             var rules = game.Rules;
@@ -114,6 +121,8 @@ namespace Civ2engine
             city.FoodInStorage += city.SurplusHunger;
 
             var shields = city.Production;
+            // Darwin's Voyage gives advances at once: this turn's research is over then
+            var freeAdvancesGiven = false;
 
             //TODO: Combine these calls
             var tax = city.GetTax();
@@ -225,6 +234,16 @@ namespace Civ2engine
                 if (city.ItemInProduction.CompleteProduction(city, rules))
                 {
                     city.ShieldsProgress = 0;
+
+                    // What the new improvement changes counts at once, for a wonder also in the other cities
+                    List<City> affected = city.ItemInProduction is BuildingProductionOrder { Improvement.IsWonder: true }
+                        ? game.AllCities.ToList()
+                        : [city];
+                    foreach (var affectedCity in affected)
+                    {
+                        affectedCity.CalculateOutput(affectedCity.Owner.Government, game);
+                    }
+
                     player.CityProductionComplete(city);
 
                     // The other civilizations are told about a wonder that was built
@@ -237,6 +256,13 @@ namespace Civ2engine
 
                         // Leonardo's Workshop upgrades the obsolete units as soon as it is built
                         game.UpgradeObsoleteUnits(city.Owner);
+
+                        var freeAdvances = wonderOrder.Improvement.Effects.GetValueOrDefault(Effects.FreeAdvances);
+                        if (freeAdvances > 0)
+                        {
+                            game.GiveFreeAdvances(player, city.Owner, freeAdvances);
+                            freeAdvancesGiven = true;
+                        }
                     }
                 }
             }
@@ -271,7 +297,7 @@ namespace Civ2engine
                 }
             }
 
-            if (science > 0)
+            if (science > 0 && !freeAdvancesGiven)
             {
                 activeCiv.Science += science;
                 if (activeCiv.ReseachingAdvance < 0)
@@ -295,6 +321,47 @@ namespace Civ2engine
                     activeCiv.Science -= currentScienceCost;
                 }
             }
+        }
+
+        /// <summary>
+        /// Darwin's Voyage: the advance being researched is discovered at once and the rest of the advances are chosen by the
+        /// player, one by one (the AI chooses for itself). The research progress is set to 0 and the player is asked what to
+        /// research next at the end.
+        /// </summary>
+        public static void GiveFreeAdvances(this Game game, IPlayer player, Civilization civ, int count)
+        {
+            if (count > 0 && civ.ReseachingAdvance >= 0)
+            {
+                var researched = civ.ReseachingAdvance;
+                game.GiveAdvance(researched, civ);
+                player.NotifyAdvanceResearched(researched);
+                count--;
+            }
+
+            civ.Science = 0;
+            ChooseFreeAdvance(game, player, civ, count);
+        }
+
+        private static void ChooseFreeAdvance(Game game, IPlayer player, Civilization civ, int remaining)
+        {
+            var possibilities = AdvanceFunctions.CalculateAvailableResearch(game, civ);
+            if (remaining <= 0 || possibilities.Count == 0)
+            {
+                // Back to normal research
+                if (civ.ReseachingAdvance < 0 && possibilities.Count > 0)
+                {
+                    player.SelectNewAdvance(possibilities);
+                }
+
+                return;
+            }
+
+            player.SelectFreeAdvance(possibilities, advance =>
+            {
+                game.GiveAdvance(advance.Index, civ);
+                player.NotifyAdvanceResearched(advance.Index);
+                ChooseFreeAdvance(game, player, civ, remaining - 1);
+            });
         }
     }
 }
