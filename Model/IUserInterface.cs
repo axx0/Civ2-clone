@@ -57,6 +57,16 @@ public interface IUserInterface
     IList<ResourceImage> ResourceImages { get; }
     PopupBox? GetDialog(string dialogName);
 
+    /// <summary>
+    /// Name of the popup in Game.txt whose lines are the texts of the Graphic Options checkboxes
+    /// </summary>
+    string GraphicOptionsPopup { get; }
+
+    /// <summary>
+    /// Which setting each checkbox of the Graphic Options dialog controls, in the order of the texts
+    /// </summary>
+    IList<GraphicOption> GraphicOptionSettings { get; }
+
     UnitShield UnitShield(int unitType);
     void DrawBorderWallpaper(Wallpaper wallpaper, ref Image destination, int height, int width, Padding padding, bool statusPanel);
     void DrawBorderLines(ref Image destination, int height, int width, Padding padding, bool statusPanel);

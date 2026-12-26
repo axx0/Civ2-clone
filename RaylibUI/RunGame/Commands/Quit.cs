@@ -14,7 +14,8 @@ public class Quit(GameScreen gameScreen)
     {
         // ReSharper disable once StringLiteralTypo
         GameScreen.ShowPopup("REALLYQUIT", DialogClick,
-            dialogImage: [new DialogPicture("backgroundImageSmall2")]);
+            dialogImage: [new DialogPicture("backgroundImageSmall2")],
+            showCancel: false);
     }
 
     private void DialogClick(string button, int option, IList<bool>? _, IDictionary<string, string>? _2)

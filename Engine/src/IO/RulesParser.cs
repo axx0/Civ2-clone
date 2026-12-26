@@ -195,8 +195,7 @@ namespace Civ2engine.IO
 
         private void ProcessLeaders(string[] values)
         {
-            values = values[0..21];
-
+            // All tribes up to the blank line that ends the section (21 in the original rules, some rulesets have more)
             Rules.Leaders = values.Select((value,id) =>
             {
                 var line = value.Split(',', StringSplitOptions.TrimEntries);

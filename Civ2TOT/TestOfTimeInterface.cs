@@ -4,6 +4,7 @@ using Civ2engine.IO;
 using JetBrains.Annotations;
 using Model;
 using Model.Controls;
+using Model.Core;
 using Model.Core.GameRules;
 using Model.Images;
 using Model.ImageSets;
@@ -30,6 +31,19 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
     public override string Title => "Test of Time";
 
     public override string InitialMenu => "STARTMENU";
+
+    /// <summary>
+    /// Number of player colours in the CITIES picture: barbarians (0) and the civilizations. Used for the colour strips and the flags.
+    /// </summary>
+    private const int PlayerColourCount = 9;
+
+    public override string GraphicOptionsPopup => "BUILDGRAPHICOPTIONS";
+
+    public override IList<GraphicOption> GraphicOptionSettings { get; } =
+    [
+        GraphicOption.DiplomacyScreen, GraphicOption.CivilopediaForAdvances,
+        GraphicOption.AnimatedUnits, GraphicOption.AnimatedTerrain
+    ];
 
     public override InterfaceStyle Look { get; } = new()
     {
@@ -198,10 +212,10 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
                     new Rectangle(1 + 65 * (i % 9), 1 + (UnitsPxHeight + 1) * (i / 9), 64, UnitsPxHeight), true, true))
                 .ToArray<IImageSource>());
         PicSources.Add("HPshield", [new BitmapStorage("UNITS", new Rectangle(586, 1, 32, 10), true)]);
-        PicSources.Add("textColours", Enumerable.Range(0, 9).Select(col =>
+        PicSources.Add("textColours", Enumerable.Range(0, PlayerColourCount).Select(col =>
             new BitmapStorage("CITIES", new Rectangle(1 + 15 * col, 421, 14, 3), true)).ToArray<IImageSource>());
-        PicSources.Add("flags", Enumerable.Range(0, 2 * 9).Select(i =>
-                new BitmapStorage("CITIES", new Rectangle(1 + 15 * (i % 9), 425 + 23 * (i / 9), 14, 22), true))
+        PicSources.Add("flags", Enumerable.Range(0, 2 * PlayerColourCount).Select(i =>
+                new BitmapStorage("CITIES", new Rectangle(1 + 15 * (i % PlayerColourCount), 425 + 23 * (i / PlayerColourCount), 14, 22), true))
             .ToArray<IImageSource>());
         PicSources.Add("fortify", [new BitmapStorage("CITIES", new Rectangle(143, 423, 64, 48), true)]);
         PicSources.Add("fortress", [new BitmapStorage("CITIES", new Rectangle(208, 423, 64, 48), true)]);
@@ -684,8 +698,8 @@ public class TestOfTimeInterface(IMain main) : Civ2Interface(main)
 
     public override void LoadPlayerColours()
     {
-        var playerColours = new PlayerColour[9];
-        for (var col = 0; col < 9; col++)
+        var playerColours = new PlayerColour[PlayerColourCount];
+        for (var col = 0; col < PlayerColourCount; col++)
         {
             var imageColours = Images.ExtractBitmap(PicSources["textColours"][col], this).LoadColors();
             var textColour = imageColours[2 * Images.ExtractBitmap(PicSources["textColours"][col], this).Width + 0];

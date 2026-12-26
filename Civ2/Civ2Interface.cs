@@ -79,6 +79,23 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
 
     public abstract string InitialMenu { get; }
 
+    /// <summary>
+    /// The most civilizations a new game can have (not counting the barbarians): the number of tribes in the
+    /// ruleset's LEADERS section divided by 3, and never more than there are player colours.
+    /// A civ needs 3 tribes of its own colour, so that another one can take its place when it is destroyed
+    /// (the Civ2 wiki: one civ per colour group, 7 civs at most in the original rules).
+    /// That is why we allow 7 civilizations and not 8, although the CITIES picture has 8 civilization colours:
+    /// the rules have 21 tribes (7 colour groups of 3), so an 8th civ would have no tribes of its own colour
+    /// to replace it. Rulesets with more tribes (e.g. 24) get more civilizations, as long as the colours last.
+    /// Needs the rules to be loaded (done when a new game is started).
+    /// </summary>
+    public int MaxCivilizations =>
+        Math.Min(Initialization.ConfigObject.Rules.Leaders.Length / 3, PlayerColours.Length - 1);
+
+    public abstract string GraphicOptionsPopup { get; }
+
+    public abstract IList<GraphicOption> GraphicOptionSettings { get; }
+
     public IInterfaceAction GetInitialAction()
     {
         return DialogHandlers[InitialMenu].Show(this);
@@ -528,7 +545,7 @@ public abstract class Civ2Interface(IMain main) : IUserInterface
         {
             Initialization.ConfigObject.QuickStart = true;
             Initialization.ConfigObject.WorldSize = [50, 80];
-            Initialization.ConfigObject.NumberOfCivs = this.PlayerColours.Length - 1;
+            Initialization.ConfigObject.NumberOfCivs = MaxCivilizations;
             Initialization.ConfigObject.BarbarianActivity = Initialization.ConfigObject.Random.Next(5);
             
             Initialization.ConfigObject.MapTask = MapGenerator.GenerateMap(Initialization.ConfigObject);

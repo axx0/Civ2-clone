@@ -1,5 +1,21 @@
 ﻿namespace Model.Core
 {
+    /// <summary>
+    /// The settings that can be switched on and off in the Graphic Options dialog.
+    /// Each interface says which of them its game has and in which order (see IUserInterface.GraphicOptionSettings).
+    /// </summary>
+    public enum GraphicOption
+    {
+        ThroneRoom,
+        DiplomacyScreen,
+        AnimatedHeralds,
+        CivilopediaForAdvances,
+        HighCouncil,
+        WonderMovies,
+        AnimatedUnits,
+        AnimatedTerrain
+    }
+
     public class Options
     {
         public Options()
@@ -44,6 +60,15 @@
         public bool CivilopediaForAdvances { get; set; }
         public bool HighCouncil { get; set; }
         public bool WonderMovies { get; set; }
+
+        // Test of Time only. Kept just while the game runs, since the save layout of these two is not known yet.
+        public bool AnimatedUnits { get; set; }
+        public bool AnimatedTerrain { get; set; }
+
+        /// <summary>
+        /// "Enable throne room." in Game Options. Our own option: what it does is not decided yet, and it is not saved.
+        /// </summary>
+        public bool EnableThroneRoom { get; set; }
 
         // CITY REPORT OPTIONS
         public bool WarnWhenCityGrowthHalted { get; set; }

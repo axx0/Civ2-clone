@@ -8,6 +8,7 @@ using Model.ImageSets;
 using Model.Input;
 using Model.Interface;
 using Model.Controls;
+using Model.Core;
 using Model.Core.GameRules;
 using Raylib_CSharp.Textures;
 using Raylib_CSharp.Transformations;
@@ -26,6 +27,19 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
     public override string Title => "Civilization II Multiplayer Gold";
 
     public override string InitialMenu => "MAINMENU";
+
+    /// <summary>
+    /// Number of player colours in the CITIES picture: barbarians (0) and the civilizations. Used for the colour strips and the flags.
+    /// </summary>
+    private const int PlayerColourCount = 9;
+
+    public override string GraphicOptionsPopup => "GRAPHICOPTIONS";
+
+    public override IList<GraphicOption> GraphicOptionSettings { get; } =
+    [
+        GraphicOption.ThroneRoom, GraphicOption.DiplomacyScreen, GraphicOption.AnimatedHeralds,
+        GraphicOption.CivilopediaForAdvances, GraphicOption.HighCouncil, GraphicOption.WonderMovies
+    ];
 
     public override InterfaceStyle Look { get; } = new()
     {
@@ -90,10 +104,10 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
         PicSources.Add("HPshield", [new BitmapStorage("UNITS", new Rectangle(597, 30, 12, 20))]);
         PicSources.Add("backShield1", [new BitmapStorage("UNITS", new Rectangle(586, 1, 12, 20))]);
         PicSources.Add("backShield2", [new BitmapStorage("UNITS", new Rectangle(599, 1, 12, 20))]);
-        PicSources.Add("textColours", Enumerable.Range(0, 9).Select(col =>
+        PicSources.Add("textColours", Enumerable.Range(0, PlayerColourCount).Select(col =>
             new BitmapStorage("CITIES", new Rectangle(1 + 15 * col, 423, 14, 1))).ToArray<IImageSource>());
-        PicSources.Add("flags", Enumerable.Range(0, 2 * 9).Select(i =>
-                new BitmapStorage("CITIES", new Rectangle(1 + 15 * (i % 9), 425 + 23 * (i / 9), 14, 22)))
+        PicSources.Add("flags", Enumerable.Range(0, 2 * PlayerColourCount).Select(i =>
+                new BitmapStorage("CITIES", new Rectangle(1 + 15 * (i % PlayerColourCount), 425 + 23 * (i / PlayerColourCount), 14, 22)))
             .ToArray<IImageSource>());
         PicSources.Add("fortify", [new BitmapStorage("CITIES", new Rectangle(143, 423, 64, 48))]);
         PicSources.Add("fortress", [new BitmapStorage("CITIES", new Rectangle(208, 423, 64, 48))]);
@@ -779,8 +793,8 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
 
     public override void LoadPlayerColours()
     {
-        var playerColours = new PlayerColour[9];
-        for (var col = 0; col < 9; col++)
+        var playerColours = new PlayerColour[PlayerColourCount];
+        for (var col = 0; col < PlayerColourCount; col++)
         {
             var imageColours = Images.ExtractBitmap(PicSources["textColours"][col], this).LoadColors();
             var textColour = imageColours[0];
@@ -788,8 +802,8 @@ public class Civ2GoldInterface(IMain main) : Civ2Interface(main)
             imageColours = Images.ExtractBitmap(PicSources["flags"][col], this).LoadColors();
             var lightColour = imageColours[3 * Images.ExtractBitmap(PicSources["flags"][col], this).Width + 8];
 
-            imageColours = Images.ExtractBitmap(PicSources["flags"][9 + col], this).LoadColors();
-            var darkColour = imageColours[3 * Images.ExtractBitmap(PicSources["flags"][9 + col], this).Width + 5];
+            imageColours = Images.ExtractBitmap(PicSources["flags"][PlayerColourCount + col], this).LoadColors();
+            var darkColour = imageColours[3 * Images.ExtractBitmap(PicSources["flags"][PlayerColourCount + col], this).Width + 5];
             Image.UnloadColors(imageColours);
 
             playerColours[col] = new PlayerColour

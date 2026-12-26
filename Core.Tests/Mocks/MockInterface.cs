@@ -141,6 +141,10 @@ internal class MockInterface : IUserInterface
         throw new NotImplementedException();
     }
 
+    public string GraphicOptionsPopup => "GRAPHICOPTIONS";
+
+    public IList<GraphicOption> GraphicOptionSettings { get; } = [];
+
     public PopupBox? GetDialog(string dialogName)
     {
         throw new NotImplementedException();

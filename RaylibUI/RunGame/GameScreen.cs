@@ -455,7 +455,8 @@ public class GameScreen : BaseScreen
         ListboxDefinition? listBox = null,
         IList<string>? extraOptions = null,
         int? selectedOption = null,
-        IList<string>? extraButtons = null)
+        IList<string>? extraButtons = null,
+        bool showCancel = true)
     {
         var popupBox = MainWindow.ActiveInterface.GetDialog(dialogName);
         if (popupBox != null)
@@ -467,6 +468,11 @@ public class GameScreen : BaseScreen
                 {
                     Texts = options
                 };
+                // The new definition doesn't know the popup's @checkbox flag (it is only copied when the popup has its own @options)
+                if (popupBox.Checkbox)
+                {
+                    dialog.OptionsDef.IsCheckbox = true;
+                }
             }
             if (extraOptions != null && dialog.OptionsDef?.Texts != null)
             {
@@ -486,8 +492,15 @@ public class GameScreen : BaseScreen
                 buttons.InsertRange(okIndex < 0 ? buttons.Count : okIndex, extraButtons);
                 dialog.Button = buttons;
             }
+            if (!showCancel)
+            {
+                // Popups with options get a Cancel button from the reader; the definition is shared, so work on a copy
+                dialog.Button = (dialog.Button ?? []).Where(b => !string.Equals(b, Labels.Cancel, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
             if (checkboxStates != null)
             {
+                // A popup without its own option list (e.g. in Test of Time) must not crash here
+                dialog.OptionsDef ??= new();
                 dialog.OptionsDef.CheckboxStates = checkboxStates;
             }
             if (replaceNumbers != null)

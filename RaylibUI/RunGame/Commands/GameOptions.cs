@@ -32,9 +32,15 @@ public class GameOptions(GameScreen gameScreen) : IGameCommand
                 _options.SoundEffects, _options.Music, _options.AlwaysWaitAtEndOfTurn, _options.AutosaveEachTurn,
                 _options.ShowEnemyMoves, _options.NoPauseAfterEnemyMoves, _options.FastPieceSlide,
                 _options.InstantAdvice, _options.TutorialHelp, _options.MoveUnitsWithoutMouse,
-                _options.EnterClosestCityScreen
-            ]);
+                _options.EnterClosestCityScreen, _options.EnableThroneRoom
+            ],
+            extraOptions: [EnableThroneRoomText]);
     }
+
+    /// <summary>
+    /// Our own option (not in the game's text files), added after the ones from Game.txt
+    /// </summary>
+    private const string EnableThroneRoomText = "Enable throne room.";
 
     private void DialogClick(string button, int _, IList<bool>? checkboxes, IDictionary<string, string>? _2)
     {
@@ -51,6 +57,10 @@ public class GameOptions(GameScreen gameScreen) : IGameCommand
             _options.TutorialHelp = checkboxes[8];
             _options.MoveUnitsWithoutMouse = checkboxes[9];
             _options.EnterClosestCityScreen = checkboxes[10];
+            if (checkboxes.Count > 11)
+            {
+                _options.EnableThroneRoom = checkboxes[11];
+            }
         }
     }
 

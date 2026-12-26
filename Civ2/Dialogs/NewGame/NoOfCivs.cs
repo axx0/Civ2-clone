@@ -15,7 +15,7 @@ public class NoOfCivs : SimpleSettingsDialog
 
     public override IInterfaceAction Show(Civ2Interface activeInterface)
     {
-        var possibleCivs = activeInterface.PlayerColours.Length - 1;
+        var possibleCivs = activeInterface.MaxCivilizations;
         if(Dialog.OptionsDef == null || Dialog.OptionsDef.Texts.Count +2 != possibleCivs)
         {
             var suffix = Dialog.OptionsDef?.Texts[0].Split(" ", 2,
