@@ -148,6 +148,11 @@ namespace Civ2engine
             // What should the AI do??
         }
 
+        public void CityGrowthHalted(City city, Improvement improvement)
+        {
+            // What should the AI do??
+        }
+
         public void CityDecrease(City city)
         {
             // What should the AI do??

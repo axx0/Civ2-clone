@@ -106,6 +106,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void CityGrowthHalted(City city, Improvement improvement)
+    {
+    }
+
     public void CityDecrease(City city)
     {
     }

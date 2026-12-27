@@ -33,6 +33,7 @@ civ.getImprovement(7).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, 
 --City Walls,               8,  0,    Mas,
 civ.getImprovement(8).Effects.Add(civ.core.Effects.Walled, 200);
 --Aqueduct,                 8,  2,    Cst,
+civ.getImprovement(9).Effects.Add(civ.core.Effects.RaisesSizeLimit, 1) -- growth beyond cosmic sizeAquaduct
 --Bank,                     12, 3,    Ban,
 civ.getImprovement(10).Effects.Add(civ.core.Effects.TaxMultiplier, 50)
 civ.getImprovement(10).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
@@ -74,6 +75,7 @@ civ.getImprovement(22).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
 civ.getImprovement(22).addRequiredImprovement({ 10 }) -- Bank
 --Sewer System,             12, 2,    San,
 civ.getImprovement(23).addRequiredImprovement({ 9 }) -- Aqueduct
+civ.getImprovement(23).Effects.Add(civ.core.Effects.RaisesSizeLimit, 2) -- growth beyond cosmic sizeSewer
 --Supermarket,               8, 3,    Rfg,
 civ.getImprovement(24).addTerrainEffect({ Resource = civ.core.Resources.Food, Value=1, Improvement = civ.core.Improvements.Irrigation, Level=1 })
 --Superhighways,            20, 5,    Aut,

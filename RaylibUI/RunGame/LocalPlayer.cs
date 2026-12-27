@@ -344,6 +344,16 @@ public class LocalPlayer : IPlayer
         _gameScreen.ShowCityDialog("FOODSHORTAGE", city);
     }
 
+    public void CityGrowthHalted(City city, Improvement improvement)
+    {
+        if (!_gameScreen.Game.Options.WarnWhenCityGrowthHalted) return;
+
+        var icon = improvement.Icon ?? _gameScreen.MainWindow.ActiveInterface
+            .GetImprovementImage(improvement, _gameScreen.Game.Rules.FirstWonderIndex);
+        _gameScreen.ShowCityDialog("FURTHERGROWTH", city, [city.Name, improvement.Name],
+            dialogImage: icon == null ? null : [new DialogSourceImage(icon) { Scale = 2f }]);
+    }
+
     public void CityDecrease(City city)
     {
         _gameScreen.ShowCityDialog("DECREASE", city);

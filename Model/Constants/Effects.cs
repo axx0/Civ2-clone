@@ -42,6 +42,8 @@ namespace Model.Constants
         EnablesUnit = 31,
         /// <summary>When the wonder is completed every civilization sees the whole map as it is (Apollo Program); the wonder's effect is permanent</summary>
         RevealsMap = 32,
+        /// <summary>Lets the city grow beyond a size limit from rules.txt: 1 = the size an Aqueduct is needed beyond, 2 = the size a Sewer System is needed beyond</summary>
+        RaisesSizeLimit = 33,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

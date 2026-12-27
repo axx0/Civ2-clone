@@ -85,6 +85,8 @@ namespace Model.Core.Player
         void WaitingAtEndOfTurn();
         void NotifyAdvanceResearched(int advance);
         void FoodShortage(City city);
+        /// <summary>The city's food box is full but it can't grow until it has the improvement (Aqueduct, Sewer System)</summary>
+        void CityGrowthHalted(City city, Improvement improvement);
         void CityDecrease(City city);
         void TurnStart(int turnNumber);
 

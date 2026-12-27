@@ -339,6 +339,22 @@ namespace Civ2engine
             game.Players[city.OwnerId].UnitsLost(unitsEliminated);
         }
 
+        /// <summary>
+        /// The improvement the city needs before it can grow (Aqueduct beyond the first size limit, Sewer System beyond
+        /// the second, sizes from rules.txt), or null when nothing stops it from growing.
+        /// </summary>
+        public static Improvement? GetImprovementNeededToGrow(this City city, IGame game)
+        {
+            var cosmic = game.Rules.Cosmic;
+            var owned = city.ImprovementsWithProvided();
+            return game.Rules.Improvements
+                .Where(i => i.Effects.TryGetValue(Effects.RaisesSizeLimit, out var level)
+                            && city.Size >= (level == 1 ? cosmic.ToExceedCitySizeAqueductNeeded : cosmic.SewerNeeded)
+                            && owned.All(o => o.Type != i.Type))
+                .OrderBy(i => i.Effects[Effects.RaisesSizeLimit])
+                .FirstOrDefault();
+        }
+
         public static void GrowCity(this City city, IGame game)
         {
             city.Size += 1;

@@ -154,8 +154,18 @@ namespace Civ2engine
                 var maxFood = (city.Size + 1) * foodRows;
                 if (city.FoodInStorage > maxFood)
                 {
-                    city.GrowCity(game);
-                    city.ResetFoodStorage(foodRows, game);
+                    var needed = city.GetImprovementNeededToGrow(game);
+                    if (needed == null)
+                    {
+                        city.GrowCity(game);
+                        city.ResetFoodStorage(foodRows, game);
+                    }
+                    else
+                    {
+                        // The food box is emptied as if the city had grown (a Granary keeps its share) but the size stays
+                        city.ResetFoodStorage(foodRows, game);
+                        player.CityGrowthHalted(city, needed);
+                    }
                 }
             }
 
