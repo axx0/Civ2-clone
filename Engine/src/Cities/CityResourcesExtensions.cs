@@ -71,6 +71,24 @@ public static class CityResourcesExtensions
         return city.Improvements.Where(i => !i.IsWonder).Sum(i => owner.ContentCitizensFrom(i));
     }
 
+    /// <summary>
+    /// The city has Capitalization in production: its surplus shields are turned into gold instead of building something
+    /// </summary>
+    public static bool IsCapitalizing(this City city) =>
+        city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder { Improvement: var improvement } &&
+        improvement.Effects.ContainsKey(Effects.ShieldsToGold);
+
+    /// <summary>
+    /// The gold the city's shields give this turn with Capitalization (one gold for each surplus shield)
+    /// </summary>
+    public static int GetCapitalizationGold(this City city) =>
+        city.IsCapitalizing() && !city.CivilDisorder ? Math.Max(0, city.Production) : 0;
+
+    /// <summary>
+    /// Tax plus the gold from Capitalization
+    /// </summary>
+    public static int GetIncome(this City city) => city.GetTax() + city.GetCapitalizationGold();
+
     public static int GetResourceValues(this City city, string name)
     {
         return name switch

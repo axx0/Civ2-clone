@@ -10,6 +10,7 @@ using RaylibUI.BasicTypes.Controls;
 using System.Numerics;
 using Civ2engine.IO;
 using Model.Core.Cities;
+using Model.Constants;
 using Model.Core.Production;
 
 namespace RaylibUI.RunGame.GameControls.CityControls;
@@ -109,6 +110,9 @@ public class ProductionBox : BaseControl
 
     private void BuyClicked()
     {
+        // Nothing to buy: Capitalization is never built
+        if (_city.IsCapitalizing()) return;
+
         var item = _city.ItemInProduction;
         var rows = _cityWindow.CurrentGameScreen.Game.Rules.Cosmic.RowsShieldBox;
         var totalShields = item.Cost * rows;
@@ -216,6 +220,8 @@ public class ProductionBox : BaseControl
         _icon.Image = [_city.ItemInProduction.GetIcon(_active)];
 
         OnResize();
+        // The resources box shows gold instead of shields with Capitalization
+        _cityWindow.UpdateProduction();
 
         if (_properties.Type == "Box")
         {
@@ -304,6 +310,9 @@ public class ProductionBox : BaseControl
             return false;
         }
 
+        // Choosing Capitalization keeps the shields
+        if (IsCapitalization(newItem)) return false;
+
         var newCategory = CategoryOf(newItem);
         var penaltyApplies = newCategory != CategoryOf(_city.ItemInProduction) &&
                              newCategory != CategoryOf(_windowOriginalItem);
@@ -345,6 +354,11 @@ public class ProductionBox : BaseControl
     /// </summary>
     private int ProgressAfterSwitch(IProductionOrder newItem)
     {
+        if (IsCapitalization(newItem))
+        {
+            return _city.ShieldsProgress;
+        }
+
         var newCategory = CategoryOf(newItem);
         var currentCategory = CategoryOf(_city.ItemInProduction);
         var originalCategory = CategoryOf(_windowOriginalItem);
@@ -362,6 +376,9 @@ public class ProductionBox : BaseControl
         var penalty = _cityWindow.CurrentGameScreen.Game.Rules.Cosmic.ShieldPenaltyTypeChange;
         return (_city.ShieldsProgress * (100 - penalty) + 99) / 100;
     }
+
+    private static bool IsCapitalization(IProductionOrder item) =>
+        item is BuildingProductionOrder { Improvement: var improvement } && improvement.Effects.ContainsKey(Effects.ShieldsToGold);
 
     private static ShieldCategory CategoryOf(IProductionOrder item)
     {
@@ -433,7 +450,8 @@ public class ProductionBox : BaseControl
         {
             spacing = (int)(drawWidth - _shieldWidth) / shieldsPerRow;
         }
-        var shields = _city.ShieldsProgress;
+        // The shields stored stay (and come back when something else is chosen) but are not shown with Capitalization
+        var shields = _city.IsCapitalizing() ? 0 : _city.ShieldsProgress;
         int count = 0;
         posX += 3 * scale;
         for (int row = 0; row < 10 && count < shields; row++)

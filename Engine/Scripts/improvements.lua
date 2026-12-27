@@ -104,6 +104,9 @@ civ.getImprovement(32).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain
 --Port Facility,            8,  3,    Amp,
 civ.getImprovement(34).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.Sea)
 civ.getImprovement(34).Effects.Add(civ.core.Effects.OceanRequired, 1)
+--SS Structural, SS Component, SS Module (35-37): TODO spaceship parts
+--(Capitalization),         60, 0,    Cor, is not built: the shields of the city turn into gold each turn
+civ.getImprovement(38).Effects.Add(civ.core.Effects.ShieldsToGold, 1)
 --Beyond this number TOT and MPG have different improvements!!! need to check which we're in before continuing
 
 -- Wonders (indexes of the original Civ2 / Civ2 Gold rules; Test of Time and scenarios with other wonders need their own values)

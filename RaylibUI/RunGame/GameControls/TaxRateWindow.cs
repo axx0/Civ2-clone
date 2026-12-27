@@ -313,7 +313,7 @@ public class TaxRateWindow : BaseDialog
     /// </summary>
     private void UpdateIncome()
     {
-        var income = _civ.Cities.Sum(city => city.GetTax());
+        var income = _civ.Cities.Sum(city => city.GetIncome());
         var cost = _civ.Cities.Sum(city => city.Improvements.Sum(improvement => _civ.UpkeepOf(improvement)));
         _incomeLabel.Text = $"{Labels.For(LabelIndex.TotalIncome)}: {income}  {Labels.For(LabelIndex.TotalCost)}: {cost}";
 

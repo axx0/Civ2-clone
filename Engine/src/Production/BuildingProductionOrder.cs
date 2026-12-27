@@ -27,6 +27,8 @@ namespace Civ2engine.Production
         public override bool CompleteProduction(City city, Rules rules)
         {
             if (!IsValidBuild(city)) return false;
+            // Capitalization is never built: it turns the shields into gold every turn (see GameTurn)
+            if (Improvement.Effects.ContainsKey(Effects.ShieldsToGold)) return false;
             if (Improvement.Effects.ContainsKey(Effects.Unique))
             {
                 foreach (var previousCity in city.Owner.Cities.Where(c => c.ImprovementExists(Improvement.Type)))
@@ -84,7 +86,9 @@ namespace Civ2engine.Production
             {
                 Elements = [ new() { Icon = GetIcon(active), Width = 2 * 36 + 2, Xoffset = 36 * (index % 2) },
                              new() { Text = Improvement.Name, Width = 250, Xoffset = 2 * 36 + 2 },
-                             new() { Text = $"({city.TurnsToComplete(Improvement.Cost, shieldRows, shieldsProgress)} Turns)", 
+                             new() { Text = Improvement.Effects.ContainsKey(Effects.ShieldsToGold)
+                                     ? ""
+                                     : $"({city.TurnsToComplete(Improvement.Cost, shieldRows, shieldsProgress)} Turns)", 
                                  HorizontalAlignment = HorizontalAlignment.Right } ],
                 Height = 24,
             };

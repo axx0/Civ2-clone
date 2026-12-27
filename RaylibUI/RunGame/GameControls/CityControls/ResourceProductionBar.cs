@@ -65,8 +65,13 @@ public class ResourceProductionBar : BaseControl
 
             if (values.Surplus > 0 || (values.Loss == 0 && !consumableResource.NoSurplus))
             {
+                // Capitalization turns the shields into gold
+                var surplusImage = consumableResource.Name == "Shields" && _cityWindow.City.IsCapitalizing() &&
+                                   _active.PicSources.TryGetValue("gold,large", out var goldIcons)
+                    ? TextureCache.GetImage(goldIcons[0])
+                    : mainImage;
                 sections.Add(new ProdSection(label: consumableResource.GetDisplayDetails(values.Surplus, OutputType.Surplus), value: values.Surplus, color: consumableResource.GetColor(OutputType.Surplus),
-                    icon: mainImage));
+                    icon: surplusImage));
             }
         }else if (_resource is SharedResourceArea sharedResourceArea)
         {

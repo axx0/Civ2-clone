@@ -98,7 +98,7 @@ public class TradeAdvisorWindow : AdvisorWindow
                     new() { Icon = Active.PicSources["gold,large"][0] }],
             Height = 24
         });
-        var totalIncome = Civ.Cities.Sum(c => c.GetTax());
+        var totalIncome = Civ.Cities.Sum(c => c.GetIncome());
         groups.Add(new ListboxGroup()
         {
             Elements = [new() { Text = $"{Labels.For(LabelIndex.TotalIncome)}: {totalIncome}", Xoffset = 138,

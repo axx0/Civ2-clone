@@ -248,10 +248,18 @@ namespace Civ2engine
                 }
             }
 
-            city.ShieldsProgress += shields;
+            // With Capitalization nothing is built and the stored shields stay as they are
+            var capitalizing = city.IsCapitalizing();
+            if (!capitalizing)
+            {
+                city.ShieldsProgress += shields;
+            }
 
-
-            if (city.ShieldsProgress >= city.ItemInProduction.Cost * shieldRows)
+            if (capitalizing)
+            {
+                // Nothing to complete
+            }
+            else if (city.ShieldsProgress >= city.ItemInProduction.Cost * shieldRows)
             {
                 if (city.ItemInProduction.CompleteProduction(city, rules))
                 {
@@ -284,7 +292,8 @@ namespace Civ2engine
                 }
             }
 
-            activeCiv.Money += tax;
+            // Capitalization: the shields of the city are paid out as gold
+            activeCiv.Money += tax + city.GetCapitalizationGold();
 
             foreach (var cityImprovement in city.Improvements)
             {

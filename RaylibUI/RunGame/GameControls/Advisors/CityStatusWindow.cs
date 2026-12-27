@@ -43,7 +43,7 @@ public class CityStatusWindow : AdvisorWindow
                             new ListboxGroupElement { Text = city.ItemInProduction.Title, Xoffset = 363,
                                 VerticalAlignment = VerticalAlignment.Center, FrontColorOverride = frontColor,
                                 ShadowColorOverride = shadowColor },
-                            new ListboxGroupElement { Text = $"   ({city.ShieldsProgress}/{10 * city.ItemInProduction.Cost})",
+                            new ListboxGroupElement { Text = city.IsCapitalizing() ? "" : $"   ({city.ShieldsProgress}/{10 * city.ItemInProduction.Cost})",
                                 VerticalAlignment = VerticalAlignment.Center, FrontColorOverride = new Color(191, 191, 191, 255) }
                             ],
                 Height = 24

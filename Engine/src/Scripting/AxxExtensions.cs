@@ -130,6 +130,7 @@ namespace Civ2engine.Scripting
         public Effects EnablesUnit = Effects.EnablesUnit;
         public Effects RevealsMap = Effects.RevealsMap;
         public Effects RaisesSizeLimit = Effects.RaisesSizeLimit;
+        public Effects ShieldsToGold = Effects.ShieldsToGold;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;

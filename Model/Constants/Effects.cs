@@ -44,6 +44,8 @@ namespace Model.Constants
         RevealsMap = 32,
         /// <summary>Lets the city grow beyond a size limit from rules.txt: 1 = the size an Aqueduct is needed beyond, 2 = the size a Sewer System is needed beyond</summary>
         RaisesSizeLimit = 33,
+        /// <summary>The city's surplus shields become gold each turn and nothing is built while this is in production (Capitalization)</summary>
+        ShieldsToGold = 34,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,
