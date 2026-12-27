@@ -102,6 +102,14 @@ namespace Civ2engine
         /// </summary>
         public static void CityTurn(this Game game, IPlayer player, City city)
         {
+            ProcessCityTurn(game, player, city);
+
+            // With the Apollo Program every civilization sees the cities (their new size, disorder...)
+            game.UpdateCityKnowledge([city.Location]);
+        }
+
+        private static void ProcessCityTurn(Game game, IPlayer player, City city)
+        {
             var activeCiv = city.Owner;
 
             // The output was last worked out when the city was loaded or its citizens changed: bring it up to date, so
@@ -216,7 +224,11 @@ namespace Civ2engine
 
             if (!ProductionPossibilities.ProductionValid(city))
             {
-                var newItem = ProductionPossibilities.AutoNext(city);
+                // A building or wonder the city has just built stays in production (the player is told every turn until it is
+                // changed): its shields keep adding up and nothing is built when they reach the cost.
+                var alreadyBuilt = city.ItemInProduction is BuildingProductionOrder built &&
+                                   city.ImprovementExists(built.Improvement.Type);
+                var newItem = alreadyBuilt ? null : ProductionPossibilities.AutoNext(city);
 
                 player.CantProduce(city, newItem);
 
@@ -246,23 +258,9 @@ namespace Civ2engine
 
                     player.CityProductionComplete(city);
 
-                    // The other civilizations are told about a wonder that was built
                     if (city.ItemInProduction is BuildingProductionOrder { Improvement.IsWonder: true } wonderOrder)
                     {
-                        foreach (var other in game.Players.Where(p => p != null && p != player))
-                        {
-                            other.ForeignWonderBuilt(city, wonderOrder.Improvement);
-                        }
-
-                        // Leonardo's Workshop upgrades the obsolete units as soon as it is built
-                        game.UpgradeObsoleteUnits(city.Owner);
-
-                        var freeAdvances = wonderOrder.Improvement.Effects.GetValueOrDefault(Effects.FreeAdvances);
-                        if (freeAdvances > 0)
-                        {
-                            game.GiveFreeAdvances(player, city.Owner, freeAdvances);
-                            freeAdvancesGiven = true;
-                        }
+                        freeAdvancesGiven = game.WonderCompleted(player, city, wonderOrder.Improvement);
                     }
                 }
             }
@@ -321,6 +319,36 @@ namespace Civ2engine
                     activeCiv.Science -= currentScienceCost;
                 }
             }
+        }
+
+        /// <summary>
+        /// What a wonder that was just built does besides being in the city: the other civilizations are told, Leonardo's Workshop
+        /// upgrades the obsolete units, the Apollo Program shows the whole map to every civilization and Darwin's Voyage gives
+        /// advances. Used for wonders built by the city's production and by the cheat button.
+        /// </summary>
+        /// <returns>True when the owner was given advances (the research of this turn is used up)</returns>
+        public static bool WonderCompleted(this Game game, IPlayer player, City city, Improvement wonder)
+        {
+            foreach (var other in game.Players.Where(p => p != null && p != player))
+            {
+                other.ForeignWonderBuilt(city, wonder);
+            }
+
+            game.UpgradeObsoleteUnits(city.Owner);
+
+            if (wonder.Effects.ContainsKey(Effects.RevealsMap))
+            {
+                game.RevealMapToAll(wonder);
+            }
+
+            var freeAdvances = wonder.Effects.GetValueOrDefault(Effects.FreeAdvances);
+            if (freeAdvances > 0)
+            {
+                game.GiveFreeAdvances(player, city.Owner, freeAdvances);
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>

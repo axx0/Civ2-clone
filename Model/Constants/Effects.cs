@@ -40,6 +40,8 @@ namespace Model.Constants
         FreeAdvances = 30,
         /// <summary>Index of a unit type that can only be built while this wonder is built and active, by civilizations that know its advance (Manhattan Project: Nuclear Msl.)</summary>
         EnablesUnit = 31,
+        /// <summary>When the wonder is completed every civilization sees the whole map as it is (Apollo Program); the wonder's effect is permanent</summary>
+        RevealsMap = 32,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

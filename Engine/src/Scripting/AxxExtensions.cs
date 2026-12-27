@@ -126,6 +126,7 @@ namespace Civ2engine.Scripting
         public Effects FreeUpkeep = Effects.FreeUpkeep;
         public Effects FreeAdvances = Effects.FreeAdvances;
         public Effects EnablesUnit = Effects.EnablesUnit;
+        public Effects RevealsMap = Effects.RevealsMap;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;

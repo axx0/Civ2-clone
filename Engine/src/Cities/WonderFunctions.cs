@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Civ2engine.MapObjects;
 using Model.Constants;
 using Model.Core;
 using Model.Core.Advances;
@@ -28,17 +29,78 @@ namespace Civ2engine
         }
 
         /// <summary>
+        /// A wonder has been built if a city has it or it was destroyed later (effects that are permanent stay then).
+        /// </summary>
+        public static bool IsWonderBuilt(this IGame game, Improvement wonder) =>
+            game.DestroyedWonders.Contains(wonder.Type) || game.AllCities.Any(city => city.ImprovementExists(wonder.Type));
+
+        /// <summary>
+        /// The Apollo Program (<see cref="Effects.RevealsMap"/>) has been built: every civilization sees all the cities of the world.
+        /// </summary>
+        public static bool IsMapRevealedByWonder(this IGame game) =>
+            game.Rules.Improvements.Any(i => i.IsWonder && i.Effects.ContainsKey(Effects.RevealsMap) && game.IsWonderBuilt(i));
+
+        /// <summary>
+        /// Every civilization gets the whole map as it is now: terrain, cities and terrain improvements (not units),
+        /// replacing what it knew. Then the players are told.
+        /// </summary>
+        public static void RevealMapToAll(this IGame game, Improvement wonder)
+        {
+            foreach (var map in game.Maps)
+            {
+                foreach (var tile in map.Tile)
+                {
+                    if (tile == null) continue;
+                    foreach (var civ in game.AllCivilizations)
+                    {
+                        tile.UpdatePlayer(civ.Id);
+                    }
+                }
+            }
+
+            foreach (var player in game.Players)
+            {
+                player?.MapRevealedByWonder(wonder);
+            }
+        }
+
+        /// <summary>
+        /// With the Apollo Program built the cities on the tiles are updated for every civilization, also where it doesn't see
+        /// the tile (size, owner, founded, destroyed or captured cities). TODO: check how this works in the original game.
+        /// </summary>
+        public static void UpdateCityKnowledge(this IGame game, IEnumerable<Tile> tiles)
+        {
+            if (!game.IsMapRevealedByWonder()) return;
+            var changed = tiles.Where(t => t.CityHere != null || (t.PlayerKnowledge?.Any(k => k?.CityHere != null) ?? false)).ToList();
+            if (changed.Count == 0) return;
+            foreach (var tile in changed)
+            {
+                foreach (var civ in game.AllCivilizations)
+                {
+                    tile.UpdateCityKnowledge(civ.Id);
+                }
+            }
+
+            foreach (var player in game.Players)
+            {
+                player?.MapChanged(changed);
+            }
+        }
+
+        /// <summary>
         /// A unit type that wonders enable (<see cref="Effects.EnablesUnit"/>: Nuclear Msl. with the Manhattan Project) can be built only
-        /// when one of these wonders is built somewhere, isn't obsolete and the builder knows the advance of the wonder.
+        /// when one of these wonders has been built, isn't obsolete and the builder knows the advance of the wonder.
+        /// The effect is permanent: it stays when the wonder is destroyed (<paramref name="destroyedWonders"/>).
         /// Unit types no wonder enables are not restricted.
         /// </summary>
-        public static bool IsUnitEnabled(IEnumerable<Civilization> civilizations, IEnumerable<Improvement> wonders,
-            Civilization builder, int unitType)
+        public static bool IsUnitEnabled(IEnumerable<Civilization> civilizations, ISet<int> destroyedWonders,
+            IEnumerable<Improvement> wonders, Civilization builder, int unitType)
         {
             var civs = civilizations as IList<Civilization> ?? civilizations.ToList();
             var gates = wonders.Where(w => w.Effects.TryGetValue(Effects.EnablesUnit, out var enabled) && enabled == unitType).ToList();
             if (gates.Count == 0) return true;
-            return gates.Any(w => !IsObsolete(civs, w) && civs.Any(civ => civ.Cities.Any(city => city.ImprovementExists(w.Type))) &&
+            return gates.Any(w => !IsObsolete(civs, w) &&
+                                  (destroyedWonders.Contains(w.Type) || civs.Any(civ => civ.Cities.Any(city => city.ImprovementExists(w.Type)))) &&
                                   (w.Prerequisite < 0 || (builder.Advances != null && w.Prerequisite < builder.Advances.Length &&
                                                          builder.Advances[w.Prerequisite])));
         }

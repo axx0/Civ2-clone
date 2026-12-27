@@ -179,6 +179,25 @@ namespace Civ2engine.MapObjects
         }
 
         /// <summary>
+        /// Updates only the city on the civ's snapshot of the tile (size, owner...) and nothing else of what the civ knows about the tile.
+        /// Used where a civ sees the cities without seeing the tiles (Apollo Program).
+        /// </summary>
+        public static void UpdateCityKnowledge(this Tile tile, int civilizationId)
+        {
+            var known = tile.PlayerKnowledge != null && civilizationId < tile.PlayerKnowledge.Length
+                ? tile.PlayerKnowledge[civilizationId]
+                : null;
+            if (known == null)
+            {
+                if (tile.CityHere != null) tile.UpdatePlayer(civilizationId);
+                return;
+            }
+
+            if (tile.CityHere == null && known.CityHere == null) return;
+            known.CityHere = new PlayerTile(tile).CityHere;
+        }
+
+        /// <summary>
         /// Ensure player can see everything visible to them at game start or scenario start
         ///  This shouln't be called later (need to figure out how to exclude from loaded games)
         /// </summary>

@@ -130,7 +130,17 @@ public class LocalPlayer : IPlayer
 
     public void CantProduce(City city, IProductionOrder? newItem)
     {
-        _gameScreen.ShowCityDialog("BADBUILD", city);
+        List<DialogImage>? images = null;
+        if (city.ItemInProduction is Civ2engine.Production.BuildingProductionOrder)
+        {
+            var icon = city.ItemInProduction.GetIcon(_gameScreen.MainWindow.ActiveInterface);
+            if (icon != null)
+            {
+                images = [new DialogSourceImage(icon) { Scale = 2f }];
+            }
+        }
+
+        _gameScreen.ShowCityDialog("BADBUILD", city, dialogImage: images);
     }
 
     public void AdvanceFromGreatLibrary(Improvement library, int advance)
@@ -176,6 +186,13 @@ public class LocalPlayer : IPlayer
                 new DialogSourceImage(wonder.Icon ?? _gameScreen.MainWindow.ActiveInterface
                     .GetImprovementImage(wonder, _gameScreen.Game.Rules.FirstWonderIndex)) { Scale = 2f }
             ]));
+    }
+
+    public void MapRevealedByWonder(Improvement wonder)
+    {
+        _gameScreen.TileCache.Clear();
+        _gameScreen.ForceRedraw();
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("ASTRONAUTS"));
     }
 
     public void WonderObsolete(Improvement wonder, int advance)

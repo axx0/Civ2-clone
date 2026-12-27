@@ -76,6 +76,10 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void MapRevealedByWonder(Improvement wonder)
+    {
+    }
+
     public void WonderObsolete(Improvement wonder, int advance)
     {
     }

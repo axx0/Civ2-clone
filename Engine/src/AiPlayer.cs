@@ -108,6 +108,10 @@ namespace Civ2engine
         {
         }
 
+        public void MapRevealedByWonder(Improvement wonder)
+        {
+        }
+
         public void WonderObsolete(Improvement wonder, int advance)
         {
         }

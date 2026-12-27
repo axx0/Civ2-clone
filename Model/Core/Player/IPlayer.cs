@@ -51,6 +51,12 @@ namespace Model.Core.Player
         void ForeignWonderAlmostBuilt(City city, Improvement wonder);
 
         /// <summary>
+        /// A wonder showed the whole map to every civilization (Apollo Program). Told to every player, whoever built it; the
+        /// tiles the players know are already updated.
+        /// </summary>
+        void MapRevealedByWonder(Improvement wonder);
+
+        /// <summary>
         /// A wonder lost its effect because an advance was learned (told to every player, once)
         /// </summary>
         void WonderObsolete(Improvement wonder, int advance);

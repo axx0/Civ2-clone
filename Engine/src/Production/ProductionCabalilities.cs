@@ -90,12 +90,13 @@ namespace Civ2engine.Production
             order is BuildingProductionOrder building && provided.Contains(building.Improvement.Type);
 
         /// <summary>
-        /// A unit that a wonder enables (Nuclear Msl. with the Manhattan Project) can't be built until that wonder is built
-        /// and the builder knows its advance
+        /// A unit that a wonder enables (Nuclear Msl. with the Manhattan Project) can't be built until that wonder has been built
+        /// (also if it was destroyed later) and the builder knows its advance
         /// </summary>
+        // TODO: the Apollo Program also allows all civilizations to build spaceship parts (needs the spaceship mechanics)
         private static bool IsUnitDisabled(IProductionOrder order, Civilization owner) =>
             order is UnitProductionOrder unit &&
-            !WonderFunctions.IsUnitEnabled(_civilizations,
+            !WonderFunctions.IsUnitEnabled(_civilizations, _destroyedWonders,
                 _rulesOrder.Keys.OfType<BuildingProductionOrder>().Select(o => o.Improvement).Where(i => i.IsWonder),
                 owner, unit.UnitDefinition.Type);
 

@@ -137,7 +137,13 @@ civ.getImprovement(56).Effects.Add(civ.core.Effects.FreeUpkeep, 1)
 civ.getImprovement(57).Effects.Add(civ.core.Effects.FreeAdvances, 2)
 --Hoover Dam, acts as a Hydro Plant in every city of the owner (it only helps cities with a Factory; it isn't shown in the cities and a Hydro Plant can't be built there); never obsolete
 civ.getImprovement(61).addProvidedImprovement({ Improvement = 20, Scope = civ.core.Scope.Civilization })
---Manhattan Project, Nuclear Msl. (unit 45) can only be built by civilizations that know Nuclear Fission while this wonder is built (never obsolete, per the rules)
+--Manhattan Project, Nuclear Msl. (unit 45) can only be built by civilizations that know Nuclear Fission once this wonder has been built; permanent, also if the wonder is destroyed (never obsolete, per the rules)
 civ.getImprovement(62).Effects.Add(civ.core.Effects.EnablesUnit, 45)
+--Apollo Program, when it is completed every civilization sees the whole map (terrain, cities, terrain improvements, no units); the cities of all civilizations stay visible and their sizes updated. The effect is permanent, also if the wonder is destroyed (never obsolete, per the rules)
+--TODO: the Apollo Program also allows all civilizations to build spaceship parts (SS Structural, SS Component, SS Module); needs the spaceship mechanics
+--TODO: check in the original game that the map is revealed to every civilization and not only to the builder (the Civ2 wiki says all players), and how cities founded later are shown
+civ.getImprovement(64).Effects.Add(civ.core.Effects.RevealsMap, 1)
+--SETI Program, acts as a Research Lab in every city of the owner (no Research Lab is added to the cities and none can be built there; a real one can still be sold); never obsolete, per the rules
+civ.getImprovement(65).addProvidedImprovement({ Improvement = 26, Scope = civ.core.Scope.Civilization })
 --Cure for Cancer, 1 more happy citizen in every city
 civ.getImprovement(66).addHappinessEffect({ Effect = civ.core.Effects.HappyFace, Value = 1, Scope = civ.core.Scope.Civilization })

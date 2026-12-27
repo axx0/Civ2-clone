@@ -10,7 +10,8 @@ public static class CityResourcesExtensions
 {
     private static decimal GetMultiplier(this City city, Effects effect)
     {
-        return (100 + city.Improvements
+        // Improvements that wonders provide count too (the SETI Program: a Research Lab in every city)
+        return (100 + city.ImprovementsWithProvided()
             .Where(i => i.Effects.ContainsKey(effect))
             .Select(b => b.Effects[effect]).Sum()) / 100m;
     }

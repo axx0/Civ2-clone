@@ -91,6 +91,9 @@ namespace Civ2engine
                     player.MapChanged(tiles);
                 }
             }
+
+            // With the Apollo Program built the cities are updated on the maps of civilizations that don't see them
+            this.UpdateCityKnowledge(tilesChanged);
         }
 
         private double? _maxDistance;

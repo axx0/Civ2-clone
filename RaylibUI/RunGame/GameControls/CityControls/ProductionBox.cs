@@ -262,6 +262,18 @@ public class ProductionBox : BaseControl
             return;
         }
 
+        if (item is BuildingProductionOrder { Improvement.IsWonder: true } wonderOrder)
+        {
+            // What a wonder changes elsewhere (other cities, units, the map, advances) happens as with a finished production
+            var game = (Game)screen.Game;
+            foreach (var city in game.AllCities.ToList())
+            {
+                city.CalculateOutput(city.Owner.Government, game);
+            }
+
+            game.WonderCompleted(game.Players[_city.Owner.Id], _city, wonderOrder.Improvement);
+        }
+
         _cityWindow.Controls.OfType<ImprovementsBox>().FirstOrDefault()?.Refresh();
         _cityWindow.Controls.OfType<CityInfoArea>().FirstOrDefault()?.RefreshUnits();
         _cityWindow.UpdateProduction();
