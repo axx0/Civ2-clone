@@ -20,5 +20,10 @@ public enum UnitEffect
     /// <summary>
     /// Unit is free for specified government (since 
     /// </summary>
-    FreeSupport = 8
+    FreeSupport = 8,
+
+    /// <summary>
+    /// The unit can only be built under the government with this index (Fanatics: Fundamentalism)
+    /// </summary>
+    RequiresGovernment = 16
 }

@@ -169,6 +169,20 @@ namespace Civ2engine
             });
         }
 
+        /// <summary>
+        /// Works out again what the cities of the civilization have to pay for their units, their settlers' food and
+        /// their output, after its government has changed.
+        /// </summary>
+        public static void ApplyGovernment(this Civilization civ, IGame game)
+        {
+            var government = game.Rules.Governments[civ.Government];
+            foreach (var city in civ.Cities)
+            {
+                city.SetUnitSupport(government);
+                city.CalculateOutput(civ.Government, game);
+            }
+        }
+
         private static int FreeSupport(this City city, Government government)
         {
             var support = government.NumberOfFreeUnitsPerCity;

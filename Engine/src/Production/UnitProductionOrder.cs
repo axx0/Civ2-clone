@@ -64,8 +64,15 @@ namespace Civ2engine.Production
 
         public override bool IsValidBuild(City city)
         {
-            return unitDefinition.Domain != UnitGas.Sea || city.IsNextToOcean();
+            return (unitDefinition.Domain != UnitGas.Sea || city.IsNextToOcean()) && AllowedUnderGovernment(city.Owner);
         }
+
+        /// <summary>
+        /// Some units can only be built under one government (Fanatics: Fundamentalism), see <c>units.lua</c>
+        /// </summary>
+        private bool AllowedUnderGovernment(Model.Core.Civilization owner) =>
+            !unitDefinition.Effects.TryGetValue(Civ2engine.Units.UnitEffect.RequiresGovernment, out var government) ||
+            owner.Government == government;
 
         public override string GetDescription()
         {

@@ -16,20 +16,27 @@ public static class CityResourcesExtensions
             .Select(b => b.Effects[effect]).Sum()) / 100m;
     }
 
+    private static bool NoCommerce(this City city) => city.Owner.GovernmentEffect(GovernmentEffects.NoCommerce) > 0;
+
     private static int GetBaseScience(this City city)
     {
-        return city.Trade * city.Owner.ScienceRate / 100;
+        // The rate that counts can be lower than the one set (Fundamentalism), the rest of the trade goes to tax
+        return city.Trade * city.Owner.EffectiveScienceRate / 100;
     }
 
     public static int GetScience(this City city)
     {
+        if (city.NoCommerce()) return 0;
         var specialistScience = city.CountSpecialists(SpecialistType.Scientist) * CitySpecialists.ScientistScience;
-        return (int)((city.GetBaseScience() + specialistScience) * city.GetMultiplier(Effects.ScienceMultiplier));
+        // Fundamentalism loses part of all its science
+        var kept = (100 - city.Owner.ScienceLostPercent) / 100m;
+        return (int)((city.GetBaseScience() + specialistScience) * kept * city.GetMultiplier(Effects.ScienceMultiplier));
     }
 
     private static int GetBaseLuxury(this City city)
     {
-        return city.Trade * city.Owner.LuxRate / 100;
+        // Under Anarchy the trade is lost, only the entertainers make luxury
+        return city.NoCommerce() ? 0 : city.Trade * city.Owner.LuxRate / 100;
     }
 
     public static int GetLuxury(this City city)
@@ -43,9 +50,25 @@ public static class CityResourcesExtensions
     /// </summary>
     public static int GetTax(this City city)
     {
+        if (city.NoCommerce()) return 0;
         var specialistTax = city.CountSpecialists(SpecialistType.Taxman) * CitySpecialists.TaxmanTax;
-        return (int)((city.Trade - GetBaseLuxury(city) - GetBaseScience(city) + specialistTax) *
-                     GetMultiplier(city, Effects.TaxMultiplier));
+        var tax = (int)((city.Trade - GetBaseLuxury(city) - GetBaseScience(city) + specialistTax) *
+                        GetMultiplier(city, Effects.TaxMultiplier));
+        return tax + city.GetTithes();
+    }
+
+    /// <summary>
+    /// Fundamentalism: one gold for each citizen that the improvements of the city (not the wonders) make content
+    /// </summary>
+    // TODO: research these in the Civ2 rules (they are decided without a source for now):
+    // - does the Oracle's doubling of content effects (Temples) also double the tithes? (Not now.)
+    // - does a Cathedral that Michelangelo's Chapel provides give tithes? (Not now: it is not a real improvement of the city.)
+    // - are the tithes multiplied by the tax multipliers (Marketplace, Bank, Stock Exchange)? (Not now: they are added afterwards.)
+    public static int GetTithes(this City city)
+    {
+        var owner = city.Owner;
+        if (owner.GovernmentEffect(GovernmentEffects.Tithes) <= 0) return 0;
+        return city.Improvements.Where(i => !i.IsWonder).Sum(i => owner.ContentCitizensFrom(i));
     }
 
     public static int GetResourceValues(this City city, string name)

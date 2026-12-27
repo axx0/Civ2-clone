@@ -15,6 +15,7 @@
 --8 Fanatics,     nil, 0,  1.,0,  4a,4d,  2h,1f,  2,0,  1, Fun, 000100000000000
 civ.getUnitType(8).Effects.Add(civ.core.UnitEffects.Fanatics, 1)
 civ.getUnitType(8).Effects.Add(civ.core.UnitEffects.FreeSupport, 4)
+civ.getUnitType(8).Effects.Add(civ.core.UnitEffects.RequiresGovernment, 4)  -- only built under Fundamentalism
 --9 Partisans,    nil, 0,  1.,0,  4a,4d,  2h,1f,  5,0,  1, Gue, 000001000000010
 civ.getUnitType(9).Effects.Add(civ.core.UnitEffects.Partisan, 1)
 --10 Alpine Troops,nil, 0,  1.,0,  5a,5d,  2h,1f,  5,0,  1, Tac, 000001000000000

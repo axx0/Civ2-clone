@@ -138,6 +138,13 @@ namespace Civ2engine.Scripting
     public class GovernmentEffectMap
     {
         public GovernmentEffects MaxRate = GovernmentEffects.MaxRate;
+        public GovernmentEffects NoCommerce = GovernmentEffects.NoCommerce;
+        public GovernmentEffects NoUpkeep = GovernmentEffects.NoUpkeep;
+        public GovernmentEffects Tithes = GovernmentEffects.Tithes;
+        public GovernmentEffects MartialLawPerUnit = GovernmentEffects.MartialLawPerUnit;
+        public GovernmentEffects MartialLawMaxUnits = GovernmentEffects.MartialLawMaxUnits;
+        public GovernmentEffects UnhappyPerUnitAbroad = GovernmentEffects.UnhappyPerUnitAbroad;
+        public GovernmentEffects FreeUnitsAbroad = GovernmentEffects.FreeUnitsAbroad;
     }
 
     public class UnitEffectMap
@@ -147,5 +154,6 @@ namespace Civ2engine.Scripting
         
         public UnitEffect Fanatics = UnitEffect.Fanatics;
         public UnitEffect FreeSupport = UnitEffect.FreeSupport;
+        public UnitEffect RequiresGovernment = UnitEffect.RequiresGovernment;
     }
 }

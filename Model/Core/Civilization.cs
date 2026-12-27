@@ -1,6 +1,7 @@
 ﻿using Model.Constants;
 using Model.Core.Advances;
 using Model.Core.Cities;
+using Model.Core.GameRules;
 using Model.Core.Units;
 
 namespace Model.Core
@@ -33,6 +34,46 @@ namespace Model.Core
         public int TaxRate { get; set; }
 
         public int Government { get; set; }
+
+        /// <summary>
+        /// The rules of all governments (<c>Rules.Governments</c>), given to the civilization when the game is created.
+        /// Without them (e.g. in tests) the government has no effects of its own.
+        /// </summary>
+        public Government[]? GovernmentRules { get; set; }
+
+        private Government? CurrentGovernment =>
+            GovernmentRules != null && Government >= 0 && Government < GovernmentRules.Length ? GovernmentRules[Government] : null;
+
+        /// <summary>
+        /// Value of a rule of the current government, set by governments.lua (0 when it has none)
+        /// </summary>
+        public int GovernmentEffect(GovernmentEffects effect) => CurrentGovernment?.Effects.GetValueOrDefault(effect) ?? 0;
+
+        /// <summary>
+        /// The science rate that counts: the current government can limit it below the rate that is set
+        /// (Fundamentalism: the rest of the trade becomes tax)
+        /// </summary>
+        public int EffectiveScienceRate =>
+            CurrentGovernment?.MaxRates != null && CurrentGovernment.MaxRates.TryGetValue("Science", out var tens)
+                ? Math.Min(ScienceRate, tens * 10)
+                : ScienceRate;
+
+        /// <summary>
+        /// Percentage of the science that the current government loses (Fundamentalism)
+        /// </summary>
+        public int ScienceLostPercent => CurrentGovernment?.GlobalResourceWastage?.GetValueOrDefault("Science") ?? 0;
+
+        /// <summary>
+        /// Unhappy citizens an improvement makes content for this civilization (counting only the effects whose advance is known
+        /// and whose government is the current one)
+        /// </summary>
+        public int ContentCitizensFrom(Improvement improvement) =>
+            Math.Max(0, improvement.HappinessEffects
+                .Where(e => e.Effect == Effects.ContentFace && (e.Tech < 0 || KnowsAdvance(e.Tech)) &&
+                            (e.Government < 0 || e.Government == Government))
+                .Sum(e => e.Value));
+
+        private bool KnowsAdvance(int advance) => Advances != null && advance < Advances.Length && Advances[advance];
 
         public bool AnyUnitsAwaitingOrders => Units.Any(unit => unit.AwaitingOrders);
         
@@ -90,9 +131,18 @@ namespace Model.Core
         /// <summary>
         /// Gold per turn the improvement costs this civilization: its upkeep, or nothing when a wonder pays it
         /// (Adam Smith's Trading Co. pays the improvements that cost 1 gold, not the dearer ones).
+        /// Anarchy pays no upkeep, and under Fundamentalism the improvements that make citizens content pay tithes instead.
         /// </summary>
-        public int UpkeepOf(Improvement improvement) =>
-            improvement.Upkeep <= WonderEffect(Effects.FreeUpkeep) ? 0 : improvement.Upkeep;
+        public int UpkeepOf(Improvement improvement)
+        {
+            if (GovernmentEffect(GovernmentEffects.NoUpkeep) > 0 ||
+                (GovernmentEffect(GovernmentEffects.Tithes) > 0 && !improvement.IsWonder && ContentCitizensFrom(improvement) > 0))
+            {
+                return 0;
+            }
+
+            return improvement.Upkeep <= WonderEffect(Effects.FreeUpkeep) ? 0 : improvement.Upkeep;
+        }
 
         /// <summary>
         /// Sum of an effect of the wonders this civilization owns that haven't become obsolete

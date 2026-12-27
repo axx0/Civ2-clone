@@ -34,6 +34,11 @@ namespace Civ2engine
             var tile0 = _maps[0].Tile[0, 0];
             
             AllCivilizations.AddRange(civilizations);
+            // The rules of the governments (scripts add their effects below) are used for the income of the cities
+            foreach (var civilization in civilizations)
+            {
+                civilization.GovernmentRules = configRules.Governments;
+            }
             CityNames = NameLoader.LoadCityNames(gamePaths);
 
             Players = civilizations.Select(c => new AiPlayer(_difficultyLevel, c, tile0, this, new AiInterface( this,c, _difficultyLevel, Script))).Cast<IPlayer>()

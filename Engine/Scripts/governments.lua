@@ -15,3 +15,29 @@ civ.getGovernment(3).Effects.Add(civ.core.GovernmentEffects.MaxRate, 80)    -- C
 civ.getGovernment(4).Effects.Add(civ.core.GovernmentEffects.MaxRate, 80)    -- Fundamentalism
 civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.MaxRate, 80)    -- Republic
 civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.MaxRate, 100)   -- Democracy
+
+-- NoCommerce: the cities collect no taxes and do no research, and their trade is lost (Anarchy)
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.NoCommerce, 1)  -- Anarchy
+
+-- NoUpkeep: the improvements cost no upkeep (Anarchy)
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.NoUpkeep, 1)    -- Anarchy
+
+-- Tithes: improvements (not wonders) that make citizens content give one gold per citizen they make content instead of costing
+-- upkeep (Fundamentalism). Its science loss and its effective science rate come from Rules.txt (@COSMIC).
+civ.getGovernment(4).Effects.Add(civ.core.GovernmentEffects.Tithes, 1)      -- Fundamentalism
+
+-- Martial law (Happiness (Civ2) on the wiki): military units in a city make unhappy citizens content.
+-- MartialLawPerUnit: citizens made content by each unit, MartialLawMaxUnits: how many units count
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.MartialLawPerUnit, 1)   -- Anarchy
+civ.getGovernment(1).Effects.Add(civ.core.GovernmentEffects.MartialLawPerUnit, 1)   -- Despotism
+civ.getGovernment(2).Effects.Add(civ.core.GovernmentEffects.MartialLawPerUnit, 1)   -- Monarchy
+civ.getGovernment(3).Effects.Add(civ.core.GovernmentEffects.MartialLawPerUnit, 2)   -- Communism
+for i = 0, 3 do
+  civ.getGovernment(i).Effects.Add(civ.core.GovernmentEffects.MartialLawMaxUnits, 3)
+end
+
+-- Military units outside the cities (and the fortresses near them) make citizens of their home city unhappy.
+-- UnhappyPerUnitAbroad: citizens made unhappy by each unit, FreeUnitsAbroad: units of a city that cause none
+civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad, 1)  -- Republic
+civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.FreeUnitsAbroad, 1)       -- Republic: the first unit is free
+civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad, 2)  -- Democracy

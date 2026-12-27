@@ -32,6 +32,7 @@ local events = {
   SellRefused = "NEG1",           -- selling refused
   CivilDisorder = "CIVDISOR",     -- a city falls into civil disorder
   Purchase = "POS1",              -- production is bought in the city window
+  NewGovernment = "NEWGOVT",      -- the newspaper announces a new government
 }
 
 -- Improvement sounds by ID (the position in @IMPROVE in RULES.TXT), MGE rules.

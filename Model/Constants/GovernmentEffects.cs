@@ -10,5 +10,29 @@ namespace Model.Constants
 
         /// <summary>The highest percentage the tax, luxury and science rates can be set to (the sliders of the tax rate window)</summary>
         MaxRate = 1,
+
+        /// <summary>Not 0: the trade of the cities is lost, they collect no taxes and do no research (Anarchy). Only the entertainers still give luxury.</summary>
+        NoCommerce = 2,
+
+        /// <summary>Not 0: the improvements cost no upkeep (Anarchy)</summary>
+        NoUpkeep = 3,
+
+        /// <summary>
+        /// Not 0: improvements (not wonders) that make unhappy citizens content give one gold per citizen they make content
+        /// instead of costing upkeep (Fundamentalism)
+        /// </summary>
+        Tithes = 4,
+
+        /// <summary>Unhappy citizens one military unit in a city makes content (martial law: Anarchy, Despotism, Monarchy, Communism)</summary>
+        MartialLawPerUnit = 5,
+
+        /// <summary>How many units in a city count for martial law</summary>
+        MartialLawMaxUnits = 6,
+
+        /// <summary>Citizens made unhappy by each military unit outside the cities of its home city (Republic, Democracy)</summary>
+        UnhappyPerUnitAbroad = 7,
+
+        /// <summary>How many units of a city can be abroad before they make citizens unhappy (Republic: the first one)</summary>
+        FreeUnitsAbroad = 8,
     }
 }

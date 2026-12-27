@@ -23,11 +23,10 @@ public class ToggleCheatMode(GameScreen gameScreen)
             return;
         }
 
-        // Buttons are in game.txt order (No, Yes). No is selected by default
         GameScreen.ShowPopup("REALLYCHEAT",
-            handleButtonClick: (_, index, _, _) =>
+            handleButtonClick: (button, index, _, _) =>
             {
-                if (index == 1)
+                if (button == Labels.Ok && index == 1)
                 {
                     options.CheatMode = true;
                     options.CheatMenu = true;
@@ -35,6 +34,7 @@ public class ToggleCheatMode(GameScreen gameScreen)
             },
             options: [Labels.For(LabelIndex.No), Labels.For(LabelIndex.Yes)],
             selectedOption: 0,
-            dialogImage: [new DialogPicture("backgroundImageSmall2")]);
+            dialogImage: [new DialogPicture("backgroundImageSmall2")],
+            showCancel: false);
     }
 }
