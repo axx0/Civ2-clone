@@ -261,12 +261,17 @@ namespace Civ2engine.IO
             }).ToArray();
         }
 
+        /// <summary>
+        /// Maximum rates (in tens of percent) as the Civ2 wiki gives them: Anarchy and Despotism 60%, Monarchy 70%,
+        /// Communism, Fundamentalism and Republic 80%, Democracy 100%. The game hard-codes them.
+        /// Under Fundamentalism the science entry is not a slider limit but the maximum effective science rate (50%).
+        /// </summary>
         private static Dictionary<string, int> BuildTaxRateLimits(int idx)
         {
             var limit = idx switch
             {
                 < 2 => 6,
-                3 => 7,
+                2 => 7,
                 6 => 10,
                 _ => 8
             };

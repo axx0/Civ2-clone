@@ -1,4 +1,5 @@
 ﻿using Civ2engine;
+using Civ2engine.Advances;
 using Civ2engine.IO;
 using Model;
 using Model.Controls;
@@ -16,7 +17,7 @@ public class TaxRateWindow : BaseDialog
 {
     private readonly HeaderLabel _headerLabel;
     private readonly IUserInterface _active;
-    private readonly TaxLabel _govLabel, _taxLabel, _sciLabel, _luxLabel; 
+    private readonly TaxLabel _govLabel, _taxLabel, _sciLabel, _luxLabel, _incomeLabel, _discoveriesLabel;
     private readonly int _max, _width, _height;
     private readonly ScrollBar _barTax, _barSci, _barLux;
     private bool _taxLocked, _sciLocked, _luxLocked;
@@ -31,20 +32,14 @@ public class TaxRateWindow : BaseDialog
         _gameScreen = gameScreen;
         _active = gameScreen.MainWindow.ActiveInterface;
         _civ = gameScreen.Game.GetPlayerCiv;
+        _max = gameScreen.Game.Rules.Governments[_civ.Government].MaxRatePercent;
+        _civ.LimitRates(_max);
         _tax = _civ.TaxRate;
         _sci = _civ.ScienceRate;
         _lux = _civ.LuxRate;
         _taxLocked = false;
         _sciLocked = false;
         _luxLocked = false;
-        _max = _civ.Government switch
-        {
-            0 or 1 => 60,    // anarchy, despotism
-            2 => 70,    // monarchy
-            3 or 4 or 5 => 80,    // communism, fundam., republic
-            6 => 90, // democracy
-            _ => throw new ArgumentOutOfRangeException($"Not expected government value: {_civ.Government}")
-        };
 
         _headerLabel = new HeaderLabel(this, _active.Look, $"How Shall We Distribute The Wealth",
                         fontSize: _active.Look.HeaderLabelFontSizeNormal);
@@ -65,10 +60,12 @@ public class TaxRateWindow : BaseDialog
         { Location = new(LayoutPadding.Left, LayoutPadding.Top + 10), Width = 535 };
         Controls.Add(_govLabel);
 
-        Controls.Add(new TaxLabel(this, $"{Labels.For(LabelIndex.TotalIncome)}: ??  {Labels.For(LabelIndex.TotalCost)}: ??", HorizontalAlignment.Center)
-        { Location = new(LayoutPadding.Left, LayoutPadding.Top + 64), Width = 535 });
-        Controls.Add(new TaxLabel(this, $"{Labels.For(LabelIndex.Discoveries)}: ?? {Labels.For(LabelIndex.Turns)}", HorizontalAlignment.Center)
-        { Location = new(LayoutPadding.Left, LayoutPadding.Top + 91), Width = 535 });
+        _incomeLabel = new TaxLabel(this, "", HorizontalAlignment.Center)
+        { Location = new(LayoutPadding.Left, LayoutPadding.Top + 64), Width = 535 };
+        Controls.Add(_incomeLabel);
+        _discoveriesLabel = new TaxLabel(this, "", HorizontalAlignment.Center)
+        { Location = new(LayoutPadding.Left, LayoutPadding.Top + 91), Width = 535 };
+        Controls.Add(_discoveriesLabel);
 
         Controls.Add(new TaxLabel(this, Labels.For(LabelIndex.Lock), HorizontalAlignment.Center)
         { Location = new(LayoutPadding.Left + 520, LayoutPadding.Top + 140), Width = 80 });
@@ -306,6 +303,22 @@ public class TaxRateWindow : BaseDialog
 
         _civ.TaxRate = _tax;
         _civ.ScienceRate = _sci;
+
+        UpdateIncome();
+    }
+
+    /// <summary>
+    /// Total income is the tax of all cities at the current rates, total cost the upkeep of all their improvements
+    /// (the same figures the turn change uses). Discoveries is the number of turns the current research takes at the current science.
+    /// </summary>
+    private void UpdateIncome()
+    {
+        var income = _civ.Cities.Sum(city => city.GetTax());
+        var cost = _civ.Cities.Sum(city => city.Improvements.Sum(improvement => _civ.UpkeepOf(improvement)));
+        _incomeLabel.Text = $"{Labels.For(LabelIndex.TotalIncome)}: {income}  {Labels.For(LabelIndex.TotalCost)}: {cost}";
+
+        var turns = AdvanceFunctions.TurnsPerDiscovery(_gameScreen.Game, _civ);
+        _discoveriesLabel.Text = $"{Labels.For(LabelIndex.Discoveries)}: {(turns > 0 ? turns.ToString() : "??")} {Labels.For(LabelIndex.Turns)}";
     }
 
     public override void OnKeyPress(KeyboardKey key)

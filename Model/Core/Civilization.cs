@@ -38,6 +38,24 @@ namespace Model.Core
         
         public int LuxRate => 100 - TaxRate - ScienceRate;
 
+        /// <summary>
+        /// Brings the rates within the maximum of the government (percent), e.g. after a government change.
+        /// Tax and science are lowered to the maximum first; when that leaves luxuries above it, the excess goes to tax and then science.
+        /// </summary>
+        public void LimitRates(int maxPercent)
+        {
+            TaxRate = Math.Min(TaxRate, maxPercent);
+            ScienceRate = Math.Min(ScienceRate, maxPercent);
+
+            var excess = LuxRate - maxPercent;
+            if (excess <= 0) return;
+
+            var toTax = Math.Min(excess, maxPercent - TaxRate);
+            TaxRate += toTax;
+            excess -= toTax;
+            ScienceRate += Math.Min(excess, maxPercent - ScienceRate);
+        }
+
         public string[] Titles { get; set; }
 
         private readonly List<Unit> _units = new();

@@ -9,7 +9,8 @@ namespace RaylibUI.RunGame.Commands.Cheat;
 
 // TODO:
 // This functionally changes the player's government.
-// But doesn't include the Tax Rate or "$LEADER proclaimed $TITLE of ..." newspaper dialog.
+// The rates are brought within the new government's maximum, but the tax rate dialog and the
+// "$LEADER proclaimed $TITLE of ..." newspaper dialog are not shown.
 // After we implement the Revolution / standard government changes in normal gameplay, this cheat should reuse those dialogs.
 public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatForceGovernment, [new Shortcut(Key.F7, shift: true)])
 {
@@ -73,7 +74,7 @@ public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, C
             var newGovt = Governments[selectedIndex];
             _targetCiv.Government = selectedIndex;
             _targetCiv.LeaderTitle = _targetCiv.LeaderGender == 0 ? newGovt.TitleMale : newGovt.TitleFemale;
-            // TODO: Pop-up to reset tax rates
+            _targetCiv.LimitRates(newGovt.MaxRatePercent);
             // TODO: "$LEADER proclaimed $TITLE of ..." newspaper dialog
         }
         GameScreen.CloseDialog(_chooseGovtDialog);

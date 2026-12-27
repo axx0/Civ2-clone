@@ -227,6 +227,19 @@ namespace Civ2engine.Advances
         }
 
         /// <summary>
+        /// How many turns the research takes at the science of all the cities of the civilization (rounded up):
+        /// the cost of an advance divided by the science per turn. -1 when no advance is being researched or there is no science.
+        /// </summary>
+        public static int TurnsPerDiscovery(IGame game, Civilization civ)
+        {
+            var cost = CalculateScienceCost(game, civ);
+            if (cost <= 0) return -1;
+
+            var science = civ.Cities.Sum(city => city.GetScience());
+            return science <= 0 ? -1 : (cost + science - 1) / science;
+        }
+
+        /// <summary>
         /// The advance the Great Library gives its owner now: any advance the owner doesn't have yet (also one it
         /// couldn't research, prerequisites don't matter) that at least two other civilizations (not the barbarians) know.
         /// One advance per turn, chosen at random among those that qualify.

@@ -15,6 +15,16 @@ namespace RaylibUI.RunGame.GameControls.Advisors;
 
 public class ScienceAdvisorWindow : AdvisorWindow
 {
+    // The research box (frame) and the room under it for the "Discoveries Every" line, in pixels
+    private const int BoxTop = 71;
+    private const int BoxHeight = 51;
+    private const int LineStep = 27;
+
+    // The list of known advances shows 8 rows of 3 columns (24 advances); from the 25th advance on, a scrollbar
+    // at the bottom of the list scrolls it sideways
+    private const int ListRows = 8;
+    private const int ListColumns = 3;
+
     public ScienceAdvisorWindow(GameScreen gameScreen)
         : base(gameScreen, "scienceAdvisor", Labels.For(LabelIndex.SCIENCEADVISOR))
     {
@@ -22,7 +32,16 @@ public class ScienceAdvisorWindow : AdvisorWindow
         {
             var advance = Game.Rules.Advances[Civ.ReseachingAdvance];
             Controls.Add(new AdvisorsHeaderLabel(this, $"{Labels.For(LabelIndex.Researching)}: {advance.Name}")
-            { Location = new(LayoutPadding.Left, LastHeaderLabel!.Location.Y + 27), Width = InnerWidth });
+            { Location = new(LayoutPadding.Left, LastHeaderLabel!.Location.Y + LineStep), Width = InnerWidth });
+        }
+
+        // Below the research box; the list of advances starts under it
+        if (Civ.ReseachingAdvance != -1)
+        {
+            var turns = AdvanceFunctions.TurnsPerDiscovery(Game, Civ);
+            Controls.Add(new AdvisorsHeaderLabel(this,
+                $"{Labels.For(LabelIndex.DiscoveriesEvery)} {(turns > 0 ? turns.ToString() : "??")} {Labels.For(LabelIndex.Turns)}")
+            { Location = new(LayoutPadding.Left, LayoutPadding.Top + BoxTop + BoxHeight + 2), Width = InnerWidth });
         }
 
         List<ListboxGroup> groups = [];
@@ -48,10 +67,9 @@ public class ScienceAdvisorWindow : AdvisorWindow
         var listbox = new Listbox(this)
         {
             Width = 596,
-            Height = 240,
-            Location = new(LayoutPadding.Left + 2, LayoutPadding.Top + 130),
-            Rows = 10,
-            Columns = 3,
+            Location = new(LayoutPadding.Left + 2, LayoutPadding.Top + 130 + LineStep),
+            Rows = ListRows,    // no Height: the list takes the height of its rows plus the scrollbar
+            Columns = ListColumns,
             VerticalScrollbar = false,
             Selectable = false,
             Looks = new ListboxLooks()
@@ -79,8 +97,8 @@ public class ScienceAdvisorWindow : AdvisorWindow
     {
         base.Draw(pulse);
 
-        var frame = new Rectangle(Location.X + 2 + LayoutPadding.Left, Location.Y + 71 + LayoutPadding.Top,
-            Width - 4 - PaddingSide, 51);
+        var frame = new Rectangle(Location.X + 2 + LayoutPadding.Left, Location.Y + BoxTop + LayoutPadding.Top,
+            Width - 4 - PaddingSide, BoxHeight);
         Graphics.DrawRectangleLinesEx(frame, 2f, Color.White);
 
         DrawResearchProgress(frame);
