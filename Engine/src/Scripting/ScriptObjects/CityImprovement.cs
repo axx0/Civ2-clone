@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Model.Constants;
 using Model.Core.Cities;
 using Neo.IronLua;
@@ -76,6 +77,26 @@ public class CityImprovement
         };
         if (table.TryGetValue(nameof(ProvidedImprovement.Scope), out var scope)) provided.Scope = (WonderEffectScope)System.Convert.ToInt32(scope);
         _improvement.ProvidedImprovements.Add(provided);
+    }
+
+    /// <summary>
+    /// The city needs one of these improvements (indexes in the rules) before it can build this one, e.g.
+    /// <c>addRequiredImprovement({ 5 })</c> (Bank: Marketplace) or <c>addRequiredImprovement({ 15, 16 })</c> (Factory or
+    /// Manufacturing Plant). Several calls all have to be met.
+    /// </summary>
+    public void addRequiredImprovement(LuaTable values)
+    {
+        var group = ((IDictionary<object, object>)values).Values.Select(v => System.Convert.ToInt32(v)).ToArray();
+        if (group.Length > 0) _improvement.RequiredImprovements.Add(group);
+    }
+
+    /// <summary>
+    /// One of these terrain types (0 Desert ... 5 Mountains ... 10 Ocean) must be inside the city radius to build this one, e.g.
+    /// <c>addRequiredTerrain({ 5 })</c>.
+    /// </summary>
+    public void addRequiredTerrain(LuaTable values)
+    {
+        _improvement.RequiredTerrain.AddRange(((IDictionary<object, object>)values).Values.Select(v => System.Convert.ToInt32(v)));
     }
 
     public Dictionary<Effects, int> Effects => _improvement.Effects;

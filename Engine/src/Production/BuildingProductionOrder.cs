@@ -1,3 +1,4 @@
+using Civ2engine.MapObjects;
 using Model;
 using Model.Constants;
 using Model.Controls;
@@ -53,6 +54,20 @@ namespace Civ2engine.Production
                 {
                     return false;
                 }
+
+                // Buildings the city needs first (Bank: Marketplace): one of each group of alternatives
+                if (Improvement.RequiredImprovements.Any(group => !group.Any(type => city.ImprovementExists(type))))
+                {
+                    return false;
+                }
+
+                // Terrain the city radius needs (Hydro Plant)
+                if (Improvement.RequiredTerrain.Count > 0 &&
+                    !city.Location.CityRadius().Any(t => t != null && Improvement.RequiredTerrain.Contains((int)t.Type)))
+                {
+                    return false;
+                }
+
                 return true;
             }
             return false;

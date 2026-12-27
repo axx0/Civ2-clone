@@ -29,5 +29,17 @@ public class Improvement
     public List<CityTerrainEffect> TerrainEffects { get; set; } = new();
     public List<HappinessEffect> HappinessEffects { get; } = new();
     public List<ProvidedImprovement> ProvidedImprovements { get; } = new();
+
+    /// <summary>
+    /// Improvements (indexes in the rules) the city needs before it can build this one. Each entry is a group of alternatives:
+    /// the city needs at least one improvement of every group (Bank: Marketplace; Nuclear Plant: Factory or Manufacturing Plant).
+    /// </summary>
+    public List<int[]> RequiredImprovements { get; } = new();
+
+    /// <summary>
+    /// Terrain types (<see cref="Mapping.TerrainType"/>) of which at least one must be inside the city radius to build this
+    /// (Hydro Plant: Mountains). Empty when the improvement needs no terrain.
+    /// </summary>
+    public List<int> RequiredTerrain { get; } = new();
     public IImageSource? Icon { get; set; }
 }

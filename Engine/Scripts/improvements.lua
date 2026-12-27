@@ -4,6 +4,7 @@
 --- DateTime: 2022-03-06 10:20 PM
 ---
 --Nothing
+--Buildings that need other buildings (addRequiredImprovement) use the indexes of the original Civ2 rules, as the wonders below do
 --Palace
 local palace = civ.getImprovement(1)
 palace.Effects.Add(civ.core.Effects.Unique, 1);
@@ -35,12 +36,14 @@ civ.getImprovement(8).Effects.Add(civ.core.Effects.Walled, 200);
 --Bank,                     12, 3,    Ban,
 civ.getImprovement(10).Effects.Add(civ.core.Effects.TaxMultiplier, 50)
 civ.getImprovement(10).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
+civ.getImprovement(10).addRequiredImprovement({ 5 }) -- Marketplace
 --Cathedral,                12, 3,    MT,
 civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 3 })
 civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = 1, Tech = 82 })	-- 82 = theology
 civ.getImprovement(11).addHappinessEffect({ Effect = civ.core.Effects.ContentFace, Value = -1, Government = 3 })
 --University,               16, 3,    Uni,
 civ.getImprovement(12).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
+civ.getImprovement(12).addRequiredImprovement({ 6 }) -- Library
 --Mass Transit,             16, 4,    MP,
 civ.getImprovement(13).Effects.Add(civ.core.Effects.EliminatePopulationPollution, 1)
 --Colosseum,                10, 4,    Cst,
@@ -50,24 +53,33 @@ civ.getImprovement(14).addHappinessEffect({ Effect = civ.core.Effects.ContentFac
 civ.getImprovement(15).Effects.Add(civ.core.Effects.ShieldMultiplier, 50)
 --Manufacturing Plant,      32, 6,    Rob,
 civ.getImprovement(16).Effects.Add(civ.core.Effects.ShieldMultiplier, 50)
+civ.getImprovement(16).addRequiredImprovement({ 15 }) -- Factory
 --SDI Defense,              20, 4,    Las,
 civ.getImprovement(17).Effects.Add(civ.core.Effects.MissileDefence, 100)
 --Recycling Center,         20, 2,    Rec,
 --Power Plant,              16, 4,    Ref,
 civ.getImprovement(19).Effects.Add(civ.core.Effects.PowerPlantMultiplier, 50)
+civ.getImprovement(19).addRequiredImprovement({ 15 }) -- Factory
 --Hydro Plant,              24, 4,    E2,
 civ.getImprovement(20).Effects.Add(civ.core.Effects.PowerPlantMultiplier, 50)
+civ.getImprovement(20).addRequiredImprovement({ 15 }) -- Factory
+--TODO: which terrain must be inside the city radius for a Hydro Plant needs further investigation (the Civ2 wiki says Mountains, other sources say a River)
+civ.getImprovement(20).addRequiredTerrain({ 5 }) -- 5 = Mountains
 --Nuclear Plant,            16, 2,    NP,
 civ.getImprovement(21).Effects.Add(civ.core.Effects.PowerPlantMultiplier, 50)
+civ.getImprovement(21).addRequiredImprovement({ 15, 16 }) -- Factory or Manufacturing Plant
 --Stock Exchange,           16, 4,    Eco,
 civ.getImprovement(22).Effects.Add(civ.core.Effects.TaxMultiplier, 50)
 civ.getImprovement(22).Effects.Add(civ.core.Effects.LuxMultiplier, 50)
+civ.getImprovement(22).addRequiredImprovement({ 10 }) -- Bank
 --Sewer System,             12, 2,    San,
+civ.getImprovement(23).addRequiredImprovement({ 9 }) -- Aqueduct
 --Supermarket,               8, 3,    Rfg,
 civ.getImprovement(24).addTerrainEffect({ Resource = civ.core.Resources.Food, Value=1, Improvement = civ.core.Improvements.Irrigation, Level=1 })
 --Superhighways,            20, 5,    Aut,
 --Research Lab,             16, 3,    Cmp,
 civ.getImprovement(26).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
+civ.getImprovement(26).addRequiredImprovement({ 12 }) -- University
 --SAM Missile Battery,      10, 2,    Roc,
 civ.getImprovement(27).Effects.Add(civ.core.Effects.AirDefence, 100)
 --Coastal Fortress,          8, 1,    Met,
@@ -77,6 +89,7 @@ civ.getImprovement(28).Effects.Add(civ.core.Effects.OceanRequired, 1)
 civ.getImprovement(29).Effects.Add(civ.core.Effects.PopulationPollutionModifier, -1)
 civ.getImprovement(29).Effects.Add(civ.core.Effects.EliminateIndustrialPollution, 1)
 civ.getImprovement(29).Effects.Add(civ.core.Effects.PowerPlantMultiplier, 50)
+civ.getImprovement(29).addRequiredImprovement({ 15 }) -- Factory
 --Harbor,                   6,  1,    Sea,
 civ.getImprovement(30).addTerrainEffect({ Resource = civ.core.Resources.Food, Value = 1, Terrain = 10 })
 civ.getImprovement(30).Effects.Add(civ.core.Effects.OceanRequired, 1)
