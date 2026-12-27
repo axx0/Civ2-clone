@@ -29,6 +29,8 @@ namespace Civ2engine.Scripting
         public WonderEffectScopeMap Scope { get; } = new();
         
         public UnitEffectMap UnitEffects { get; } = new();
+
+        public GovernmentEffectMap GovernmentEffects { get; } = new();
         
         public UnitDomainMap UnitDomain { get; } = new();
 
@@ -131,6 +133,11 @@ namespace Civ2engine.Scripting
 
         public Effects Epoch = Effects.EpochTech;
 
+    }
+
+    public class GovernmentEffectMap
+    {
+        public GovernmentEffects MaxRate = GovernmentEffects.MaxRate;
     }
 
     public class UnitEffectMap

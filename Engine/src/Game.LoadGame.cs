@@ -46,6 +46,7 @@ namespace Civ2engine
             Script.RunScript("tile_improvements.lua");
             
             Script.RunScript("improvements.lua");
+            Script.RunScript("governments.lua");
             Script.RunScript("advances.lua");
             Script.RunScript("units.lua");
 

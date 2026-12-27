@@ -255,35 +255,11 @@ namespace Civ2engine.IO
                     UnitTypesAlwaysFree = idx == 4 ? this.Rules.UnitTypes.Where(u=>u.Flags[11]).Select(u=>u.Type).ToArray() : Array.Empty<int>(),
                     Distance = DefaultDistanceFromIndex(idx),
                     SettlersConsumption = idx > 2 ? this.Rules.Cosmic.SettlersEatFromCommunism : Rules.Cosmic.SettlersEatTillMonarchy,
-                    MaxRates = BuildTaxRateLimits(idx),
+                    // The limit of the rate sliders is a rule from governments.lua; Rules.txt only has the effective science rate of Fundamentalism
+                    MaxRates = idx == 4 ? new Dictionary<string, int> { { "Science", Rules.Cosmic.MaxEffectiveScienceRate } } : new Dictionary<string, int>(),
                     GlobalResourceWastage = idx == 4 ? new Dictionary<string, int> { {"Science", Rules.Cosmic.FundamentalismScienceLost}} : new Dictionary<string, int>()
                 };
             }).ToArray();
-        }
-
-        /// <summary>
-        /// Maximum rates (in tens of percent) as the Civ2 wiki gives them: Anarchy and Despotism 60%, Monarchy 70%,
-        /// Communism, Fundamentalism and Republic 80%, Democracy 100%. The game hard-codes them.
-        /// Under Fundamentalism the science entry is not a slider limit but the maximum effective science rate (50%).
-        /// </summary>
-        private static Dictionary<string, int> BuildTaxRateLimits(int idx)
-        {
-            var limit = idx switch
-            {
-                < 2 => 6,
-                2 => 7,
-                6 => 10,
-                _ => 8
-            };
-
-            var sciLimit = idx == 4 ? 5 : limit;
-
-            return new Dictionary<string, int>
-            {
-                { "Tax", limit },
-                { "Science", sciLimit },
-                { "Luxuries", limit },
-            };
         }
 
         private int DefaultDistanceFromIndex(int idx)

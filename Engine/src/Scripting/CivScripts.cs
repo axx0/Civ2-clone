@@ -55,6 +55,12 @@ namespace Civ2engine.Scripting
         //     unit.CurrentLocation = tile;
         // };
 
+        public GovernmentApi? getGovernment(int index)
+        {
+            if(index < 0 || index >= _game.Rules.Governments.Length) return null;
+            return new GovernmentApi(_game.Rules.Governments[index]);
+        }
+
         public CityImprovement? getImprovement(int index)
         {
             if(index < 0 || index >= _game.Rules.Improvements.Length) return null;
