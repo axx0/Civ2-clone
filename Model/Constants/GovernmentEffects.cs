@@ -34,5 +34,11 @@ namespace Model.Constants
 
         /// <summary>How many units of a city can be abroad before they make citizens unhappy (Republic: the first one)</summary>
         FreeUnitsAbroad = 8,
+
+        /// <summary>
+        /// Citizens fewer that the units abroad make unhappy in a city with an improvement that has the ReducesUnitUnhappiness effect
+        /// (Democracy: the Police Station helps; it does nothing under the other governments)
+        /// </summary>
+        PoliceRelief = 9,
     }
 }

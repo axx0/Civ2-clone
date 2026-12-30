@@ -27,7 +27,9 @@ public static class TileResourceExtensions
                      || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level)
                      || (cityIrrigable && ef.Improvement == ImprovementTypes.Irrigation && ef.Level <= 1))
                     ) ?? Array.Empty<CityTerrainEffect>())?? Array.Empty<CityTerrainEffect>();
-            foreach (var cityTerrainEffect in cityImprovements.OrderBy(i=>i.Action))
+            // Multipliers (Supermarket) are applied last, to the whole food of the tile
+            var cityFoodEffects = cityImprovements.OrderBy(i=>i.Action).ToList();
+            foreach (var cityTerrainEffect in cityFoodEffects.Where(e => e.Action != CityTerrainEffect.Multiply))
             {
                 switch (cityTerrainEffect.Action)
                 {
@@ -39,9 +41,6 @@ public static class TileResourceExtensions
                         {
                             food += cityTerrainEffect.Value;
                         }
-                        break;
-                    case CityTerrainEffect.Multiply:
-                        food *= cityTerrainEffect.Value / 100m;
                         break;
                 }
             }
@@ -56,6 +55,12 @@ public static class TileResourceExtensions
             if (tile.CityHere != null && tile.Type == TerrainType.Mountains && food < 1)
             {
                 food += 1;
+            }
+
+            // The multipliers of the city improvements (Supermarket: +50% on farmland) work on the food including the city centre bonuses; fractions are lost at the end
+            foreach (var cityTerrainEffect in cityFoodEffects.Where(e => e.Action == CityTerrainEffect.Multiply))
+            {
+                food *= cityTerrainEffect.Value / 100m;
             }
             if (food > 0)
             {
@@ -99,9 +104,13 @@ public static class TileResourceExtensions
                 ci.TerrainEffects?.Where(ef => ef.Resource == ImprovementConstants.Trade &&
                     (!ef.Terrain.HasValue || ef.Terrain.Value == (int)tile.Terrain.Type) &&
                     (!ef.Improvement.HasValue
-                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level))
+                     || tile.Improvements.Any(i => i.Improvement == ef.Improvement && i.Level >= ef.Level)
+                     // TODO: check in the original: the city centre counts as having a road (Superhighways)
+                     || (tile.CityHere != null && ef.Improvement == ImprovementTypes.Road))
                     ) ?? Array.Empty<CityTerrainEffect>()) ?? Array.Empty<CityTerrainEffect>();
-            foreach (var cityTerrainEffect in cityTradeEffects.OrderBy(i => i.Action).ToList())
+            // Multipliers (Superhighways) are applied after the other bonuses, see below
+            var cityTradeList = cityTradeEffects.OrderBy(i => i.Action).ToList();
+            foreach (var cityTerrainEffect in cityTradeList.Where(e => e.Action != CityTerrainEffect.Multiply))
             {
                 switch (cityTerrainEffect.Action)
                 {
@@ -114,14 +123,19 @@ public static class TileResourceExtensions
                             trade += cityTerrainEffect.Value;
                         }
                         break;
-                    case CityTerrainEffect.Multiply:
-                        trade *= cityTerrainEffect.Value / 100m;
-                        break;
                 }
             }
             if (organizationLevel > 1 && trade > 0)
             {
                 trade += 1;
+            }
+
+            // Multipliers of city improvements (Superhighways: +50% on tiles with a road or railroad), each tile rounded down at the end
+            // TODO: check in the original whether this is applied after (as here) or before the +1 trade bonus of the celebrating
+            // Republic/Democracy, and after the Colossus
+            foreach (var cityTerrainEffect in cityTradeList.Where(e => e.Action == CityTerrainEffect.Multiply))
+            {
+                trade *= cityTerrainEffect.Value / 100m;
             }
 
             if (trade > 0)

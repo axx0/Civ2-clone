@@ -46,6 +46,8 @@ namespace Model.Constants
         RaisesSizeLimit = 33,
         /// <summary>The city's surplus shields become gold each turn and nothing is built while this is in production (Capitalization)</summary>
         ShieldsToGold = 34,
+        /// <summary>The improvement reduces the unhappiness that military units abroad cause in its city, by the government's PoliceRelief (Police Station)</summary>
+        ReducesUnitUnhappiness = 35,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

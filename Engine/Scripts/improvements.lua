@@ -77,8 +77,12 @@ civ.getImprovement(22).addRequiredImprovement({ 10 }) -- Bank
 civ.getImprovement(23).addRequiredImprovement({ 9 }) -- Aqueduct
 civ.getImprovement(23).Effects.Add(civ.core.Effects.RaisesSizeLimit, 2) -- growth beyond cosmic sizeSewer
 --Supermarket,               8, 3,    Rfg,
-civ.getImprovement(24).addTerrainEffect({ Resource = civ.core.Resources.Food, Value=1, Improvement = civ.core.Improvements.Irrigation, Level=1 })
+-- +50% food on farmland (irrigation level 1); Action 2 = Multiply, Value is a percentage
+civ.getImprovement(24).addTerrainEffect({ Resource = civ.core.Resources.Food, Value = 150, Action = 2, Improvement = civ.core.Improvements.Irrigation, Level = 1 })
 --Superhighways,            20, 5,    Aut,
+-- +50% trade on tiles with a road or a railroad (road level 0 and up); Action 2 = Multiply, Value is a percentage
+-- TODO: also boosts the revenue of trade routes (wiki), once the clone has trade routes
+civ.getImprovement(25).addTerrainEffect({ Resource = civ.core.Resources.Trade, Value = 150, Action = 2, Improvement = civ.core.Improvements.Road, Level = 0 })
 --Research Lab,             16, 3,    Cmp,
 civ.getImprovement(26).Effects.Add(civ.core.Effects.ScienceMultiplier, 50)
 civ.getImprovement(26).addRequiredImprovement({ 12 }) -- University
@@ -101,6 +105,8 @@ civ.getImprovement(31).Effects.Add(civ.core.Effects.OceanRequired, 1)
 --Airport,                  16, 3,    Rad,
 civ.getImprovement(32).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.Air)
 --Police Station,           6,  2,    Cmn,
+-- Under Democracy it reduces the unhappiness that military units abroad cause (the government's PoliceRelief), see governments.lua
+civ.getImprovement(33).Effects.Add(civ.core.Effects.ReducesUnitUnhappiness, 1)
 --Port Facility,            8,  3,    Amp,
 civ.getImprovement(34).Effects.Add(civ.core.Effects.Veteran, civ.core.UnitDomain.Sea)
 civ.getImprovement(34).Effects.Add(civ.core.Effects.OceanRequired, 1)
@@ -153,6 +159,8 @@ civ.getImprovement(55).Effects.Add(civ.core.Effects.ScienceMultiplier, 100)
 civ.getImprovement(56).Effects.Add(civ.core.Effects.FreeUpkeep, 1)
 --Darwin's Voyage, two advances at once when it is completed: the one being researched and one the owner chooses; research progress goes to 0 (never obsolete, per the rules)
 civ.getImprovement(57).Effects.Add(civ.core.Effects.FreeAdvances, 2)
+--Women's Suffrage, acts as a Police Station in every city of the owner
+civ.getImprovement(60).addProvidedImprovement({ Improvement = 33, Scope = civ.core.Scope.Civilization })
 --Hoover Dam, acts as a Hydro Plant in every city of the owner (it only helps cities with a Factory; it isn't shown in the cities and a Hydro Plant can't be built there); never obsolete
 civ.getImprovement(61).addProvidedImprovement({ Improvement = 20, Scope = civ.core.Scope.Civilization })
 --Manhattan Project, Nuclear Msl. (unit 45) can only be built by civilizations that know Nuclear Fission once this wonder has been built; permanent, also if the wonder is destroyed (never obsolete, per the rules)

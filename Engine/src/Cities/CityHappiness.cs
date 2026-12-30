@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Civ2engine.Enums;
 using Model.Constants;
+using UnitEffect = Civ2engine.Units.UnitEffect;
 using Model.Core;
+using Civ2engine.MapObjects;
 using Model.Core.Cities;
+using Model.Core.Mapping;
+using Model.Core.Units;
 
 namespace Civ2engine;
 
@@ -15,6 +20,9 @@ public static class CityHappiness
 {
     /// <summary>The map area from which cities count as being on a large map</summary>
     private const int LargeMapArea = 6000;
+
+    /// <summary>A fortress this many squares or less from a city of its owner counts as home for units</summary>
+    private const int FortressNearCity = 3;
 
     public static CityMoods GetMoods(this City city, IGame game) => Happiness.Calculate(city.GetHappinessInput(game));
 
@@ -59,13 +67,50 @@ public static class CityHappiness
             Luxury = city.GetLuxury(),
             BuildingContent = buildingContent,
             BuildingHappy = buildingHappy,
-            // Units outside the borders (Republic, Democracy) are not worked out yet
-            UnhappyFromUnitsAbroad = 0,
+            UnhappyFromUnitsAbroad = GetUnhappyFromUnitsAbroad(city, owner),
             MartialLawUnits = city.Location?.UnitsHere.Count(u => u.Owner == owner && u.AttackBase > 0) ?? 0,
+            // From governments.lua (not set without the rules of the governments: the defaults of Happiness)
+            MartialLawPerUnit = owner.GovernmentEffectOrNull(GovernmentEffects.MartialLawPerUnit),
+            MartialLawMaxUnits = owner.GovernmentEffectOrNull(GovernmentEffects.MartialLawMaxUnits),
             WonderHappy = wonderHappy,
             ShakespearesTheatre = shakespeare,
             BachContent = wonderContent
         };
+    }
+
+    /// <summary>
+    /// Republic and Democracy: citizens made unhappy by the military units of the city that are not in a friendly city or in a
+    /// fortress near one. The numbers come from governments.lua (UnhappyPerUnitAbroad, FreeUnitsAbroad, PoliceRelief).
+    /// </summary>
+    // TODO: units in a city or fortress of an ally count as being at home too (needs alliances)
+    // TODO: the wiki says "Diplomacy and Trade nullify upkeep, including war weariness" (Happiness (Civ2)), it is not clear what that means
+    private static int GetUnhappyFromUnitsAbroad(City city, Civilization owner)
+    {
+        var perUnit = owner.GovernmentEffect(GovernmentEffects.UnhappyPerUnitAbroad);
+        if (perUnit <= 0) return 0;
+
+        var abroad = owner.Units.Count(u => !u.Dead && u.HomeCity == city && u.AttackBase > 0 &&
+                                                !u.TypeDefinition.Effects.ContainsKey(UnitEffect.NoWarUnhappiness) && IsAbroad(u, owner));
+        var unhappy = Math.Max(0, abroad - owner.GovernmentEffect(GovernmentEffects.FreeUnitsAbroad)) * perUnit;
+
+        if (unhappy > 0 && city.ImprovementsWithProvided().Any(i => i.Effects.ContainsKey(Effects.ReducesUnitUnhappiness)))
+        {
+            unhappy = Math.Max(0, unhappy - owner.GovernmentEffect(GovernmentEffects.PoliceRelief));
+        }
+
+        return unhappy;
+    }
+
+    /// <summary>Not in a city of its owner, nor in a fortress within 3 squares of one</summary>
+    private static bool IsAbroad(Unit unit, Civilization owner)
+    {
+        var tile = unit.CurrentLocation;
+        if (tile == null) return false;
+        // Air units cause unhappiness even in a city (the ones that cause none have the NoWarUnhappiness effect)
+        if (unit.Domain == UnitGas.Air) return true;
+        if (tile.CityHere != null && tile.CityHere.Owner == owner) return false;
+        return !(tile.Improvements.Any(i => i.Improvement == ImprovementTypes.Fortress) &&
+                 owner.Cities.Any(c => c.Location != null && Utilities.SquaresBetween(c.Location, tile) <= FortressNearCity));
     }
 
     /// <summary>

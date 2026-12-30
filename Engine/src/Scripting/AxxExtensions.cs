@@ -131,6 +131,7 @@ namespace Civ2engine.Scripting
         public Effects RevealsMap = Effects.RevealsMap;
         public Effects RaisesSizeLimit = Effects.RaisesSizeLimit;
         public Effects ShieldsToGold = Effects.ShieldsToGold;
+        public Effects ReducesUnitUnhappiness = Effects.ReducesUnitUnhappiness;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
 
         public Effects Epoch = Effects.EpochTech;
@@ -147,6 +148,7 @@ namespace Civ2engine.Scripting
         public GovernmentEffects MartialLawMaxUnits = GovernmentEffects.MartialLawMaxUnits;
         public GovernmentEffects UnhappyPerUnitAbroad = GovernmentEffects.UnhappyPerUnitAbroad;
         public GovernmentEffects FreeUnitsAbroad = GovernmentEffects.FreeUnitsAbroad;
+        public GovernmentEffects PoliceRelief = GovernmentEffects.PoliceRelief;
     }
 
     public class UnitEffectMap
@@ -157,5 +159,6 @@ namespace Civ2engine.Scripting
         public UnitEffect Fanatics = UnitEffect.Fanatics;
         public UnitEffect FreeSupport = UnitEffect.FreeSupport;
         public UnitEffect RequiresGovernment = UnitEffect.RequiresGovernment;
+        public UnitEffect NoWarUnhappiness = UnitEffect.NoWarUnhappiness;
     }
 }

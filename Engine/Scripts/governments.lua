@@ -41,3 +41,6 @@ end
 civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad, 1)  -- Republic
 civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.FreeUnitsAbroad, 1)       -- Republic: the first unit is free
 civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad, 2)  -- Democracy
+
+-- PoliceRelief: citizens fewer made unhappy by units abroad in a city with a Police Station (improvements.lua)
+civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.PoliceRelief, 1)          -- Democracy

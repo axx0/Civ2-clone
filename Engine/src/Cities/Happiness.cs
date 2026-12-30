@@ -56,8 +56,17 @@ public record HappinessInput
     /// <summary>Citizens made happy by buildings (courthouse under Democracy)</summary>
     public int BuildingHappy { get; init; }
 
-    /// <summary>Units in the city that count for martial law (the first 3 count)</summary>
+    /// <summary>Military units in the city (only as many as <see cref="MartialLawMaxUnits"/> count for martial law)</summary>
     public int MartialLawUnits { get; init; }
+
+    /// <summary>
+    /// Unhappy citizens each unit makes content (the government's MartialLawPerUnit effect).
+    /// Not set: 1 under Anarchy, Despotism and Monarchy, 2 under Communism and none under the others.
+    /// </summary>
+    public int? MartialLawPerUnit { get; init; }
+
+    /// <summary>How many units count for martial law (the government's MartialLawMaxUnits effect). Not set: 3.</summary>
+    public int? MartialLawMaxUnits { get; init; }
 
     /// <summary>Citizens made unhappy by units outside (Republic, Democracy), police station and women's suffrage already counted</summary>
     public int UnhappyFromUnitsAbroad { get; init; }
@@ -86,7 +95,7 @@ public record CityMoods(int Size, int Happy, int Content, int Unhappy, int Angry
 
 public static class Happiness
 {
-    private const int MaxMartialLawUnits = 3;
+    private const int DefaultMartialLawMaxUnits = 3;
 
     private struct Moods
     {
@@ -127,11 +136,11 @@ public static class Happiness
             case HappinessGovernment.Democracy:
                 MakeUnhappy(ref moods, input.UnhappyFromUnitsAbroad);
                 break;
-            default:
-                var perUnit = input.Government == HappinessGovernment.Communism ? 2 : 1;
-                MakeContent(ref moods, Math.Min(Math.Max(0, input.MartialLawUnits), MaxMartialLawUnits) * perUnit);
-                break;
         }
+
+        // Martial law: only the governments that have it make citizens content with their units
+        var maxUnits = input.MartialLawMaxUnits ?? DefaultMartialLawMaxUnits;
+        MakeContent(ref moods, Math.Min(Math.Max(0, input.MartialLawUnits), Math.Max(0, maxUnits)) * MartialLawPerUnit(input));
 
         // 4. Wonders
         MakeHappier(ref moods, input.WonderHappy);
@@ -144,6 +153,13 @@ public static class Happiness
 
         return new CityMoods(size, moods.Happy, moods.Content, moods.Unhappy, moods.Angry, specialists);
     }
+
+    private static int MartialLawPerUnit(HappinessInput input) => Math.Max(0, input.MartialLawPerUnit ?? input.Government switch
+    {
+        HappinessGovernment.Communism => 2,
+        HappinessGovernment.Anarchy or HappinessGovernment.Despotism or HappinessGovernment.Monarchy => 1,
+        _ => 0
+    });
 
     /// <summary>
     /// Citizens that are unhappy before anything else is done, from the size of the city and of the empire.

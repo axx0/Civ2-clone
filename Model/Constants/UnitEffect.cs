@@ -25,5 +25,10 @@ public enum UnitEffect
     /// <summary>
     /// The unit can only be built under the government with this index (Fanatics: Fundamentalism)
     /// </summary>
-    RequiresGovernment = 16
+    RequiresGovernment = 16,
+
+    /// <summary>
+    /// The unit causes no unhappiness in its home city when it is abroad (Republic, Democracy): Fighters and Stealth Fighters
+    /// </summary>
+    NoWarUnhappiness = 32
 }

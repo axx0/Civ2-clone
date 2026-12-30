@@ -50,6 +50,11 @@ namespace Model.Core
         public int GovernmentEffect(GovernmentEffects effect) => CurrentGovernment?.Effects.GetValueOrDefault(effect) ?? 0;
 
         /// <summary>
+        /// Like <see cref="GovernmentEffect"/>, but null when the rules of the governments are not known (e.g. in tests)
+        /// </summary>
+        public int? GovernmentEffectOrNull(GovernmentEffects effect) => CurrentGovernment?.Effects.GetValueOrDefault(effect);
+
+        /// <summary>
         /// The science rate that counts: the current government can limit it below the rate that is set
         /// (Fundamentalism: the rest of the trade becomes tax)
         /// </summary>

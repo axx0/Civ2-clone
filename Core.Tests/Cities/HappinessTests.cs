@@ -121,6 +121,15 @@ public class HappinessTests
     }
 
     [Fact]
+    public void MartialLawUsesTheValuesOfTheGovernment()
+    {
+        // 5 units, but only 2 count, each makes 2 citizens content: 12 - 6 base content - 4 = 2 unhappy
+        var moods = Calc(new HappinessInput { Size = 12, MartialLawUnits = 5, MartialLawPerUnit = 2, MartialLawMaxUnits = 2 });
+
+        Assert.Equal(2, moods.Unhappy);
+    }
+
+    [Fact]
     public void MartialLawDoesNotWorkUnderRepublic()
     {
         var moods = Calc(new HappinessInput { Size = 9, Government = HappinessGovernment.Republic, MartialLawUnits = 3 });
