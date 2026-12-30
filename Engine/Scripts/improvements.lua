@@ -159,6 +159,9 @@ civ.getImprovement(55).Effects.Add(civ.core.Effects.ScienceMultiplier, 100)
 civ.getImprovement(56).Effects.Add(civ.core.Effects.FreeUpkeep, 1)
 --Darwin's Voyage, two advances at once when it is completed: the one being researched and one the owner chooses; research progress goes to 0 (never obsolete, per the rules)
 civ.getImprovement(57).Effects.Add(civ.core.Effects.FreeAdvances, 2)
+--Statue of Liberty, the owner can choose any government after a revolution and Anarchy lasts only one turn
+civ.getImprovement(58).Effects.Add(civ.core.Effects.AllGovernmentsAvailable, 1)
+civ.getImprovement(58).Effects.Add(civ.core.Effects.ShortAnarchy, 1)
 --Women's Suffrage, acts as a Police Station in every city of the owner
 civ.getImprovement(60).addProvidedImprovement({ Improvement = 33, Scope = civ.core.Scope.Civilization })
 --Hoover Dam, acts as a Hydro Plant in every city of the owner (it only helps cities with a Factory; it isn't shown in the cities and a Hydro Plant can't be built there); never obsolete

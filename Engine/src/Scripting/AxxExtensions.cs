@@ -133,6 +133,8 @@ namespace Civ2engine.Scripting
         public Effects ShieldsToGold = Effects.ShieldsToGold;
         public Effects ReducesUnitUnhappiness = Effects.ReducesUnitUnhappiness;
         public Effects PopulationPollutionModifier = Effects.PopulationPollutionModifier;
+        public Effects AllGovernmentsAvailable = Effects.AllGovernmentsAvailable;
+        public Effects ShortAnarchy = Effects.ShortAnarchy;
 
         public Effects Epoch = Effects.EpochTech;
 
@@ -149,6 +151,11 @@ namespace Civ2engine.Scripting
         public GovernmentEffects UnhappyPerUnitAbroad = GovernmentEffects.UnhappyPerUnitAbroad;
         public GovernmentEffects FreeUnitsAbroad = GovernmentEffects.FreeUnitsAbroad;
         public GovernmentEffects PoliceRelief = GovernmentEffects.PoliceRelief;
+        public GovernmentEffects RequiresAdvance = GovernmentEffects.RequiresAdvance;
+        public GovernmentEffects NotChoosable = GovernmentEffects.NotChoosable;
+        public GovernmentEffects OedoCycle = GovernmentEffects.OedoCycle;
+        public GovernmentEffects OedoOffset = GovernmentEffects.OedoOffset;
+        public GovernmentEffects MaxAnarchyTurns = GovernmentEffects.MaxAnarchyTurns;
     }
 
     public class UnitEffectMap

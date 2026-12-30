@@ -139,6 +139,14 @@ public class MockPlayer : IPlayer
     {
     }
 
+    public void SelectGovernment(List<int> governments, Action<int> chosen)
+    {
+    }
+
+    public void GovernmentChanged()
+    {
+    }
+
     public void UnitPromoted(Unit unit)
     {
     }

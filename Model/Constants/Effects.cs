@@ -48,6 +48,10 @@ namespace Model.Constants
         ShieldsToGold = 34,
         /// <summary>The improvement reduces the unhappiness that military units abroad cause in its city, by the government's PoliceRelief (Police Station)</summary>
         ReducesUnitUnhappiness = 35,
+        /// <summary>The owner can choose any government after a revolution, also one whose advance is not known (Statue of Liberty)</summary>
+        AllGovernmentsAvailable = 36,
+        /// <summary>The owner's Anarchy lasts one turn (Statue of Liberty)</summary>
+        ShortAnarchy = 37,
         
         EliminateIndustrialPollution = 20,
         IndustrialPollutionModifier = 21,

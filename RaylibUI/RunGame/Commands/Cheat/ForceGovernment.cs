@@ -9,11 +9,9 @@ using RaylibUI.RunGame.GameControls;
 
 namespace RaylibUI.RunGame.Commands.Cheat;
 
-// TODO:
-// This functionally changes the government of a civ.
-// The rates are brought within the new government's maximum. For the player's civ the tax rate window is shown,
-// and after it is closed the "$LEADER proclaimed $TITLE of new ..." newspaper dialog (also played for other civs).
-// After we implement the Revolution / standard government changes in normal gameplay, this cheat should reuse those dialogs.
+// Changes the government of a civ at once, like the end of a revolution does (Game.ChangeGovernment). For the player's civ
+// the tax rate window is shown, and after it is closed the "$LEADER proclaimed $TITLE of new ..." newspaper dialog
+// (also for other civs).
 public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, CommandIds.CheatForceGovernment, [new Shortcut(Key.F7, shift: true)])
 {
     private CivDialog? _selectTribeDialog;
@@ -77,11 +75,7 @@ public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, C
         }
 
         var civ = _targetCiv;
-        var newGovt = Governments[selectedIndex];
-        civ.Government = selectedIndex;
-        civ.LeaderTitle = civ.LeaderGender == 0 ? newGovt.TitleMale : newGovt.TitleFemale;
-        civ.LimitRates(newGovt.MaxRatePercent);
-        civ.ApplyGovernment(GameScreen.Game);
+        GameScreen.Game.ChangeGovernment(civ, selectedIndex);
 
         if (civ == GameScreen.Game.GetPlayerCiv)
         {
@@ -97,16 +91,5 @@ public class ForceGovernment(GameScreen gameScreen) : CheatCommand(gameScreen, C
         }
     }
 
-    private void ShowNewGovernment(Civilization civ)
-    {
-        var government = Governments[civ.Government];
-        // The government icons: Anarchy and Despotism share the first one. Not every interface has them (Test of Time doesn't yet).
-        var image = GameScreen.Main.ActiveInterface.PicSources.ContainsKey("govtIcons")
-            ? new List<DialogImage> { new DialogPicture("govtIcons", Math.Max(0, civ.Government - 1)) }
-            : null;
-        GameScreen.Sounds.Play(SoundEvents.NewGovernment);
-        GameScreen.ShowPopup("NEWGOVT",
-            replaceStrings: new List<string> { civ.LeaderName, civ.LeaderTitle, civ.Adjective, government.Name },
-            dialogImage: image);
-    }
+    private void ShowNewGovernment(Civilization civ) => GameScreen.ShowNewGovernment(civ);
 }

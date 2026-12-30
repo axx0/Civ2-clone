@@ -78,6 +78,17 @@ namespace Model.Core.Player
         /// advance picked from the possibilities, which can be later (when the player has answered a dialog).
         /// </summary>
         void SelectFreeAdvance(List<Advance> possibilities, Action<Advance> chosen);
+
+        /// <summary>
+        /// The player chooses a new government (after Anarchy, or when a government's advance is learned in an Oedo year).
+        /// <paramref name="chosen"/> is called with the index of the government, which can be later (when a dialog has been answered).
+        /// </summary>
+        void SelectGovernment(List<int> governments, Action<int> chosen);
+
+        /// <summary>
+        /// The government of the player's civilization has just been changed by its choice: the player is told (tax rates, newspaper)
+        /// </summary>
+        void GovernmentChanged();
         IInterfaceCommands Ui { get; }
         
         void NotifyImprovementEnabled(TerrainImprovement improvement, int level);

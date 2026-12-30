@@ -40,5 +40,23 @@ namespace Model.Constants
         /// (Democracy: the Police Station helps; it does nothing under the other governments)
         /// </summary>
         PoliceRelief = 9,
+
+        /// <summary>
+        /// Index of the advance a civilization must know to choose this government after a revolution (Monarchy: the advance Monarchy).
+        /// A government without it (Despotism) can always be chosen. Not needed with the Statue of Liberty.
+        /// </summary>
+        RequiresAdvance = 10,
+
+        /// <summary>Not 0: the government can't be chosen after a revolution (Anarchy)</summary>
+        NotChoosable = 11,
+
+        /// <summary>Turns between two "Oedo years", the turns at which Anarchy ends (a rule of Anarchy)</summary>
+        OedoCycle = 12,
+
+        /// <summary>The remainder of the turn number divided by <see cref="OedoCycle"/> in an Oedo year (a rule of Anarchy)</summary>
+        OedoOffset = 13,
+
+        /// <summary>The most turns Anarchy can last (a rule of Anarchy)</summary>
+        MaxAnarchyTurns = 14,
     }
 }

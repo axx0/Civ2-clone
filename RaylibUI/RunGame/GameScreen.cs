@@ -280,6 +280,51 @@ public class GameScreen : BaseScreen
         _statusPanel.Height = (int)statusRect.Height;
     }
 
+    /// <summary>
+    /// "$LEADER proclaimed $TITLE of new $ADJECTIVE $GOVERNMENT!" with the sound and the icon of the government
+    /// (Anarchy and Despotism share the first icon; not every interface has the icons, Test of Time doesn't yet).
+    /// </summary>
+    public void ShowNewGovernment(Civilization civ)
+    {
+        var government = Game.Rules.Governments[civ.Government];
+        Sounds.Play(SoundEvents.NewGovernment);
+        ShowPopup("NEWGOVT",
+            replaceStrings: new List<string> { civ.LeaderName, civ.LeaderTitle, civ.Adjective, government.Name },
+            dialogImage: GovernmentIcon(civ.Government));
+    }
+
+    /// <summary>
+    /// The icon of a government for a dialog (Anarchy and Despotism share the first one), null in an interface without the icons
+    /// </summary>
+    public List<DialogImage>? GovernmentIcon(int government, float scale = 1f) =>
+        Main.ActiveInterface.PicSources.ContainsKey("govtIcons")
+            ? [new DialogPicture("govtIcons", Math.Max(0, government - 1)) { Scale = scale }]
+            : null;
+
+    /// <summary>
+    /// "The $TRIBE are revolting!"; when the player has closed it the revolution starts (Anarchy)
+    /// </summary>
+    public void ShowStartRevolution(Civilization civ)
+    {
+        void Start()
+        {
+            Game.StartRevolution(civ);
+            StatusPanel.Update();
+            ForceRedraw();
+        }
+
+        if (MainWindow.ActiveInterface.GetDialog("STARTREV") == null)
+        {
+            Start();
+            return;
+        }
+
+        ShowPopup("STARTREV", (_, _, _, _) => Start(), replaceStrings: [civ.TribeName],
+            dialogImage: MainWindow.ActiveInterface.PicSources.ContainsKey("backgroundImageSmall2")
+                ? [new DialogPicture("backgroundImageSmall2")]
+                : null);
+    }
+
     public void ShowCityDialog(string dialog, City city, IList<string>? replaceStrings = null,
         IList<int>? replaceNumbers = null, IList<DialogImage>? dialogImage = null, int? selectedOption = null)
     {

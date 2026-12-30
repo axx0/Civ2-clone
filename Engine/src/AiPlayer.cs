@@ -261,6 +261,15 @@ namespace Civ2engine
             chosen(ai.Random.ChooseFrom(possibilities));
         }
 
+        public void SelectGovernment(List<int> governments, Action<int> chosen)
+        {
+            chosen(game.BestGovernment(governments));
+        }
+
+        public void GovernmentChanged()
+        {
+        }
+
         public void UnitPromoted(Unit unit)
         {
         }

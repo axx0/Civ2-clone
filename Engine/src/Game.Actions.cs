@@ -52,6 +52,9 @@ namespace Civ2engine
                 var civ = _activeCiv;
                 TurnBeginning(civ, activePlayer);
 
+                // At the end of Anarchy the government is chosen before the cities are processed
+                Scheduler.Schedule(() => this.RevolutionTurn(activePlayer));
+
                 // One step per city, so that what a city shows the player (disorder, finished production...)
                 // is dealt with before the next city is processed. The player's turn starts after the last city.
                 foreach (var city in civ.Cities.ToList())

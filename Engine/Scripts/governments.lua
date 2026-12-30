@@ -42,5 +42,20 @@ civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad
 civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.FreeUnitsAbroad, 1)       -- Republic: the first unit is free
 civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.UnhappyPerUnitAbroad, 2)  -- Democracy
 
+-- Revolution (Anarchy (Civ2) and Oedo year on the wiki): a civilization can choose the governments whose advance it knows
+-- (Despotism always), never Anarchy. The numbers are the indexes of the advances (advances.lua).
+civ.getGovernment(2).Effects.Add(civ.core.GovernmentEffects.RequiresAdvance, 54)   -- Monarchy needs Monarchy
+civ.getGovernment(3).Effects.Add(civ.core.GovernmentEffects.RequiresAdvance, 15)   -- Communism needs Communism
+civ.getGovernment(4).Effects.Add(civ.core.GovernmentEffects.RequiresAdvance, 31)   -- Fundamentalism needs Fundamentalism
+civ.getGovernment(5).Effects.Add(civ.core.GovernmentEffects.RequiresAdvance, 71)   -- Republic needs The Republic
+civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.RequiresAdvance, 21)   -- Democracy needs Democracy
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.NotChoosable, 1)       -- Anarchy
+
+-- Anarchy ends in an "Oedo year", every OedoCycle turns (the turns whose number divided by the cycle leaves OedoOffset),
+-- and lasts at most MaxAnarchyTurns. The wiki doesn't say which turn numbers are Oedo years, change OedoOffset if they are others.
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.OedoCycle, 4)          -- Anarchy
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.OedoOffset, 0)         -- Anarchy
+civ.getGovernment(0).Effects.Add(civ.core.GovernmentEffects.MaxAnarchyTurns, 5)    -- Anarchy
+
 -- PoliceRelief: citizens fewer made unhappy by units abroad in a city with a Police Station (improvements.lua)
 civ.getGovernment(6).Effects.Add(civ.core.GovernmentEffects.PoliceRelief, 1)          -- Democracy

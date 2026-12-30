@@ -36,6 +36,12 @@ namespace Model.Core
         public int Government { get; set; }
 
         /// <summary>
+        /// The turn at which Anarchy ends and the civilization chooses its new government; -1 when it is not in a revolution
+        /// (or the turn is not worked out yet, e.g. in a loaded game).
+        /// </summary>
+        public int RevolutionEndTurn { get; set; } = -1;
+
+        /// <summary>
         /// The rules of all governments (<c>Rules.Governments</c>), given to the civilization when the game is created.
         /// Without them (e.g. in tests) the government has no effects of its own.
         /// </summary>

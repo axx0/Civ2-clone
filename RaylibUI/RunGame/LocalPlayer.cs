@@ -15,6 +15,7 @@ using Model.Core.GoodyHuts.Outcomes;
 using Model.Core.Mapping;
 using Model.Core.Units;
 using Model.Events;
+using RaylibUI.RunGame.GameControls;
 using RaylibUI.RunGame.GameControls.Civilopedia;
 using Model.Core.Player;
 using Model.Core.Production;
@@ -337,6 +338,75 @@ public class LocalPlayer : IPlayer
                     new(CivilopediaInfoType.Advances, CivilopediaWindowType.Info, id))));
             }
         }
+
+        OfferRevolution(advance);
+    }
+
+    /// <summary>
+    /// The advance of a government was learned: the player can begin a revolution at once (AUTOMONARCHY for the first
+    /// step away from Despotism, AUTOREV otherwise)
+    /// </summary>
+    private void OfferRevolution(int advance)
+    {
+        var game = _gameScreen.Game;
+        var newGovernment = game.GovernmentEnabledBy(advance);
+        if (newGovernment < 0) return;
+
+        _gameScreen.QueueTurnDialog(() =>
+        {
+            // Dialogs queued before this one may have changed the situation (a revolution already begun)
+            if (!game.CanStartRevolution(Civilization)) return;
+
+            var governments = game.Rules.Governments;
+            // The second option begins the revolution
+            void Answered(string button, int option, IList<bool>? _, IDictionary<string, string>? _2)
+            {
+                if (button == Labels.Ok && option == 1) BeginRevolution();
+            }
+
+            if (newGovernment == (int)GovernmentType.Monarchy && Civilization.Government == (int)GovernmentType.Despotism)
+            {
+                _gameScreen.ShowPopup("AUTOMONARCHY", Answered, showCancel: false);
+            }
+            else
+            {
+                _gameScreen.ShowPopup("AUTOREV", Answered,
+                    replaceStrings: [governments[newGovernment].Name, governments[Civilization.Government].Name],
+                    showCancel: false);
+            }
+        });
+    }
+
+    private void BeginRevolution()
+    {
+        var game = _gameScreen.Game;
+        if (game.IsOedoYear(game.TurnNumber))
+        {
+            // In an Oedo year the government changes without Anarchy
+            game.ChooseGovernment(this);
+        }
+        else
+        {
+            _gameScreen.ShowStartRevolution(Civilization);
+        }
+    }
+
+    public void SelectGovernment(List<int> governments, Action<int> chosen)
+    {
+        var rules = _gameScreen.Game.Rules.Governments;
+        _gameScreen.QueueTurnDialog(() => _gameScreen.ShowPopup("PICKGOVT",
+            (_, index, _, _) => chosen(governments[Math.Clamp(index, 0, governments.Count - 1)]),
+            options: governments.Select(g => rules[g].Name).ToList(),
+            showCancel: false));
+    }
+
+    public void GovernmentChanged()
+    {
+        // The newspaper follows once the rates have been set
+        var taxWindow = new TaxRateWindow(_gameScreen);
+        _gameScreen.AddDialogClosedAction(taxWindow, () => _gameScreen.ShowNewGovernment(Civilization));
+        _gameScreen.ShowDialog(taxWindow);
+        _gameScreen.StatusPanel.Update();
     }
 
     public void FoodShortage(City city)
